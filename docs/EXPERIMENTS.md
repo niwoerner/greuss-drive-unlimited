@@ -582,3 +582,11 @@ Two inferred driveways appeared to cross open water west of Raiffeisenstraße. D
 On both maps, 913 of 1,701 channel samples at driveway intensity ≥128 fell to zero. 189 bank grid nodes lost paving grip. Interpolation reaches the footway about 0.82 m beyond the mapped road edge. All 125,708 carriageway samples matched per map. Paired driving checks found no in-lane changes, with up to 4.5 cm divergence on longer turns that left the road from legal starts.
 
 Keep. The 38 paired daylight and dusk views show grassy banks replacing the false ramps. Rounded water ends remain. Full evaluation passed with aerial difference 0.003, 53 calls and 763,229 triangles unchanged. Software frame p50 rose from 1075.4 to 1177.8 ms and p95 from 2048.1 to 2136.5 ms. The check runs during street generation. No hardware frame time claim. Typecheck, build, 163 tests, drive preview and all ten expanded area checks passed.
+
+## 2026-12-23 · lift-steering
+
+Releasing W or Up halfway through a 60 ms steering tap split its key pair and lost the correction during a short stall. In assisted driving, look past throttle releases only when matching a steering release. Leave each pedal event at its actual time.
+
+At 30 km/h the absolute heading change was 0.027343° at 150 ms and zero at 200 ms. Both now match the immediate-lift control at 0.375315°, 8.021300 m/s and 12 steps. The 100 ms result stayed 0.353475°. All 96 fully lost single-lift cases recovered in a 65,264-sequence flat sweep. Sixteen Chrome village comparisons matched their controls. Other interleaved commands can still interrupt recovery.
+
+Keep. Typecheck, 164 tests, build, both drive previews, ten expanded areas and full evaluation passed. Images unchanged, including the matched square on inspection. Software frame p50 went from 1177.8 to 1222.5 ms and p95 from 2136.5 to 2388.9 ms. The benchmark does not exercise keyboard input.

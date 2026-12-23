@@ -65,3 +65,30 @@ test('a hitch never joins separate corrections into a long hold', () => {
     expect(car).toEqual(replay(100, second, 44, 94, 10))
   }
 })
+
+test('lifting the throttle mid-correction preserves clipped steering without replaying throttle', () => {
+  function lift(gap: number, steer: string, throttle: string, during: boolean) {
+    const car = createCar(flat, 0, 0, 0)
+    car.u = 30 / 3.6
+    const keys = driveInput(car, flat, true)
+    keys.frame(0)
+    keys.press(throttle, 0)
+    keys.frame(25)
+    if (!during) keys.release(throttle, 25)
+    keys.press(steer, 26)
+    if (during) keys.release(throttle, 56)
+    keys.release(steer, 86)
+    const result = keys.frame(25 + gap)
+    expect(result.accelerating).toBe(false)
+    expect(car.ticks).toBe(15)
+    return car
+  }
+  for (const steer of ['KeyA', 'ArrowLeft', 'KeyD', 'ArrowRight'])
+    for (const throttle of ['KeyW', 'ArrowUp']) {
+      const expected = lift(100, steer, throttle, false)
+      expect(Math.abs(expected.heading)).toBeGreaterThan(.005)
+      for (const gap of [150, 200])
+        expect(lift(gap, steer, throttle, true)).toEqual(lift(gap, steer, throttle, false))
+      expect(lift(100, steer, throttle, true).u).toBeGreaterThan(expected.u)
+    }
+})

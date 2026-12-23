@@ -58,18 +58,27 @@ export function driveInput(car: Car, field: Heightfield, assisted: boolean, soli
       if (assisted && now - from > 100 && now - from <= 200) {
         const start = now - carry * 1000
         for (let i = 0; i + 1 < pending.length && pending[i].time < start; i++) {
-          const down = pending[i], up = pending[i + 1]
-          if (!down.down || up.down || down.code !== up.code || up.time > now || down.time < now - 200) continue
+          const down = pending[i]
+          if (!down.down || down.time < now - 200) continue
           // Never join repeated corrections into a longer hold, including
           // when a driver switches between letter keys and arrows.
           const direction = tapDirection(down.code, car.u)
           if (direction === undefined || (typeof direction === 'number' ? car.rack * direction > 0 : braking)) continue
-          if (pending.some((e, j) => j > i + 1 && e.down && tapDirection(e.code, car.u) === direction)) continue
+          // Lifting off during a turn leaves the steering tap intact.
+          // Keep the lift at its original time, even if it was clipped.
+          let end = i + 1
+          if (typeof direction === 'number') {
+            while (end < pending.length && !pending[end].down &&
+              (pending[end].code === 'KeyW' || pending[end].code === 'ArrowUp')) end++
+          }
+          const up = pending[end]
+          if (!up || up.down || down.code !== up.code || up.time > now) continue
+          if (pending.some((e, j) => j > end && e.down && tapDirection(e.code, car.u) === direction)) continue
           const ticks = Math.floor((start - down.time + 1e-6) / (step * 1000))
           // Leave a completed release visible in the final fixed step.
           // Fractional carry means the next step can start before now.
           const last = start + (dt - step) * 1000
-          if (up.time < last) up.time = Math.min(last, pending[i + 2]?.time ?? now, up.time + ticks * step * 1000)
+          if (up.time < last) up.time = Math.min(last, pending[end + 1]?.time ?? now, up.time + ticks * step * 1000)
         }
       }
       let changed = false, tapped = false
