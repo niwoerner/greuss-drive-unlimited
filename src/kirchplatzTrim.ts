@@ -37,9 +37,9 @@ export function kirchplatzTrim(
       nz = normal.getZ(i)
     const style = ((id + 1) * 0.618034) % 1
     const variant = Math.abs(Math.sin(x0 * 13 + z0 * 7))
-    const stone = [0xb97962, 0xd2b599, 0xe4d9c3, 0xad7664, 0xc7bba6][id % 5]
-    const wood = [0x315547, 0x794737, 0x4d605f, 0x62402c][id % 4]
-    const sash = id % 6 === 0 ? 0x815239 : 0xeee7d7
+    const stone = [0xc49b86, 0xd2b599, 0xe4d9c3, 0xb89380, 0xc7bba6][id % 5]
+    const wood = [0x516a5e, 0x885f4c, 0x647675, 0x735849][id % 4]
+    const sash = id % 6 === 0 ? 0x90664e : 0xded9cc
     const metal = 0x89857d
     // Wall-local coordinates are metres along the wall, above grade, and
     // outward. Four separate vertices per face keep the arrises sharp.
@@ -242,26 +242,38 @@ export function kirchplatzTrim(
   mesh.computeVertexNormals()
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.72 })
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.paneSky = { value: world.clouds }
     shader.vertexShader =
       'attribute vec3 pane; varying vec3 vPane;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPane=pane;')
     shader.fragmentShader =
-      'varying vec3 vPane;\n' +
+      'uniform sampler2D paneSky; varying vec3 vPane;\n' +
       shader.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
       if (vPane.z > 0.0) {
-        // A dim interior and folded curtains behind a view-dependent sky reflection.
+        // Use the scene's sky for reflections. Below the roofline we only
+        // approximate the opposite street, not a second render of the village.
         vec3 eye = normalize(vViewPosition);
         vec3 ray = transformDirectionByInverseViewMatrix(reflect(-eye,normal), viewMatrix);
-        float skyline = smoothstep(0.17,0.24,ray.y + 0.12*abs(fract((ray.x+ray.z)*3.0)-0.5));
-        float grazing = pow(1.0-clamp(dot(eye,normal),0.0,1.0),3.0);
-        float fold = 0.6+0.4*sin(vPane.x*79.0);
-        float cloth = smoothstep(0.30,0.35,abs(vPane.x-0.5)+0.23*vPane.z-0.12*vPane.y);
-        vec3 room = vec3(0.017,0.015,0.013) + vec3(0.13,0.105,0.08)*cloth*fold;
-        vec3 reflected = mix(vec3(0.04,0.065,0.074),vec3(0.39,0.56,0.74),skyline);
+        vec3 sun = transformDirectionByInverseViewMatrix(directionalLights[0].direction, viewMatrix);
+        float az = atan(ray.z,ray.x);
+        float h = max(0.0,asin(ray.y)), sunH = max(.12,asin(sun.y));
+        float sourceH = h < sunH ? h * .838 / sunH : .838 + (h - sunH) * .733 / (1.571 - sunH);
+        vec2 skyUV = vec2(.60 + (az-atan(sun.z,sun.x))/6.283185,(sourceH-.0491)/1.5217);
+        vec3 sky = textureLod(paneSky,skyUV,2.0).rgb * vec3(.92,1.06,1.24);
+        float roofline = 0.13 + 0.18*abs(fract(az*12.0/6.283185)-0.5);
+        vec3 street = mix(vec3(.06,.075,.082),vec3(.32,.29,.235),smoothstep(-.24,.12,ray.y));
+        vec3 reflected = mix(street,sky+.08,smoothstep(roofline-.045,roofline+.045,ray.y));
+        float seed = vPane.z;
+        float x = vPane.x + .06*sin(az*2.0) + .035*sin(vPane.y*3.1+seed*6.0);
+        float pleats = 1.0-smoothstep(.018,.06,fwidth(vPane.x));
+        float fold = .72 + pleats*(.17*sin(x*(47.0+seed*26.0)) + .08*sin(x*117.0));
+        float cloth = smoothstep(.22,.28,abs(x-.5)+.45*seed-.17);
+        vec3 room = vec3(.019,.018,.016) + vec3(.155,.145,.127)*cloth*fold;
+        float grazing = pow(1.0-clamp(dot(eye,normal),0.0,1.0),5.0);
         vec2 rim = min(vPane.xy,1.0-vPane.xy);
         float occlusion = 0.45+0.55*smoothstep(0.05,0.17,min(rim.x,rim.y));
-        outgoingLight = occlusion * mix(room,reflected,0.11+0.35*grazing+0.07*vPane.z);
+        outgoingLight = occlusion * mix(room,reflected,.14+.63*grazing+.05*seed);
       }
       #include <opaque_fragment>`
       )

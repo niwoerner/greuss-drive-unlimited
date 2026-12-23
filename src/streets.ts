@@ -124,38 +124,45 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
       vec3 asphalt = vec3(.091,.09,.092) * (1. + .36 * grit);
       asphalt *= 1. - .26 * smoothstep(-.48,0.,d.r);
       float local = 1. - smoothstep(62.,72.,length(streetXZ));
+      // DOP20: the living street west of Birkenfelder is pale stone, not tar.
+      vec2 plaza = mat2(-.946,.324,.324,.946) * (streetXZ - vec2(22.098,-33.557));
+      vec2 course = plaza * vec2(4.7,6.5);
+      vec2 span = fwidth(course);
       if (local > 0. && d.r < 6.) {
         vec2 p = streetXZ;
         float chip = texture2D(aggregate,p / 5.1).r - .5;
         float sand = texture2D(aggregate,p / 18.).r - .5;
         float stain = texture2D(aggregate,p / 210.).r - .5;
         float repair = texture2D(aggregate,p / 1240.).r - .5;
-        float wear = .84*chip + .36*sand + .23*stain + .18*repair;
+        float fleck = texture2D(aggregate,p / 62.).r - .5;
+        float wear = .76*chip + .35*sand + .24*fleck + .29*stain + .22*repair;
         float edge = d.r + .055*stain + .024*sand;
         float track = smoothstep(.12,.48,abs(edge + 1.42));
-        vec3 tar = vec3(.123,.119,.115) * (.91 + wear + .09*track);
-        tar *= .72 + .28 * smoothstep(.0,.64,-edge);
-        tar *= 1. - .19 * smoothstep(.18,.22,repair + .11*stain + .03*sand);
+        vec3 tar = vec3(.099,.103,.106) * (.91 + wear + .09*track);
+        float silt = (1. - smoothstep(.12,.78,abs(edge+.09) + .21*fleck))
+                   * smoothstep(-.31,.32,stain + repair + .36*sand);
+        tar *= 1. - .13 * smoothstep(.12,.24,repair + .15*stain + .06*sand);
+        tar = mix(tar, vec3(.074,.061,.044), .53*silt);
 
-        // DOP20: the living street west of Birkenfelder is pale stone, not tar.
-        // Align courses with Kirchplatz and stagger the small setts like Kirchplatz 4-002.
-        vec2 plaza = mat2(-.946,.324,.324,.946) * (p - vec2(22.098,-33.557));
         float square = smoothstep(2.55,2.68,plaza.x) * (1. - smoothstep(54.,54.2,plaza.x))
                      * (1. - smoothstep(5.,7.,abs(plaza.y)));
-        vec2 course = plaza * vec2(5.,6.7) + .065*vec2(stain,sand) + .018*chip;
-        course.x += .5*mod(floor(course.y),2.) + .15*grain(vec2(floor(course.y)));
+        // Staggered, uneven courses as in the Kirchplatz 4-002 photo.
+        course += vec2(.28*stain + .08*sand, .16*repair + .09*fleck) + .025*chip;
+        float row = floor(course.y);
+        course.x *= 1. + .31*grain(vec2(row,3.));
+        course.x += .5*mod(row,2.) + .38*grain(vec2(row));
         vec2 id = floor(course), f = fract(course) - .5;
         float tint = grain(id);
-        vec2 corner = max(abs(f) - .4, 0.);
-        float rim = length(corner) + .018*tint;
-        float visible = 1. - smoothstep(.025,.20,footprint);
-        float mortar = smoothstep(.04,.11,rim) * visible;
-        float bevel = smoothstep(.018,.07,rim) * (f.x - f.y) * visible;
-        vec3 cobble = mix(vec3(.275,.263,.236),vec3(.407,.37,.32),.5 + tint*visible);
-        cobble *= .91 + .23*grain(id+19.)*visible + wear*.6 - .38*mortar + .21*bevel;
+        // At a shallow angle the cross joints disappear before the long ones.
+        vec2 clarity = 1. - smoothstep(vec2(.12),vec2(.93),span);
+        vec2 gap = .5 - abs(f) - .022*tint - .029*sand;
+        vec2 joints = (1. - smoothstep(vec2(0.),.042 + .36*span,gap)) * clarity / (1. + 5.*span);
+        float mortar = max(joints.x,joints.y);
+        float visible = sqrt(clarity.x * clarity.y);
+        vec3 cobble = mix(vec3(.245,.241,.219),vec3(.326,.299,.257),.5 + tint*visible);
+        cobble *= .87 + .08*grain(id+19.)*visible + wear*.69 - (.43+.29*stain)*mortar;
         cobble *= .66 + .34*smoothstep(.0,.7,wall);
-        float channel = 1. - smoothstep(.24-aa,.24+aa,abs(edge + .12));
-        cobble *= 1. - .38*channel - .08*smoothstep(.55,1.2,-edge)*track;
+        cobble *= 1. - .31*silt - .07*smoothstep(.55,1.2,-edge)*track;
         stone = mix(stone, cobble, local);
         asphalt = mix(asphalt, mix(tar, cobble * .89, square), local);
         // Flush iron cover with a stone collar, recessed rings and a diamond tread.
@@ -238,7 +245,7 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
           strip(.005, span - .005, [
             [0, -.015, .22], [.008, rise - .018, .56], [.027, rise, 1.15],
             [.158, rise, 1], [.18, rise - .012, .7], [.19, -.01, .38]
-          ], 0xbdb5a5)
+          ], 0x99968c)
           if (drain) {
             // Keep ribs and slots on one surface so they cannot clip through each other on slopes.
             strip(0, span, [[-.35,.016,.8],[-.32,.016,.9],[-.31,.013,1],[-.04,.013,1],[-.03,.016,1],[0,.016,.9]], 0x594f45)
@@ -260,12 +267,19 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
   geo.computeVertexNormals()
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, map: noise })
   mat.onBeforeCompile = shader => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+    // Use continuous world coordinates for grime rather than restarting at each kerbstone.
+    shader.vertexShader = 'varying vec2 kerbXZ;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\nkerbXZ = position.xz;')
+    shader.fragmentShader = 'varying vec2 kerbXZ;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
       float size = length(fwidth(vMapUv));
-      float joint = abs(fract(vMapUv.x*4.5 + step(-.17,vMapUv.y)*.5) - .5);
+      float grit = texture2D(map,kerbXZ/7.).r - .5;
+      float stain = texture2D(map,kerbXZ/210.).r - .5;
+      float silt = smoothstep(-.2,.42,stain + texture2D(map,kerbXZ/62.).r - .5 + grit*.4);
+      float joint = abs(fract(vMapUv.x*4.5 + step(-.17,vMapUv.y)*.5 + .08*grit) - .5);
       float shade = smoothstep(.43,.5,joint) * (1. - smoothstep(.01,.08,size));
-      diffuseColor.rgb *= .75 + .5 * texture2D(map, vMapUv*.25).r;
-      if (vMapUv.x >= 0. && vMapUv.y < 0.) diffuseColor.rgb *= 1. - .46*shade;
+      diffuseColor.rgb *= 1. + .62*grit + .26*stain;
+      diffuseColor.rgb *= mix(vec3(1.),vec3(.73,.70,.58),silt);
+      if (vMapUv.x >= 0. && vMapUv.y < 0.) diffuseColor.rgb *= 1. - .32*shade;
       if (vMapUv.x < 0. && vMapUv.y < -.04 && vMapUv.y > -.31) {
         float slot = smoothstep(.17,.26,abs(fract(vMapUv.x*16.)-.5));
         diffuseColor.rgb *= mix(1.,.09,slot);

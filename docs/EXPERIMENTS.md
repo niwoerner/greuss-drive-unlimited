@@ -2,6 +2,20 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: daylight and materials (`clear-day`)
+
+**Kept locally for visual review.** Hard edges, black windows and saturated foliage made the centre look illustrated. Compared with `52d1bc6` at the same 15:00 sun angle, Kirchplatz changed 36.091% and the church approach 43.750%. Geography and driving stayed unchanged. A second capture matched all eight PNGs byte for byte.
+
+| Experiment | Observation and decision |
+|---|---|
+| `optics` | Adapted contact shading from Fuji Drift's `temporal.ts` (MIT notice in `src/fuji-drift.LICENSE`). Resolve four samples in linear light, shade nearby corners from depth, then apply ACES. No previous frames needed. Kept the brighter fill after comparing dark recesses. One additional draw and triangle, SwiftShader median 880.1 → 1,448.7 ms. |
+| `finish-balanced` | Strong grit made a checkerboard. Filtered paving joints separately along each axis and varied silt along kerbs. Near-camera green-channel jumps over 35 levels fell from 2.59% to 0.50% in the test crop. |
+| `softer-finishes` | Filtered plaster and reflected sky softened window outlines. Rejected a continuous damp stripe. The street below the reflected sky is approximate. Church approach changed 4.413% in isolation. |
+| `foliage-grain` | Finer leaves alone looked dark. Changed shoot normals, filtered edge-on clusters and tapered branches on the same 25 trees. Added 4,400 triangles. Kirchplatz changed 17.056% in isolation. |
+| `daylight` → `clear-day` | Fog applied before tone mapping washed out rooftops. Reducing density from 0.00165 to 0.00072 took the aerial difference from 45.830% to 7.879% against the previous baseline. |
+
+Combined: 29 → 30 draws, 655,445 → 659,846 triangles, unchanged 3,801,745 compiled world bytes. Runtime memory increases for bark, plaster and the multisampled colour and depth buffers. SwiftShader p50 rose from 880.1 to 1,479.2 ms and p95 from 1,077.5 to 1,761.1 ms. Accepted for this visual study only. No hardware measurement or tolerance changes.
+
 ## 2026-12-23: Kirchplatz at driver height (`kirchplatz-detail`)
 
 **Kept locally for visual review.** The first pass looked flat. We limited the detailed geometry to the church and roughly 70 m around it, prioritizing realism over the previous rendering budget as requested. The new `church-approach` camera covers the retaining wall and recessed windows that the other seven cameras miss.

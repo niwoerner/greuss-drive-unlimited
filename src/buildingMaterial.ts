@@ -51,7 +51,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
     if (high[id] - low[id] > 20) {
       for (let j = i; j < end; j++) {
         face.setW(j, -1)
-        local.setXYZ(j, n.z * p.getX(j) - n.x * p.getZ(j), p.getY(j) - low[id], 0)
+        local.setXYZ(j, n.z * p.getX(j) - n.x * p.getZ(j), p.getY(j) - low[id], p.getY(j) - world.field.sample(p.getX(j), p.getZ(j)))
       }
       continue
     }
@@ -87,9 +87,23 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
   geo.setAttribute('surface', local)
   geo.setAttribute('facade', face)
   const { trim, openings } = kirchplatzTrim(geo, world, nearby)
+  // Filter the fine aggregate out at distance instead of sampling an aliased
+  // hash in each fragment. Reuse the same noise at metre and centimetre scales.
+  const samples = new Uint8Array(128 * 128)
+  for (let i = 0, seed = 17; i < samples.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    samples[i] = seed >>> 24
+  }
+  const plaster = new THREE.DataTexture(samples, 128, 128, THREE.RedFormat)
+  plaster.wrapS = plaster.wrapT = THREE.RepeatWrapping
+  plaster.magFilter = THREE.LinearFilter
+  plaster.minFilter = THREE.LinearMipmapLinearFilter
+  plaster.generateMipmaps = true
+  plaster.needsUpdate = true
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.openings = { value: openings }
+    shader.uniforms.plaster = { value: plaster }
     const varyings = 'varying vec3 vSurface; varying vec4 vFacade;\n'
     shader.vertexShader = varyings + 'attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurface = surface; vFacade = facade;')
@@ -101,6 +115,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
 
 const finishes = /* glsl */ `
 uniform highp sampler2D openings;
+uniform sampler2D plaster;
 float grain(vec2 p) {
   vec3 v = fract(vec3(p.xyx) * vec3(0.1031,0.11369,0.13787));
   v += dot(v, v.yzx + 19.19);
@@ -115,12 +130,6 @@ float boxMask(vec2 p, vec2 size, vec2 aa) {
 vec3 finishSurface(vec3 paint) {
   vec2 uv = vSurface.xy;
   vec2 aa = max(fwidth(uv) * 0.65, vec2(0.002));
-  if (vFacade.w < 0.0 && vFacade.w > -1.5) {
-    float plaster = grain(floor(uv*90.)) * (1. - smoothstep(.008,.03,aa.y));
-    float age = grain(floor(uv*vec2(7.,2.))) + grain(floor(uv*20.));
-    vec3 lime = vec3(.92,.84,.68) * (1. + .19*plaster + .045*age);
-    return lime * (.48 + .52*smoothstep(.15,2.1,uv.y));
-  }
   if (vFacade.w == 0.0) {
     if (vFacade.x < 0.) {
       vec2 slate = uv / vec2(.27,.18);
@@ -128,7 +137,8 @@ vec3 finishSurface(vec3 paint) {
       vec2 joint = smoothstep(vec2(.80),vec2(.99),fract(slate));
       float visible = 1. - smoothstep(.025,.12,max(aa.x,aa.y));
       float shade = .36*grain(floor(slate)) - dot(joint,vec2(.24,.42));
-      return vec3(.073,.089,.11) * (1. + shade*visible);
+      float patina = texture2D(plaster,uv/106.0).r - 0.5;
+      return vec3(.073,.089,.11) * (1. + shade*visible + .22*patina);
     }
     bool zinc = vSurface.z < 0.0;
     vec2 tile = uv / (zinc ? vec2(0.55, 4.0) : vec2(0.21, 0.31));
@@ -143,21 +153,35 @@ vec3 finishSurface(vec3 paint) {
       float nearRoof = 1.0 - smoothstep(60.0,75.0,vFacade.x);
       paint *= 1.0 + nearRoof * (0.34*fired + 0.12*wash + 0.56*roll*detail.x);
     }
-    return paint * (0.95 + roll * detail.x + course * detail.y);
+    float fade = texture2D(plaster,uv/175.0).r;
+    return mix(paint,vec3(.24,.175,.13),.22*fade) * (0.95 + roll * detail.x + course * detail.y);
   }
 
+  vec2 p = uv + vFacade.w * vec2(0.93, 0.29);
+  float cloud = texture2D(plaster, p / 29.0).r - 0.5;
+  float wash = texture2D(plaster, (p + vec2(cloud,-cloud)*.28) / 164.0).r - 0.5;
+  float runoff = texture2D(plaster, p * vec2(0.12,0.009)).r - 0.5;
+  float sand = texture2D(plaster, p * 0.88).r - 0.5;
+  float lime = 1.0 + 0.14*wash + 0.095*cloud + 0.055*runoff + 0.18*sand;
+  if (vFacade.w < 0.0 && vFacade.w > -1.5) {
+    // Kirchplatz 4-002: broken grey margins near the foot of the limewash.
+    float splash = vSurface.z - 0.82*wash - 0.49*cloud - 0.16*runoff - 0.18*sand;
+    float worn = 1.0 - smoothstep(0.02,0.16,splash);
+    vec3 ivory = mix(vec3(.92,.855,.737),vec3(.52,.46,.39),worn);
+    return ivory * lime * (.72 + .28*smoothstep(.0,1.5,splash));
+  }
   float width = vFacade.x, eave = vFacade.y;
   float style = vFacade.w < -1.5 ? vFacade.z : fract(vFacade.w * 0.618034);
   float grade = uv.y - vSurface.z * (uv.x - width * 0.5);
   float plinth = 0.42 + style * 0.24;
   vec3 stone = mix(vec3(0.31,0.24,0.18), vec3(0.42,0.38,0.34), style);
-  vec3 wood = style < 0.4 ? vec3(0.047,0.115,0.085) : vec3(0.19,0.073,0.039);
+  vec3 wood = style < 0.4 ? vec3(0.08,0.143,0.115) : vec3(0.21,0.109,0.074);
   vec2 block = vec2(uv.x, plinth-uv.y) / vec2(0.72,0.27);
   block.x += floor(block.y) * 0.5;
   vec2 seam = abs(fract(block + 0.5) - 0.5) * vec2(0.72,0.27);
   float joint = boxMask(seam, vec2(0.36,0.006), aa) + boxMask(seam, vec2(0.006,0.135), aa);
   vec3 wall = mix(stone * (1.0 - 0.23*joint), paint, smoothstep(plinth-aa.y, plinth+aa.y, uv.y));
-  wall *= 0.55 + 0.45 * smoothstep(0.0, 0.55, grade);
+  wall *= lime * (0.56 + 0.44 * smoothstep(0.0, 0.72, grade + 0.22*cloud + 0.15*wash));
   if (vFacade.w < -1.5) {
     // One texel per opening, shared with the geometry. Keep the original
     // LoD2 shell intact for geography, picking and the closed shadow caster.
@@ -171,14 +195,11 @@ vec3 finishSurface(vec3 paint) {
     if (max(d.x,d.y) < 0.0) discard;
     if (cut.z > 0.0) {
       vec2 shadow = abs(uv - cut.xy + vec2(0.035,0.065)) - cut.zw;
-      wall *= 0.38 + 0.62*smoothstep(0.10,0.32,length(max(shadow,0.0)));
+      wall *= 0.72 + 0.28*smoothstep(0.08,0.29,length(max(shadow,0.0)));
       float streak = exp(-abs(d.x-0.07)*13.0) * exp(-max(d.y,0.0)*1.6);
       if (uv.y < cut.y-cut.w) wall *= 1.0 - 0.19*streak;
     }
-    float grit = grain(floor(uv*115.0)) * (1.0-smoothstep(0.008,0.04,aa.y));
-    float stain = grain(floor(uv*vec2(9.0,1.7))) + grain(floor(uv*22.0));
-    wall *= 1.0 + 0.17*grit + 0.045*stain - 0.26*exp(-abs(grade-0.12)*3.0);
-    wall *= 0.87 + 0.13*smoothstep(0.0,0.48,min(uv.x,width-uv.x));
+    wall *= 1.0 - 0.19*exp(-abs(grade-0.12)*3.0);
     float roof = eave;
     if (grid.w > 0.0) roof += grid.w * min(uv.x/grid.z,(width-uv.x)/(width-grid.z));
     return wall * (0.47 + 0.53*smoothstep(0.0,0.65,roof-uv.y));
@@ -210,8 +231,8 @@ vec3 finishSurface(vec3 paint) {
     float slat = sin(q.y * 90.0) * (1.0-smoothstep(0.012,0.04,aa.y));
     wall = mix(wall, wood * (1.0 + 0.16 * slat), shutter);
   }
-  wall = mix(wall, stone * 1.46, boxMask(q, size + 0.14, aa));
-  wall = mix(wall, vec3(0.044,0.035,0.03), boxMask(q, size + 0.045, aa));
+  wall = mix(wall, mix(stone,paint,0.38)*lime, boxMask(q, size + 0.12, aa));
+  wall = mix(wall, stone * (0.65 - 0.28*q.y), boxMask(q, size + 0.045, aa));
   if (door) {
     wall = mix(wall, wood * (0.82 + 0.12*cos(q.x*46.0)), boxMask(q,size,aa));
     wall = mix(wall, vec3(0.045,0.068,0.08), boxMask(q-vec2(0,0.77),vec2(0.39,0.27),aa));
@@ -219,10 +240,13 @@ vec3 finishSurface(vec3 paint) {
     return wall;
   }
   float light = fract(style * 7.0 + col * 0.37 + row * 0.71);
-  vec3 glass = mix(vec3(0.025,0.035,0.043),vec3(0.16,0.23,0.28),0.44 + 0.37*q.y + 0.22*light);
+  float fold = cos(q.x*68.0)*(1.0-smoothstep(.01,.04,aa.x));
+  float curtain = smoothstep(0.18,0.38,abs(q.x)+light*0.17) * (0.75+0.25*fold);
+  vec3 glass = mix(vec3(0.029,0.034,0.035),vec3(0.19,0.25,0.29),0.21+0.24*q.y+0.43*light);
+  glass += vec3(0.095,0.081,0.062)*curtain;
   vec2 bars = smoothstep(-aa, aa, abs(q-vec2(0.0,size.y*0.32))-0.032);
   float pane = boxMask(q, size - 0.066, aa) * bars.x * bars.y;
-  wall = mix(wall, mix(vec3(0.76,0.71,0.6),glass,pane),boxMask(q,size,aa));
+  wall = mix(wall, mix(vec3(0.55,0.51,0.43),glass,pane),boxMask(q,size,aa));
   return mix(wall, stone * 1.85, boxMask(q+vec2(0,size.y+0.09),vec2(size.x+0.19,0.05),aa));
 }
 `

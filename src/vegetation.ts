@@ -30,26 +30,28 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 256
   const ctx = canvas.getContext('2d')!
-  ctx.lineWidth = 2
-  ctx.strokeStyle = '#64513b'
-  for (let i = 0; i < 18; i++) {
-    const x = 31 + random() * 194, y = 24 + random() * 123 + Math.abs(x - 128) * 0.55
+  ctx.lineWidth = 1.2
+  ctx.strokeStyle = '#948064'
+  for (let i = 0; i < 32; i++) {
+    const x = 20 + random() * 216, y = 16 + random() * 126 + Math.abs(x - 128) * 0.52
     ctx.beginPath()
+    const sx = 128 + (x - 128) * 0.27, sy = 215 - i % 5 * 10
     ctx.moveTo(128, 256)
+    ctx.lineTo(sx, sy)
     ctx.lineTo(x, y)
     ctx.stroke()
-    for (let j = 0; j < 21; j++) {
-      const t = 0.25 + random() * 0.75, angle = (j % 2 ? 1 : -1) * (0.3 + random() * 1.6)
-      const shade = Math.floor(130 + 70 * t + random() * 55)
-      ctx.fillStyle = `rgb(${shade},${shade},${shade - 14})`
+    for (let j = 0; j < 32; j++) {
+      const t = 0.28 + random() ** 0.65 * 0.72, angle = (j % 2 ? 1 : -1) * (0.3 + random() * 1.9)
+      const shade = Math.floor(50 + 60 * t + random() * 164)
+      ctx.fillStyle = `rgb(${shade},${shade},${shade + 8})`
       ctx.save()
-      ctx.translate(128 + (x - 128) * t, 256 + (y - 256) * t)
+      ctx.translate(sx + (x - sx) * t, sy + (y - sy) * t)
       ctx.rotate(angle)
-      const length = 10 + random() * 13
+      const length = 6 + random() * 9
       ctx.beginPath()
       ctx.moveTo(0, 0)
-      ctx.quadraticCurveTo(11, -length * 0.45, 0, -length)
-      ctx.quadraticCurveTo(-11, -length * 0.55, 0, 0)
+      ctx.quadraticCurveTo(7, -length * 0.45, 0, -length)
+      ctx.quadraticCurveTo(-7, -length * 0.55, 0, 0)
       ctx.fill()
       ctx.restore()
     }
@@ -57,22 +59,36 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   const map = new THREE.CanvasTexture(canvas)
   map.colorSpace = THREE.SRGBColorSpace
 
-  const wood: number[] = [], bark: number[] = [], faces: number[] = []
-  const leaves: number[] = [], colors: number[] = [], uvs: number[] = [], cards: number[] = []
+  seed = 817548255 // Keep the branching pattern independent of the leaf texture.
+  const wood: number[] = [], bark: number[] = [], faces: number[] = [], grain: number[] = []
+  const leaves: number[] = [], colors: number[] = [], uvs: number[] = [], cards: number[] = [], normals: number[] = []
   const up = new Vector3(0, 1, 0)
-  function limb(a: Vector3, b: Vector3, base: number, tip: number, sides: number) {
+  function limb(a: Vector3, b: Vector3, base: number, tip: number, sides: number, rings: number) {
     const start = wood.length / 3
-    const rotation = new THREE.Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize())
+    const axis = b.clone().sub(a).normalize()
+    const rotation = new THREE.Quaternion().setFromUnitVectors(up, axis)
+    // Keep the central leader and the final twigs straight where they carry
+    // sockets. Bend the trunk and primary limbs between their endpoints.
+    const bend = new Vector3(Math.sin(a.y * 12 + b.x), 0, Math.cos(a.x * 3 + b.z)).applyQuaternion(rotation)
+    const mid = a.clone().lerp(b, 0.43).addScaledVector(bend, Math.min(base * 0.62, a.distanceTo(b) * 0.09))
     for (let i = 0; i < sides; i++) {
       const angle = i * Math.PI * 2 / sides
       const radial = new Vector3(Math.cos(angle), 0, Math.sin(angle)).applyQuaternion(rotation)
-      a.clone().addScaledVector(radial, base).toArray(wood, wood.length)
-      b.clone().addScaledVector(radial, tip).toArray(wood, wood.length)
-      const c = new THREE.Color(0x907b64).multiplyScalar(0.55 + random() * 0.65)
+      const ridge = random()
+      const c = new THREE.Color(0x9c8974).multiplyScalar(0.29 + ridge * 1.02)
+      a.clone().addScaledVector(axis, -base * 0.4).addScaledVector(radial, base * (0.94 + ridge * 0.16)).toArray(wood, wood.length)
       c.toArray(bark, bark.length)
-      c.toArray(bark, bark.length)
-      const j = start + i * 2, k = start + (i + 1) % sides * 2
-      faces.push(j, j + 1, k, k, j + 1, k + 1)
+      if (rings === 3) {
+        mid.clone().addScaledVector(radial, (base + tip) * 0.45).toArray(wood, wood.length)
+        c.multiplyScalar(1.25).toArray(bark, bark.length)
+      }
+      b.clone().addScaledVector(axis, tip * 0.45).addScaledVector(radial, tip).toArray(wood, wood.length)
+      c.multiplyScalar(0.7).toArray(bark, bark.length)
+      for (let r = 0; r < rings; r++) grain.push(Math.abs(i * 2 / sides - 1), a.y + r * a.distanceTo(b) / (rings - 1))
+      for (let r = 0; r < rings - 1; r++) {
+        const j = start + i * rings + r, k = start + (i + 1) % sides * rings + r
+        faces.push(j, j + 1, k, k, j + 1, k + 1)
+      }
     }
   }
 
@@ -81,11 +97,12 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     const side = new Vector3().crossVectors(direction, up).normalize().applyAxisAngle(direction, random() * Math.PI).multiplyScalar(size * 0.53)
     const end = base.clone().addScaledVector(direction, size)
     for (const p of [base, end]) {
-      p.clone().sub(side).toArray(leaves, leaves.length)
-      p.clone().add(side).toArray(leaves, leaves.length)
-      color.toArray(colors, colors.length)
-      color.toArray(colors, colors.length)
-      color.multiplyScalar(1.6)
+      for (const sign of [-1, 1]) {
+        p.clone().addScaledVector(side, sign).toArray(leaves, leaves.length)
+        color.toArray(colors, colors.length)
+        direction.clone().addScaledVector(side, sign / size).addScaledVector(up, p === end ? 0.85 : 0.2).normalize().toArray(normals, normals.length)
+      }
+      color.multiplyScalar(1.78)
     }
     uvs.push(0, 0, 1, 0, 0, 1, 1, 1)
     cards.push(start, start + 1, start + 2, start + 2, start + 1, start + 3)
@@ -93,14 +110,15 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
 
   for (const [x, z, height, radius, tint] of trees) {
     const root = new Vector3(x, meshHeight(mesh, field, x, z), z)
-    const width = height * 0.021
+    const width = height * 0.017
+    const green = new THREE.Color(tint).lerp(new THREE.Color(0x888966), 0.21)
     const collar = root.clone().addScaledVector(up, 0.35)
     const fork = root.clone().add(new Vector3(random() * 0.32 - 0.16, 1.85 + random() * 0.6, random() * 0.32 - 0.16))
-    limb(root.clone().addScaledVector(up, -0.24), collar, width * 2, width, 10)
-    limb(collar, fork, width, width * 0.76, 10)
+    limb(root.clone().addScaledVector(up, -0.24), collar, width * 2, width, 10, 3)
+    limb(collar, fork, width, width * 0.76, 10, 3)
     const rise = height - fork.y + root.y
     const axis = fork.clone().add(new Vector3(random() - 0.5, rise * 0.81, random() - 0.5))
-    limb(fork, axis, width * 0.76, 0.025, 7)
+    limb(fork, axis, width * 0.76, 0.025, 7, 2)
     const phase = random() * Math.PI * 2
     for (let i = 0; i < 12; i++) {
       const angle = phase + i * 2.4 + random() * 0.5, level = i / 12
@@ -108,17 +126,17 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       const joint = fork.clone().lerp(axis, level * 0.83)
       const reach = radius * (0.46 + random() * 0.33) * Math.sqrt(1 - level ** 2)
       const elbow = joint.clone().addScaledVector(dir, reach * 0.55).addScaledVector(up, rise * (0.08 + random() * 0.13))
-      limb(joint, elbow, width * 0.43, width * 0.25, 5)
+      limb(joint, elbow, width * 0.39, width * 0.19, 5, 3)
       for (let j = -1; j <= 1; j++) {
         const twig = dir.clone().applyAxisAngle(up, j * 0.95)
         const tip = elbow.clone().addScaledVector(twig, reach * 0.55).addScaledVector(up, rise * (random() * 0.21 - 0.04))
-        limb(elbow, tip, width * 0.25, 0.012, 4)
+        limb(elbow, tip, width * 0.18, 0.005, 3, 2)
         // Each spray starts on the wood. Mix upright, lateral and hanging tips.
         for (let k = 0; k < 7; k++) {
           const base = elbow.clone().lerp(tip, 0.25 + random() * 0.75)
           const direction = twig.clone().applyAxisAngle(up, k * 2.4).setY(random() * 2.3 - 0.7).normalize()
-          const size = radius * (0.33 + random() * 0.22)
-          const c = new THREE.Color(tint).multiplyScalar((0.85 + level * 0.85) * (0.7 + random() * 0.7))
+          const size = radius * (0.31 + random() * 0.21)
+          const c = green.clone().multiplyScalar((0.78 + level * 0.52) * (0.6 + random() * 0.82))
           spray(base, direction, size, c)
         }
       }
@@ -135,7 +153,9 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       const px = x + (random() - 0.5) * length, pz = z + (random() - 0.5) * depth
       const base = new Vector3(px, meshHeight(mesh, field, px, pz) - 0.03, pz)
       const direction = new Vector3(random() - 0.5, 0.6, random() - 0.5).normalize()
-      spray(base, direction, height * (0.55 + random() * 0.7), new THREE.Color(0x829c39).multiplyScalar(0.5 + random()))
+      const mound = 0.5 + 0.25 * (Math.cos(px * 4 + pz) + Math.sin(pz * 5 - px))
+      const tint = new THREE.Color(0x435f36).lerp(new THREE.Color(0x7e8e40), mound)
+      spray(base, direction, height * (0.4 + 0.48 * mound + random() * 0.45), tint.multiplyScalar(0.58 + random()))
     }
   }
   const group = new THREE.Group()
@@ -145,15 +165,45 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3))
     geometry.setIndex(indices)
-    geometry.computeVertexNormals()
     const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
     if (positions === leaves) {
+      geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
       material.map = map
-      material.alphaTest = 0.48
-      // Thin leaves transmit some light even when seen from their shaded side.
-      material.emissiveMap = map
-      material.emissive.set(0x304222)
+      material.alphaTest = 0.44
+      material.onBeforeCompile = (shader) => {
+        // Light the whole shoot from both sides. Undo dark fringes where the
+        // mip filter averaged leaf colour with transparent black.
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
+          .replace('#include <map_fragment>', `
+            vec3 flatNormal = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+            float facing = abs(dot(flatNormal, normalize(vViewPosition)));
+            diffuseColor *= texture2D(map, vMapUv, -0.85);
+            diffuseColor.rgb /= max(diffuseColor.a, 0.45);
+            diffuseColor.a *= smoothstep(0.08, 0.42, facing);`)
+          .replace('#include <color_fragment>', '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.18;')
+      }
+    } else {
+      geometry.computeVertexNormals()
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(grain, 2))
+      const ridges = document.createElement('canvas')
+      ridges.width = ridges.height = 128
+      const g = ridges.getContext('2d')!
+      g.fillStyle = '#bbb'
+      g.fillRect(0, 0, 128, 128)
+      for (let i = 0; i < 1400; i++) {
+        const x = random() * 128, y = random() * 148 - 20
+        g.strokeStyle = random() < 0.58 ? '#271a1288' : '#fffc'
+        g.lineWidth = 0.5 + random() * 3
+        g.beginPath()
+        g.moveTo(x, y)
+        g.lineTo(x + random() * 4 - 2, y + 2 + random() * 16)
+        g.stroke()
+      }
+      material.map = new THREE.CanvasTexture(ridges)
+      material.map.wrapT = THREE.RepeatWrapping
+      material.color.multiplyScalar(1.45)
     }
     const obj = new THREE.Mesh(geometry, material)
     obj.castShadow = obj.receiveShadow = true

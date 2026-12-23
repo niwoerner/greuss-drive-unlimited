@@ -122,9 +122,9 @@ export function sunDirection(time: string) {
 
 export function buildScene(world: World) {
   const scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(0xc9d9ee, 0.00135)
-  scene.add(new THREE.HemisphereLight(0xc4daff, 0xa79885, 1.12))
-  const sun = new THREE.DirectionalLight(0xffefd7, 3.65)
+  scene.fog = new THREE.FogExp2(0xc9d9ee, 0.00072)
+  scene.add(new THREE.HemisphereLight(0xc4daff, 0xb9ab96, 1.58))
+  const sun = new THREE.DirectionalLight(0xffebcf, 4.7)
   sun.userData.dir = new THREE.Vector3()
   world.clouds.colorSpace = THREE.SRGBColorSpace
   world.clouds.wrapS = THREE.RepeatWrapping

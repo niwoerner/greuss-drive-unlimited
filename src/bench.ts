@@ -2,6 +2,7 @@
 // the dev API (window.greuss) used by tools/capture.ts.
 // URL params: ?world=world (folder under public/), ?view=<viewpoint id> (shown on load), ?time=15:00
 import * as THREE from 'three'
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import viewpoints from '../evals/viewpoints.json'
 import { buildScene, loadWorld, sunDirection } from './scene.ts'
 import { advance, createCar } from './sim/car.ts'
@@ -12,7 +13,7 @@ const deg = Math.PI / 180
 
 const world = await loadWorld(`${import.meta.env.BASE_URL}${params.get('world') ?? 'world'}`)
 const { scene, sun, car: carMesh } = buildScene(world)
-// Fixed settings so captures are bit-exact: no MSAA, pixel ratio 1, readable drawing buffer.
+// Resolve edges in linear light before mapping the scene to the display.
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
 renderer.setPixelRatio(1)
 renderer.setSize(innerWidth, innerHeight)
@@ -20,8 +21,82 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = THREE.PCFShadowMap
 renderer.outputColorSpace = THREE.SRGBColorSpace
 renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.15
 document.body.appendChild(renderer.domElement)
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.3, 3000)
+
+const hdr = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')
+const frame = new THREE.WebGLRenderTarget(innerWidth, innerHeight, {
+  type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
+  samples: 4, depthTexture: new THREE.DepthTexture(innerWidth, innerHeight)
+})
+const viewSun = new THREE.Vector3()
+const finish = new FullScreenQuad(new THREE.ShaderMaterial({
+  uniforms: {
+    image: { value: frame.texture }, depth: { value: frame.depthTexture },
+    unproject: { value: camera.projectionMatrixInverse }, viewSun: { value: viewSun }
+  },
+  depthTest: false, depthWrite: false,
+  vertexShader: `void main() { gl_Position = vec4(position.xy, 0., 1.); }`,
+  // Contact sampling follows Fuji Drift's temporal.ts (MIT, Copyright (c) 2026
+  // Diffusion Studio Inc., see fuji-drift.LICENSE). No history between benchmark views.
+  fragmentShader: `
+    uniform sampler2D image;
+    uniform highp sampler2D depth;
+    uniform mat4 unproject;
+    uniform vec3 viewSun;
+
+    vec3 surface(vec2 uv) {
+      vec4 p = unproject * vec4(uv * 2. - 1., texture2D(depth,uv).r * 2. - 1., 1.);
+      return p.xyz / p.w;
+    }
+
+    void main() {
+      vec2 pixel = 1. / vec2(textureSize(depth, 0));
+      vec2 uv = gl_FragCoord.xy * pixel;
+      vec3 rgb = texture2D(image, uv).rgb;
+      vec3 p = surface(uv);
+      if (p.z > -65.) {
+        // Take derivatives on the nearer plane at silhouettes instead of across the gap.
+        vec3 l = p - surface(uv - vec2(pixel.x,0.)), r = surface(uv + vec2(pixel.x,0.)) - p;
+        vec3 b = p - surface(uv - vec2(0.,pixel.y)), t = surface(uv + vec2(0.,pixel.y)) - p;
+        vec3 n = normalize(cross(abs(l.z)<abs(r.z) ? l:r, abs(b.z)<abs(t.z) ? b:t));
+        float radius = min(56., .75 / (-2. * p.z * unproject[1][1] * pixel.y));
+        float obscured = 0.;
+        float phase = 6.283185 * fract(dot(gl_FragCoord.xy, vec2(.75487767,.56984029)));
+        vec2 axis = vec2(cos(phase),sin(phase));
+        for (int i=0; i<16; i++) {
+          float f = (float(i)+.5)/16.;
+          vec3 delta = surface(uv + round(axis * (1. + radius*f*f)) * pixel) - p;
+          float d = max(length(delta),.001);
+          obscured += max(dot(n,delta)/d - .08,0.) * (1. - smoothstep(.15,1.2,d));
+          axis = mat2(-.73737,.67549,-.67549,-.73737) * axis;
+        }
+        rgb *= exp(-.15 * obscured * (1. - smoothstep(30.,65.,-p.z)));
+      }
+      // Backlit streets catch a little warm light in the air. Keep nearby shadows clear.
+      float toward = max(0.,dot(normalize(p),viewSun));
+      rgb += vec3(.062,.049,.032) * pow(toward,6.) * (1. - exp(-length(p)/45.));
+      float luminance = dot(rgb, vec3(.2126,.7152,.0722));
+      rgb = mix(rgb, vec3(luminance), .105);
+      vec2 offset = uv - .5;
+      rgb *= 1. - .48*dot(offset,offset);
+      gl_FragColor = vec4(rgb,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`
+}))
+
+// Include the resolve pass in the same frame counters as the world and its shadows.
+renderer.info.autoReset = false
+function render() {
+  renderer.info.reset()
+  renderer.setRenderTarget(frame)
+  renderer.render(scene, camera)
+  viewSun.copy(sun.userData.dir).transformDirection(camera.matrixWorldInverse)
+  renderer.setRenderTarget(null)
+  finish.render(renderer)
+}
 
 let car = createCar(world.field, 22, -34, 252 * deg)
 
@@ -83,6 +158,8 @@ window.addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
   renderer.setSize(innerWidth, innerHeight)
+  frame.setSize(innerWidth, innerHeight)
+  render()
 })
 
 // ---------- Dev API for deterministic capture and benchmarks.
@@ -110,7 +187,7 @@ const api = {
     chase()
   },
   capture() {
-    renderer.render(scene, camera)
+    render()
     return renderer.domElement.toDataURL('image/png')
   },
   info,
@@ -126,7 +203,7 @@ const api = {
       placeCarMesh()
       chase()
       const t0 = performance.now()
-      renderer.render(scene, camera)
+      render()
       gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
       times.push(performance.now() - t0)
     }
@@ -136,5 +213,5 @@ const api = {
 Object.assign(window, { greuss: api })
 
 setView(params.get('view') ?? 'chase-kirchplatz')
-renderer.render(scene, camera)
+render()
 document.body.dataset.ready = '1'
