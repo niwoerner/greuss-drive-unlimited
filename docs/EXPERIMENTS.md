@@ -442,3 +442,20 @@ Reviewed six paired close-ups in an isolated terrain scene and all eight benchma
 Keep roadside-verified. Furniture 5,890 → 7,672 triangles in one mesh. Chase including shadows 778,892 → 782,456 triangles, 52 draws and 5,096,313 world bytes unchanged. No geography or driving changes, zero gate failures. Six images changed, at most 0.005% by pixelmatch at Kirchplatz. Hauptstraße and held-out Pfarrgasse remained identical. SwiftShader median 1,252.6 → 3,887.7 ms, p95 2,185.9 → 7,343.9 ms and load 69.1 → 108.5 s under heavy CPU contention. Earlier control and candidate loads timed out, so timing attribution is uncertain. No GPU measurement. Typecheck and 82 tests passed. Driving smoke passed with screenshots enabled after earlier timeouts including orbit reset. No gates changed.
 
 Combined roadside check on 5e7a37a. Keep the aligned sign brackets and grounded bench supports. Inspected eight views and expanded close-ups. The 53 draws are unchanged, with 779,231 → 782,795 triangles. Software p99 rose from 925.3 to 973.3 ms. No gated regressions, 125 tests passed, including separate village and drive checks.
+
+## 2026-12-23 · sky-distance
+
+Hypothesis — grass margins that survive minification, varied crown heights and a gradual loss of tree detail would make the fields and wooded ridges read as successive layers. A survey-local coordinate frame should also prevent woodland disappearing when a world moves away from the origin.
+
+Four cumulative evaluations against 9cf2d17 passed all gates. Kept each change after image review.
+
+- `sky-offset` moved procedural hills, planting and the lane mask into survey-local coordinates. Both offset fixtures went from empty woodland to populated. All three fixtures match every rendered perimeter edge in position and UV, with no land or woodland triangles crossing the terrain. Aerial pixelmatch stayed at 0%.
+- `sky-fields` filtered grass margins according to pixel footprint, shortened tyre marks near headlands and varied crop colours across strips. The thin dotted borders softened. Aerial change rose to 0.002%.
+- `sky-distance` mixed narrow and round crowns, lowered scrub at stand edges and tapered the far canopy into haze. Aerial change reached 0.387%. The silhouette change is subtle from Birkenfelder Straße.
+- `sky-seam` widened the orthophoto filter beyond the last measured edge. The north-facing close view showed less streaking, though the join remains soft. Aerial change reached 0.394%, church approach 0.027% and Birkenfelder descent 0.003%. North-facing mean band luma was 127.90 at 13:00, 46.78 at 21:15 and 30.32 at 23:00. Returning to 13:00 reproduced the PNG byte for byte.
+
+Geography and driving metrics stayed unchanged, as did 52 draws, 778,892 triangles and 5,096,313 world bytes. SwiftShader p50 went from 1,252.6 to 848.3 ms and p95 from 2,185.9 to 1,196 ms. CPU load varied widely across runs, so these timings cannot establish a speedup or hardware performance. Beyond the survey, fields, lanes, hills and woods remain visual estimates. Offset fixtures exercise geometry only.
+
+Typecheck and 83 tests passed. The drive preview on 9cf2d17 timed out waiting for the camera to return after orbit reset. Running the test from 8e981a6 in isolation against this build passed, including orbit reset. It waits for the chase camera to move after teleport before sampling the starting position. No changes to the drive test or gates are included.
+
+Combined sky check on 81dd1ab. Keep the more varied forest margins and field strips. Reviewed eight captures including the 0.394% aerial change. Three lighting samples passed. 53 draws and 782,795 triangles unchanged in benchmark. Expanded centre woods add 18,922 triangles. SwiftShader median increased 662.9 → 722.7 ms under concurrent load. All 128 tests, village checks, drive and evaluation passed.
