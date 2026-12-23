@@ -306,3 +306,7 @@ Test a steadier driver view, less repetitive tree silhouettes and smoother Haupt
 Sampling the keyboard at display rate drops taps. Resolve timestamped transitions at each 120 Hz tick. In 100 phases of 60 ms inputs, misses went from 40% at 10 fps and 10% at 15 fps to zero. At 30 fps Space variation narrowed from 2.94–5.22 to 4.65–5.22 km/h. The 100 ms stall cap still discards older motion. 49 tests and browser drive passed.
 
 Use local aerial roof chroma to infer tile finish on 677 building shells. Median colour correlation against shifted samples increased from −0.023 to 0.940, a consistency check using the same aerial source. Break up long hedge repeats with a second scaled sample. Six-view correlation fell from 0.431 to 0.075, retaining 94% of fine contrast. Four flagged captures reviewed. Geometry and 52 draws unchanged. Keep for the measured control and material improvements.
+
+## 2026-12-23 · corner-pedal
+
+A lift during assisted cornering should not release the turning slowdown. Limit acceleration independently of throttle. At 50 km/h after a second in a tight bend, lifting at 0.3 s changed the final speed from 40.17 to 34.45 km/h, matching held power. In 1.2 million paired pedal comparisons, ordering errors fell from 65,773 to zero. Full stop remained 6.49 m. Keep. 51 tests passed, zero gated failures, eight unchanged images, 52 draws and 770,226 triangles. SwiftShader median 1,055 → 1,345 ms, hardware effects unverified.

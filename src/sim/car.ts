@@ -72,18 +72,22 @@ function assistedStep(car: Car, input: Input, field: Heightfield, p: CarParams, 
   const grip = Math.sqrt(car.grip * p.mu)
   const direction = Math.sign(car.u)
   car.pedal = request > 0 ? Math.min(request, car.pedal + step * 10) : 0
-  const forward = car.pedal * Math.min(p.maxDriveForce, p.power / Math.max(1, speed)) / p.mass
-  const drive = (request < 0 ? 7.8 * request : forward) * grip
+  const available = Math.min(p.maxDriveForce, p.power / Math.max(1, speed)) / p.mass
+  const drive = (request < 0 ? 7.8 * request : car.pedal * available) * grip
   const drag = p.rolling * g + .6 * p.dragArea * speed * speed / p.mass
   // Distinct off-throttle deceleration and emergency stop. Brake to zero
   // without crossing into the other gear, even on a downhill approach.
   const coast = request ? 0 : 2.7 + .05 * speed
   const stop = (coast + brake * (14.55 - coast)) * grip
-  // Ease off power into sustained tight turns, keeping short corrections free.
+  // Limit acceleration in a sustained bend independently of pedal position.
+  // Lifting must never release the slowdown or reapplying power deepen it.
+  // Include the change in grade assistance between coast and drive.
+  const poweredGrade = clamp(slope, -1.6, 1.6)
+  const grade = request ? poweredGrade : clamp(slope, -1, 1)
   const bend = clamp((Math.abs(car.rack) - .55) / .45, 0, 1)
-  const corner = request > 0 ? bend * clamp((speed - 4.9) * 2, 0, 10.5) : 0
-  const force = drive - direction * (stop + drag + corner)
-  const grade = request ? clamp(slope, -1.6, 1.6) : clamp(slope, -1, 1)
+  const corner = bend * clamp((car.u - 4.9) * 2, 0, 10.5)
+  let force = drive - direction * (stop + drag)
+  if (corner > 0) force = Math.min(force, available * grip - drag - corner + (poweredGrade - grade))
   const next = car.u + (force + grade) * step
   // Hold a stationary launch on a hill while the pedal builds pressure.
   // Leave a margin below the preview reverse limiter to avoid pulsing on slopes.
