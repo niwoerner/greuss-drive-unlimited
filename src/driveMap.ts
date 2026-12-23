@@ -1,3 +1,6 @@
+import { navigate, type Point, type View } from './map-navigation/navigation.ts'
+import { cartography } from './map-navigation/cartography.ts'
+import './map-navigation/map.css'
 import type { World } from './scene.ts'
 import type { Obstacles } from './sim/obstacles.ts'
 import type { Car } from './sim/car.ts'
@@ -9,75 +12,32 @@ export function driveMap(world: World, car: Car, solids: Obstacles, ground: (x: 
   const roads = world.roads.filter(r => ['secondary','tertiary','residential','living_street','unclassified'].includes(r.highway))
   const panel = document.createElement('section')
   panel.hidden = true
-  panel.style.cssText = 'position:fixed;inset:0;background:#101b20;color:white;text-align:center;font:14px system-ui'
-  panel.innerHTML = `<header style="height:64px;display:grid;align-content:center">
-    <b style="font-size:20px">Greußenheim</b>
-    <span>Pick a road · Shift-click to face the other way · M / Esc to return</span></header>
-    <canvas aria-label="North-up road map" style="margin:auto;cursor:crosshair;max-width:100%;max-height:calc(100% - 115px)"></canvas>
-    <div style="padding-top:6px"></div>`
+  panel.className = 'drive-map'
+  panel.setAttribute('aria-label', 'Driving map')
+  panel.innerHTML = `<header>
+    <b>Greußenheim</b><output></output>
+    <nav aria-label="Map controls">
+      <button aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <button aria-label="Zoom in" title="Zoom in (+)">+</button>
+      <button aria-label="Fit map" title="Fit map (Home)">Fit map</button>
+    </nav></header>
+    <main><canvas tabindex="0" aria-label="North-up road map" aria-describedby="map-guide"></canvas></main>
+    <footer><div role="status">${cols} × ${rows} m</div>
+      <span id="map-guide">Pick a road · Drag to pan · Scroll or pinch to zoom · Arrows + Enter to drive · Shift to reverse · M / Esc to return</span>
+    </footer>`
   document.body.append(panel)
-  document.querySelector<HTMLElement>('#credits')!.style.zIndex = '1'
+  const credits = document.querySelector<HTMLElement>('#credits')!
+  credits.style.zIndex = '1'
   const canvas = panel.querySelector('canvas')!
+  const frame = panel.querySelector('main')!
   const label = panel.querySelector('div')!
-  canvas.width = cols * 2
-  canvas.height = rows * 2
+  const zoom = panel.querySelector('output')!
   const ctx = canvas.getContext('2d')!
-  ctx.setTransform(2, 0, 0, 2, -2*west, -2*north)
-  const paths = new Path2D()
-  for (const { points } of roads) {
-    paths.moveTo(points[0][0], points[0][2])
-    for (const [x,,z] of points) paths.lineTo(x,z)
-  }
+  const paint = cartography(roads, car)
 
   type Destination = { x: number, z: number, heading: number, name?: string, points: number[][] }
-  function draw(target?: Destination) {
-    ctx.drawImage(world.orthophoto.image as HTMLImageElement, west, north, cols, rows)
-    ctx.fillStyle = '#081e3180'
-    ctx.fillRect(west,north,cols,rows)
-    ctx.lineJoin = ctx.lineCap = 'round'
-    ctx.strokeStyle = '#0c141d99'
-    ctx.lineWidth = 5
-    ctx.stroke(paths)
-    ctx.strokeStyle = '#fff3d4d9'
-    ctx.lineWidth = 2.4
-    ctx.stroke(paths)
-    if (target) {
-      ctx.strokeStyle = '#ffae45'
-      ctx.lineWidth = 4
-      for (const { name, points } of roads) {
-        if (points !== target.points && (!name || name !== target.name)) continue
-        ctx.beginPath()
-        for (const [x,,z] of points) ctx.lineTo(x,z)
-        ctx.stroke()
-      }
-    }
-    marker(car, '#ff602d')
-    if (target) marker(target, '#166d91')
-    label.textContent = target ? target.name || 'Village road' : '↑ N   ·   700 × 600 m'
-  }
-  function marker(p: Pick<Car, 'x' | 'z' | 'heading'>, color: string) {
-    ctx.save()
-    ctx.translate(p.x,p.z)
-    ctx.rotate(p.heading)
-    ctx.lineWidth = 2.4
-    ctx.beginPath()
-    ctx.moveTo(0,-14)
-    ctx.lineTo(9,10)
-    ctx.lineTo(0,6)
-    ctx.lineTo(-9,10)
-    ctx.closePath()
-    ctx.fillStyle = color
-    ctx.fill()
-    ctx.strokeStyle = 'white'
-    ctx.stroke()
-    ctx.restore()
-  }
-  let pointer: MouseEvent | undefined
-  function pick(e: MouseEvent, reverse = e.shiftKey) {
-    const rect = canvas.getBoundingClientRect()
-    const x = west + cols * (e.clientX-rect.left)/rect.width
-    const z = north + rows * (e.clientY-rect.top)/rect.height
-    let best = Math.max(12, 12 * cols / rect.width)
+  function pick({ x, z }: Point, reverse: boolean, scale: number) {
+    let best = Math.max(3, 12 / scale)
     let hit: Destination | undefined
     for (const { points, name } of roads) {
       for (let i = 1; i < points.length; i++) {
@@ -89,7 +49,8 @@ export function driveMap(world: World, car: Car, solids: Obstacles, ground: (x: 
         if (distance >= best || !(dx || dz)) continue
         // Some OSM lines cross solid LoD2 footprints. Prefer an adjacent
         // clear point within picking range, never spawn through a wall.
-        const outward = (Math.abs(px) > cols/2-12 && px*dx > 0) || (Math.abs(pz) > rows/2-12 && pz*dz > 0)
+        const outward = (px < west+12 && dx < 0) || (px > west+cols-12 && dx > 0) ||
+          (pz < north+12 && dz < 0) || (pz > north+rows-12 && dz > 0)
         const heading = Math.atan2(dx,-dz) + (outward !== reverse ? Math.PI : 0)
         if (solids.blocked(px,pz,heading)) continue
         // At some retaining walls the mapped line crosses a steep DGM bank.
@@ -107,26 +68,68 @@ export function driveMap(world: World, car: Car, solids: Obstacles, ground: (x: 
         hit = { x:px, z:pz, heading, name, points }
       }
     }
-    draw(hit)
-    canvas.style.cursor = hit ? 'pointer' : 'crosshair'
     return hit
   }
-  canvas.onmousemove = e => {
-    pointer = e
-    pick(e)
+
+  let scale = 1
+  function render(view: View, point?: Point, reverse = false) {
+    scale = view.scale
+    const { width, height } = view
+    const hit = point && pick(point, reverse, scale)
+    ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
+    ctx.drawImage(world.orthophoto.image as HTMLImageElement,
+      (west-view.x)*scale, (north-view.z)*scale, cols*scale, rows*scale)
+    ctx.fillStyle = '#081e3180'
+    ctx.fillRect(0,0,width,height)
+    paint(ctx, view, hit)
+    if (point?.keyboard) {
+      ctx.beginPath()
+      ctx.arc((point.x-view.x)*scale, (point.z-view.z)*scale, 15, 0, 2*Math.PI)
+      ctx.lineWidth = 4
+      ctx.strokeStyle = '#0b1c29'
+      ctx.stroke()
+      ctx.lineWidth = 2
+      ctx.strokeStyle = '#fff'
+      ctx.stroke()
+    }
+    canvas.style.cursor = hit ? 'pointer' : view.zoom > 1 ? 'grab' : 'crosshair'
+    const text = hit ? hit.name || 'Village road' : `${cols} × ${rows} m`
+    if (label.textContent !== text) label.textContent = text
+    const readout = `↑ N　${Number(view.zoom.toFixed(1))}×`
+    if (zoom.textContent !== readout) zoom.textContent = readout
   }
-  canvas.onmouseleave = () => {
-    pointer = undefined
-    draw()
+
+  const nav = navigate(canvas, cols, rows, west, north, {
+    render,
+    select(point, reverse) {
+      const hit = pick(point, reverse, scale)
+      if (hit) relocate(hit.x, hit.z, hit.heading)
+    }
+  })
+  const [out, into, fit] = panel.querySelectorAll('button')
+  out.onclick = () => nav.zoom(.5)
+  into.onclick = () => nav.zoom(2)
+  fit.onclick = nav.reset
+
+  // Keep the backing store proportional to the screen, even for large fields.
+  function size() {
+    panel.style.paddingBottom = `${credits.offsetHeight + 10}px`
+    const ratio = Math.min(frame.clientWidth / cols, frame.clientHeight / rows)
+    const density = Math.min(devicePixelRatio, 2)
+    canvas.style.width = `${cols*ratio}px`
+    canvas.style.height = `${rows*ratio}px`
+    canvas.width = Math.round(cols*ratio*density)
+    canvas.height = Math.round(rows*ratio*density)
   }
-  function updateDirection(e: KeyboardEvent) {
-    if (!panel.hidden && pointer && e.key === 'Shift' && !e.repeat) pick(pointer, e.shiftKey)
-  }
-  window.addEventListener('keydown', updateDirection)
-  window.addEventListener('keyup', updateDirection)
-  canvas.onclick = e => {
-    const hit = pick(e)
-    if (hit) relocate(hit.x, hit.z, hit.heading)
+  window.addEventListener('resize', () => {
+    if (panel.hidden) return
+    size()
+    nav.resize()
+  })
+  function draw() {
+    size()
+    nav.reset()
+    canvas.focus({ preventScroll: true })
   }
   return { panel, draw }
 }

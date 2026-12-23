@@ -362,3 +362,13 @@ Hypothesis — overlaying wall controls on game frames and registered imagery ma
 Combined survey integration on f84b91a. Review tools run on independent loopback ports. Fixed a calibration smoke race by waiting for the editor to finish loading before selecting the test file. Both interfaces passed twice, including local-only export, mobile width and verification of all 2,568 cached game poses. Regenerated one preview in isolation. Older cached previews can predate renderer changes. The 5,058 street links describe proposed angles. Of 135 observations, 133 are photo observations on 32 buildings and two are OSM entrance actions. No source media was added.
 
 Keep after typecheck and 83 passing tests. All eight captures were byte-identical to the reviewed frontage-depth baseline. Draws stayed at 52 and triangles at 778,892. SwiftShader median 1,252.6 → 1,108.6 ms. No renderer changes or hardware conclusions.
+
+## 2026-12-23 · drive map navigation
+
+Hypothesis — a shared north-up transform for drawing and picking lets drivers inspect junctions on larger fields without losing the overview. Added bounded 1–16× zoom, drag and pinch, keyboard selection with edge panning, three labelled buttons, road-class styling, OSM names and separate player and destination arrows. Opening the map restores full extent. Region switching remains separate.
+
+At 960 × 540 and DPR 1 the map backing store went from 1,400 × 1,200 to 485 × 416 pixels. The compiled-road overview showed eight street names instead of zero in the centre-marker fixture. Reviewed desktop fit, zoomed Hauptstraße and 375 px phone layouts. The offset 1,200 × 400 m fixture previously faced west at (2900, −600) because the boundary check assumed a zero-centred field. It now faces east, reverses with Shift and faces inland near the true east edge. The 2× DPR browser check also passed drag suppression, tap, pinch, wheel anchoring, zoomed resize and keyboard selection. Touch was emulated in Chrome.
+
+Full map-navigation evaluation against 9cf2d17 passed. All eight PNGs were byte-identical and all 37 non-timing metrics unchanged, including 52 draws, 778,892 triangles and 5,096,313 world bytes. The fixed views exclude the optional map. SwiftShader median 1,252.6 → 6,307.7 ms and p95 2,185.9 → 10,384.7 ms under concurrent load. Retained the existing baseline. Browser automation used longer waits after timeouts, with no changes to thresholds or benchmark frames.
+
+Keep after typecheck, 80 unit tests and the complete drive smoke with GREUSS_SHOTS enabled. An earlier run stalled at the orbit reset check after sampling camera X at 22 m before the chase view settled. The screenshot run sampled 27.56 m and passed both orbit assertions. No smoke code changed.

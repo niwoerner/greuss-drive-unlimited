@@ -1,0 +1,36 @@
+.drive-map {
+  position: fixed; inset: 0; background: #101b24; color: #f3f8fa;
+  text-align: center; font: 14px system-ui; padding: 8px 8px 4px;
+}
+.drive-map:not([hidden]) {
+  display: grid; justify-items: center; align-items: center;
+  grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr) auto; gap: 8px;
+}
+.drive-map header {
+  display: flex; align-items: center; justify-content: space-between;
+  width: min(100%, 950px); gap: 8px;
+}
+.drive-map b { font-size: clamp(15px, 3vw, 21px); letter-spacing: -.025em }
+.drive-map output { font-weight: 600; color: #a9cad9; font-variant-numeric: tabular-nums }
+.drive-map nav { display: flex; gap: 5px }
+.drive-map button {
+  background: #223644; color: white; border: 1px solid #496272;
+  font: 600 14px system-ui; cursor: pointer; border-radius: 8px;
+  min-width: 42px; height: 40px;
+}
+.drive-map button:not(:last-child) { font-size: 21px }
+.drive-map button:hover { background: #37576c }
+.drive-map :focus-visible { outline: 2px solid #78e1ff; outline-offset: 2px }
+.drive-map main { width: 100%; height: 100%; display: grid; place-items: center; min-height: 0; min-width: 0 }
+.drive-map canvas { cursor: crosshair; border-radius: 4px }
+.drive-map footer { font-size: 13px; color: #bed0da }
+.drive-map footer div { min-height: 1lh; font-size: 16px; font-weight: 650; color: #84eaff; margin-bottom: 3px }
+@media (max-width: 470px) {
+  .drive-map header { flex-wrap: wrap; justify-content: center; column-gap: 22px }
+  .drive-map nav { width: 100%; justify-content: center }
+  .drive-map button { min-width: 52px; height: 44px }
+}
+@media (max-height: 430px) {
+  .drive-map footer { font-size: 11px }
+  .drive-map footer div { display: inline; margin-right: 10px; font-size: 13px }
+}
