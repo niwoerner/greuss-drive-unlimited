@@ -3,9 +3,9 @@
   "worldHash": "dac424a7718bae606fca489ed894e590d34cafe36cfc82a4214e332ba9093df5",
   "description": "QA only. Nearest nominal game centre per photo measurement. Positive alongM points towards facade end, upM towards roof. Null means no comparison possible. Never infer absence or move openings automatically.",
   "summary": {
-    "measured": 96,
-    "comparable": 88,
-    "beyond": 64,
+    "measured": 99,
+    "comparable": 91,
+    "beyond": 67,
     "additionalConflicts": 0
   },
   "groups": [
@@ -1974,6 +1974,85 @@
             "distanceM": 0.753,
             "alongM": 0.377,
             "upM": -0.652,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434083",
+      "facadeId": "DEBY_LOD2_434083-2",
+      "source": "res-map-175256461088218",
+      "address": "Franz-Fleischer-Straße 10",
+      "importance": 41,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Four-light wood frame with low transom. Ground controls estimated behind shrubs.",
+            "centerM": 3.29,
+            "heightAboveGroundM": 4.41,
+            "widthM": 2.78,
+            "heightM": 1.79,
+            "uncertaintyM": 0.45
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 1.49,
+            "alongM": -1.488,
+            "upM": 0.074,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434075",
+      "facadeId": "DEBY_LOD2_434075-9",
+      "source": "res-map-525049308522196",
+      "address": "Franz-Fleischer-Straße 7",
+      "importance": 29,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Broad dark-framed opening. Return and grade controls partly concealed by planting.",
+            "centerM": 5.36,
+            "heightAboveGroundM": 4.48,
+            "widthM": 1.92,
+            "heightM": 1.9,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 1.459,
+            "alongM": -0.96,
+            "upM": 1.099,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Broad dark-framed opening. Return and grade controls partly concealed by planting.",
+            "centerM": 1.1,
+            "heightAboveGroundM": 4.66,
+            "widthM": 2.06,
+            "heightM": 1.7,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 0.558,
+            "alongM": -0.164,
+            "upM": 0.533,
             "beyondUncertainty": true
           }
         }

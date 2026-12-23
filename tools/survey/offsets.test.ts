@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 import { readFileSync } from 'node:fs'
+import { fieldMap, type FieldWall } from './field'
 import { coverage, type Entry } from './coverage'
 import { compareCentres, offsets } from './offsets'
 
@@ -29,6 +30,22 @@ if (process.env.SURVEY_INTEGRATION) test('committed coverage and offsets account
   expect(audit.summary.measured).toBe(report.all.calibratedOpenings)
   expect(report.all.differences).toBe(review.comparisons.length)
   expect(report.all.assignedAddress).toBe(Object.values(report.byAddressStreet).reduce((n, r) => n + r.structures, 0))
+  const walls: FieldWall[] = read('facades')
+  const map = fieldMap(rows, walls, report.needsPhoto)
+  const saved = JSON.parse(readFileSync('data/survey/needs-photo.geojson', 'utf8'))
+  expect(saved).toEqual(map)
+  expect(map.features.map(f => f.id)).toEqual(report.needsPhoto)
+  const lookup = new Map(walls.map(f => [f.id, f]))
+  for (const {id, geometry, properties: p} of map.features) {
+    const wall = lookup.get(p.facadeId)!
+    expect(wall.buildingId).toBe(id)
+    expect(geometry.coordinates).toEqual([wall.camera.lon, wall.camera.lat])
+    if (!p.checkPosition) {
+      expect(wall.status).not.toBe('blocked')
+      expect(wall.sightlines.nearWallM).toBeNull()
+      expect(p.clearSurfaceFraction ?? 0).toBeGreaterThan(0)
+    }
+  }
   const queue = new Set(report.needsPhoto)
   expect(queue.size).toBe(report.needsPhoto.length)
   expect(rows.filter(b => queue.has(b.id) && b.architecture.lod2.value.functionClass === 'residential').length)

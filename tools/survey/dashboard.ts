@@ -173,6 +173,14 @@ async function start() {
   if (comparisons.worldHash === report.worldHash) {
     for (const r of comparisons.comparisons) findings.set(r.facadeId, [...(findings.get(r.facadeId) ?? []), r])
   }
+  const discrepancyCount = new Map(buildings.map(b => [b.id,
+    b.facadeIds.reduce((sum, id) => sum + (findings.get(id)?.length ?? 0), 0)]))
+  const noFinding = new Set(facades.filter(f => byId.get(f.buildingId)?.inWorld && inSlice(f.camera.x, f.camera.z)
+    && photos.has(f.id) && !findings.has(f.id)).map(f => f.id))
+  const wallFilters: Record<string, { has(id: string): boolean }> = {
+    cached: captured, pending: { has: id => !captured.has(id) }, photo: photos, openings: measured,
+    misaligned, comparison: findings, noFinding
+  }
   const missing = new Map<string, Missing[]>()
   for (const m of report.missing) missing.set(m.nearestId, [...(missing.get(m.nearestId) ?? []), m])
   const summaries = [
@@ -244,17 +252,13 @@ async function start() {
   function filter(b: Building) {
     if (!searchText.get(b.id)!.includes(normalize(search.value.trim()))) return false
     if (street.value && mainStreet(b) !== street.value && !b.facadeIds.some(id => fronts.get(id)!.street === street.value)) return false
+    const selected = wallFilters[status.value]
+    if (selected) return (status.value !== 'pending' || b.inWorld) && b.facadeIds.some(id => selected.has(id))
     switch (status.value) {
       case '': return true
       case 'world': return b.inWorld
       case 'outside': return !b.inWorld
-      case 'cached': return capturedIds.has(b.id)
-      case 'pending': return b.inWorld && b.facadeIds.some(id => !captured.has(id))
-      case 'photo': return b.facadeIds.some(id => photos.has(id))
       case 'unverified': return !b.facadeIds.some(id => photos.has(id))
-      case 'openings': return b.facadeIds.some(id => measured.has(id))
-      case 'misaligned': return b.facadeIds.some(id => misaligned.has(id))
-      case 'comparison': return b.facadeIds.some(id => findings.has(id))
       case 'conflict': return b.qa.flags.some(f => f.endsWith('-disagreement'))
       case 'missing': return missing.has(b.id)
       default: return b.qa.flags.includes(status.value)
@@ -265,6 +269,7 @@ async function start() {
     const importance = b.qa.importance - a.qa.importance
     if (sort.value === 'quality') return a.qa.quality - b.qa.quality || importance
     if (sort.value === 'best') return b.qa.quality - a.qa.quality || importance
+    if (sort.value === 'findings') return discrepancyCount.get(b.id)! - discrepancyCount.get(a.id)! || importance
     if (sort.value === 'flags') return b.qa.flags.length - a.qa.flags.length || importance
     if (sort.value === 'importance') return importance
     const front = (b: Building) => fronts.get(b.primaryFacadeId!)!
@@ -277,8 +282,11 @@ async function start() {
     const list = $('queue')
     list.replaceChildren(...queue.slice(offset, offset + pageSize).map(b => {
       const row = node('button')
+      const score = sort.value === 'findings' ? 'Differences ' + discrepancyCount.get(b.id)
+        : sort.value === 'flags' ? 'Flags ' + b.qa.flags.length
+        : sort.value === 'quality' || sort.value === 'best' ? 'Quality ' + b.qa.quality : 'Impact ' + b.qa.importance
       row.append(node('span', label(b)), node('small', b.id + ' · ' + b.facadeIds.length + (b.facadeIds.length === 1 ? ' view' : ' views')),
-        node('b', sort.value === 'quality' || sort.value === 'best' ? 'Quality ' + b.qa.quality : 'Impact ' + b.qa.importance))
+        node('b', score))
       row.onclick = () => select(b.id)
       if (current?.buildingId === b.id) row.setAttribute('aria-current', 'true')
       return row
@@ -407,18 +415,12 @@ async function start() {
     if (index < 0) return
     const b = queue[index]
     const views = b.facadeIds.map(id => fronts.get(id)!)
-    const preferred = views.filter(v => {
-      switch (status.value) {
-        case 'photo': return photos.has(v.id)
-        case 'comparison': return findings.has(v.id)
-        case 'openings': return measured.has(v.id)
-        case 'misaligned': return misaligned.has(v.id)
-        case 'cached': return captured.has(v.id)
-        case 'pending': return !captured.has(v.id)
-        default: return true
-      }
-    })
-    const f = views.find(f => f.id === facadeId) ?? preferred.find(f => f.street === street.value) ?? preferred[0] ?? views[0]
+    const selected = wallFilters[status.value]
+    const preferred = views.filter(v => !selected || selected.has(v.id))
+    const exact = normalize(search.value.trim())
+    if (sort.value === 'findings') preferred.sort((a,b) => (findings.get(b.id)?.length ?? 0) - (findings.get(a.id)?.length ?? 0))
+    const f = views.find(f => f.id === facadeId) ?? preferred.find(f => normalize(f.id) === exact)
+      ?? preferred.find(f => f.street === street.value) ?? preferred[0] ?? views[0]
     current = f
     page = Math.floor(index / pageSize)
     history.replaceState(null, '', '#' + f.id)
@@ -429,7 +431,7 @@ async function start() {
     button('next').disabled = index === queue.length - 1
     field('facade').replaceChildren(...views.map((v, i) => new Option(
       'Wall ' + (i + 1) + ' of ' + views.length + ' · ' + v.street + ' · ' + v.status
-      + (findings.has(v.id) ? ' · Compared' : photos.has(v.id) ? ' · Photo' : '')
+      + (findings.has(v.id) ? ' · Compared (' + findings.get(v.id)!.length + ')' : photos.has(v.id) ? ' · Photo' : '')
       + (measured.has(v.id) ? ' · Measured' : ''), v.id)))
     field('facade').value = f.id
     $<HTMLAnchorElement>('streetView').href = f.streetViewUrl
@@ -461,7 +463,7 @@ async function start() {
   function refresh(hash = '') {
     queue = buildings.filter(filter).sort(compare)
     page = 0
-    $('count').textContent = queue.length + ' buildings'
+    $('count').textContent = queue.length + (queue.length === 1 ? ' building' : ' buildings')
     $('detail').hidden = !queue.length
     $('empty').hidden = !!queue.length
     map.filter(new Set(queue.map(b => b.id)))

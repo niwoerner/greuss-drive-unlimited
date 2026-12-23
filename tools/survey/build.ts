@@ -1,7 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { coverage, type Entry } from './coverage'
-import type { Facade } from './geo'
-import type { Station } from './profile'
+import { fieldMap, type FieldWall } from './field'
 import { attachObservations, extractArchitecture } from './architecture'
 import { sightlines } from './geo-visibility'
 import { surfaceSampler } from './surface'
@@ -20,7 +19,7 @@ function save(name: string, value: unknown) {
     : name === 'modelling'
       ? '{\n' + Object.entries(value as object).map(([id, entry]) => JSON.stringify(id) + ':' + JSON.stringify(entry)).join(',\n') + '\n}\n'
       : JSON.stringify(value, null, 2) + '\n'
-  const path = 'data/survey/' + name + '.json'
+  const path = 'data/survey/' + name + (name === 'needs-photo' ? '.geojson' : '.json')
   writeFileSync(path + '.partial', text)
   renameSync(path + '.partial', path)
 }
@@ -62,7 +61,9 @@ export async function buildSurvey() {
   save('roads', roads)
   save('qa', report)
   save('modelling', instructions)
-  save('coverage', coverage(buildings, facades, review))
+  const counts = coverage(buildings, facades, review)
+  save('coverage', counts)
+  save('needs-photo', fieldMap(buildings, facades, counts.needsPhoto))
   console.log(report.counts, report.alignment, report.flags)
 }
 
@@ -71,7 +72,7 @@ export async function buildSurvey() {
 function refresh() {
   const read = (file: string) => JSON.parse(readFileSync('data/survey/' + file + '.json', 'utf8'))
   const buildings: Entry[] = read('buildings')
-  const facades: (Facade & { profile: Station[] })[] = read('facades')
+  const facades: FieldWall[] = read('facades')
   const review: Review = read('comparisons')
   if (review.worldHash !== read('qa').worldHash) throw Error('Review comparisons against the current world')
   const details = Object.fromEntries(buildings.map(b => [b.id, b.architecture]))
@@ -83,6 +84,7 @@ function refresh() {
   save('buildings', buildings)
   save('modelling', instructions)
   save('coverage', counts)
+  save('needs-photo', fieldMap(buildings, facades, counts.needsPhoto))
   console.log(counts.all, counts.priority)
 }
 

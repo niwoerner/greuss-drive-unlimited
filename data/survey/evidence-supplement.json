@@ -76,6 +76,90 @@
       "license": "CC BY-SA 4.0",
       "url": "https://www.mapillary.com/app/?pKey=300293078474646",
       "date": "2017-08-20"
+    },
+    "mly-main-4961679833909798": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=4961679833909798",
+      "date": "2022-03-26"
+    },
+    "mly-main-678389616573346": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=678389616573346",
+      "date": "2022-03-26"
+    },
+    "mly-main-485852752644472": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=485852752644472",
+      "date": "2021-05-09"
+    },
+    "mly-main-308936574135989": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=308936574135989",
+      "date": "2021-05-09"
+    },
+    "mly-main-473027593990310": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=473027593990310",
+      "date": "2021-05-09"
+    },
+    "mly-main-905962783297645": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=905962783297645",
+      "date": "2021-05-09"
+    },
+    "mly-main-232778501517063": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=232778501517063",
+      "date": "2021-05-09"
+    },
+    "mly-main-518789062482852": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=518789062482852",
+      "date": "2021-05-09"
+    },
+    "mly-main-167884831947069": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=167884831947069",
+      "date": "2021-05-09"
+    },
+    "mly-main-1144121369407785": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=1144121369407785",
+      "date": "2021-05-09"
+    },
+    "mly-main-393733561808582": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=393733561808582",
+      "date": "2021-05-09"
+    },
+    "mly-main-170784004987625": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=170784004987625",
+      "date": "2021-05-09"
     }
   },
   "observations": [
@@ -135,6 +219,70 @@
     {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"trim","value":"Dark surrounds","confidence":"medium"},
     {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"windowLayout","value":"Two rows of two visible white-framed windows","confidence":"medium"},
     {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-5","attribute":"fences","value":"Adjoining timber gate with diagonal bracing in a silver-coloured frame","confidence":"low"},
-    {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-5","attribute":"facadeColour","value":"Yellow over brown tiled plinth","confidence":"low"}
+    {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-5","attribute":"facadeColour","value":"Yellow over brown tiled plinth","confidence":"low"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"gable","value":"Across the whole north gable, one small high opening over two larger windows with protruding sills","confidence":"medium"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"windowLayout","value":"Two lower openings partially screened by greenhouse","confidence":"medium"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"garden","value":"Small glazed greenhouse in front of north gable","confidence":"medium"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"roofMaterial","value":"Red-brown tiles","confidence":"medium"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"chimneys","value":"Dark chimney on eastern pitch close to north gable","confidence":"medium"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"roofFeatures","value":"Small shed dormer on eastern pitch","confidence":"medium"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"facadeColour","value":"Pale grey in shade","confidence":"low"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428424-4","attribute":"finish","value":"Dark vertical boarding","confidence":"low"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428424-4","attribute":"roofMaterial","value":"Weathered reddish-brown tiles","confidence":"low"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428426-2","attribute":"roofMaterial","value":"Weathered red-brown tiles","confidence":"low"},
+    {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428426-2","attribute":"finish","value":"Dark boarding on gable","confidence":"low"},
+    {"source":"mly-main-678389616573346","facadeId":"DEBY_LOD2_428462-3","attribute":"facadeColour","value":"White","confidence":"medium"},
+    {"source":"mly-main-678389616573346","facadeId":"DEBY_LOD2_428462-3","attribute":"garden","value":"Row of narrow conifers in front","confidence":"medium"},
+    {"source":"mly-main-678389616573346","facadeId":"DEBY_LOD2_428462-3","attribute":"roofMaterial","value":"Dark grey profiled tiles","confidence":"medium"},
+    {"source":"mly-main-678389616573346","facadeId":"DEBY_LOD2_428400-6","attribute":"garden","value":"Paved approach flanked by lawn and shaped evergreens","confidence":"low"},
+    {"source":"mly-main-678389616573346","facadeId":"DEBY_LOD2_428400-6","attribute":"gable","value":"West return behind outbuilding has a single square apex window over two wider openings","confidence":"low"},
+    {"source":"mly-main-678389616573346","facadeId":"DEBY_LOD2_428400-6","attribute":"trim","value":"White window surrounds on west return","confidence":"low"},
+    {"source":"mly-main-678389616573346","facadeId":"DEBY_LOD2_428400-6","attribute":"roofFeatures","value":"Dark fascia over west gable","confidence":"low"},
+    {"source":"mly-main-485852752644472","facadeId":"DEBY_LOD2_428564-10","attribute":"facadeColour","value":"White","confidence":"medium"},
+    {"source":"mly-main-485852752644472","facadeId":"DEBY_LOD2_428564-10","attribute":"finish","value":"Smooth render","confidence":"medium"},
+    {"source":"mly-main-485852752644472","facadeId":"DEBY_LOD2_428564-10","attribute":"gable","value":"Single narrow high opening near ridge","confidence":"medium"},
+    {"source":"mly-main-485852752644472","facadeId":"DEBY_LOD2_428564-10","attribute":"roofMaterial","value":"Dark red profiled tiles","confidence":"medium"},
+    {"source":"mly-main-485852752644472","facadeId":"DEBY_LOD2_428564-10","attribute":"garden","value":"Conifer near corner and low shrubs at base","confidence":"medium"},
+    {"source":"mly-main-485852752644472","facadeId":"DEBY_LOD2_428753-1","attribute":"finish","value":"Dark timber framing with brick infill along part of wood store","confidence":"medium"},
+    {"source":"mly-main-485852752644472","facadeId":"DEBY_LOD2_428753-1","attribute":"roofMaterial","value":"Red interlocking tiles","confidence":"medium"},
+    {"source":"mly-main-308936574135989","facadeId":"DEBY_LOD2_428760-4","attribute":"facadeColour","value":"Pale yellow","confidence":"medium"},
+    {"source":"mly-main-308936574135989","facadeId":"DEBY_LOD2_428760-4","attribute":"trim","value":"Grey vertically panelled fascia along flat roof","confidence":"medium"},
+    {"source":"mly-main-308936574135989","facadeId":"DEBY_LOD2_428760-4","attribute":"finish","value":"Plain rendered side","confidence":"medium"},
+    {"source":"mly-main-308936574135989","facadeId":"DEBY_LOD2_428650-2","attribute":"finish","value":"Dark vertical timber cladding","confidence":"medium"},
+    {"source":"mly-main-308936574135989","facadeId":"DEBY_LOD2_428650-2","attribute":"roofMaterial","value":"Weathered brown tiles","confidence":"medium"},
+    {"source":"mly-main-308936574135989","facadeId":"DEBY_LOD2_428650-2","attribute":"garden","value":"Open grass and scattered trees","confidence":"medium"},
+    {"source":"mly-main-473027593990310","facadeId":"DEBY_LOD2_428757-4","attribute":"finish","value":"Dark weathered timber siding","confidence":"low"},
+    {"source":"mly-main-473027593990310","facadeId":"DEBY_LOD2_428757-4","attribute":"roofMaterial","value":"Red-brown tiles","confidence":"low"},
+    {"source":"mly-main-473027593990310","facadeId":"DEBY_LOD2_428759-1","attribute":"roofMaterial","value":"Red tiles on lean-to","confidence":"low"},
+    {"source":"mly-main-473027593990310","facadeId":"DEBY_LOD2_428759-1","attribute":"finish","value":"Open bay supported on posts","confidence":"low"},
+    {"source":"mly-main-905962783297645","facadeId":"DEBY_LOD2_434017-0","attribute":"facadeColour","value":"Deep red","confidence":"medium"},
+    {"source":"mly-main-905962783297645","facadeId":"DEBY_LOD2_434017-0","attribute":"garageDoors","value":"Wide white sectional garage door with horizontal seams","confidence":"medium"},
+    {"source":"mly-main-905962783297645","facadeId":"DEBY_LOD2_434017-0","attribute":"trim","value":"Light timber lintel and dark lamp with metal surround","confidence":"medium"},
+    {"source":"mly-main-905962783297645","facadeId":"DEBY_LOD2_434017-0","attribute":"garden","value":"Clipped shrubs and rock edging to right of garage","confidence":"medium"},
+    {"source":"mly-main-232778501517063","facadeId":"DEBY_LOD2_433922-4","attribute":"facadeColour","value":"Blue","confidence":"medium"},
+    {"source":"mly-main-232778501517063","facadeId":"DEBY_LOD2_433922-4","attribute":"finish","value":"Render over exposed stone base","confidence":"medium"},
+    {"source":"mly-main-232778501517063","facadeId":"DEBY_LOD2_433922-4","attribute":"windowLayout","value":"Two small recessed low windows facing the paved footpath","confidence":"medium"},
+    {"source":"mly-main-518789062482852","facadeId":"DEBY_LOD2_434020-2","attribute":"facadeColour","value":"Pale yellow","confidence":"medium"},
+    {"source":"mly-main-518789062482852","facadeId":"DEBY_LOD2_434020-2","attribute":"balconies","value":"Two stacked recessed balconies with silver-grey vertical rails","confidence":"medium"},
+    {"source":"mly-main-518789062482852","facadeId":"DEBY_LOD2_434020-2","attribute":"gable","value":"Single narrow upper window","confidence":"medium"},
+    {"source":"mly-main-518789062482852","facadeId":"DEBY_LOD2_434020-2","attribute":"fences","value":"Tall grey metal gate","confidence":"medium"},
+    {"source":"mly-main-167884831947069","facadeId":"DEBY_LOD2_434429-5","attribute":"facadeColour","value":"White","confidence":"medium"},
+    {"source":"mly-main-167884831947069","facadeId":"DEBY_LOD2_434429-5","attribute":"windowLayout","value":"At least three openings below attic window","confidence":"medium"},
+    {"source":"mly-main-167884831947069","facadeId":"DEBY_LOD2_434429-5","attribute":"shutters","value":"White roller shutters","confidence":"medium"},
+    {"source":"mly-main-167884831947069","facadeId":"DEBY_LOD2_434429-5","attribute":"roofMaterial","value":"Brown tiles","confidence":"medium"},
+    {"source":"mly-main-1144121369407785","facadeId":"DEBY_LOD2_434438-12","attribute":"facadeColour","value":"Light grey","confidence":"medium"},
+    {"source":"mly-main-1144121369407785","facadeId":"DEBY_LOD2_434438-12","attribute":"gable","value":"Two small slots over a larger square opening","confidence":"medium"},
+    {"source":"mly-main-1144121369407785","facadeId":"DEBY_LOD2_434438-12","attribute":"garden","value":"Dense clipped hedge along creek","confidence":"medium"},
+    {"source":"mly-main-393733561808582","facadeId":"DEBY_LOD2_434438-12","attribute":"roofFeatures","value":"Large blue solar array covering most of west pitch","confidence":"medium"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434049-2","attribute":"facadeColour","value":"Pale yellow","confidence":"medium"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434049-2","attribute":"windowLayout","value":"One high window over two wider openings and two smaller base windows","confidence":"medium"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434049-2","attribute":"trim","value":"Dark window frames","confidence":"medium"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434050-4","attribute":"facadeColour","value":"White","confidence":"medium"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434050-4","attribute":"gable","value":"Two upper windows below a small opening near apex","confidence":"medium"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434050-4","attribute":"garden","value":"Tall conifer to left of gable and trimmed hedge","confidence":"medium"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434495-1","attribute":"roofMaterial","value":"Red tiles","confidence":"low"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434495-1","attribute":"roofFeatures","value":"Row of small pitched dormers","confidence":"low"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434450-0","attribute":"finish","value":"White cladding with red horizontal stripe","confidence":"low"},
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434450-0","attribute":"fences","value":"Tall wire fence along grass verge","confidence":"low"}
   ]
 }

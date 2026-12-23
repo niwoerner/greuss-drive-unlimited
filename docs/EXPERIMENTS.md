@@ -338,3 +338,7 @@ Hypothesis — additional cameras at a lane mouth can recover reviewable walls w
 ## 2026-12-23 · measured opening offsets
 
 Hypothesis — distance to the nearest nominal game centre can miss two windows sharing one plausible match. Added per-photo maximum matching with independent bounds and signed offsets. No additional conflicts on this sample. Of 96 calibrated observations (previously 88), 64 of 88 comparable centres exceed the stated measurement uncertainty. Eight lack comparable positions. Added cross-file tests for queue completeness, source confidence, wall identity and stale generated offsets. 37 tests passed. Coverage grew to 1,217 observations on 300 walls and 200 structures, 67/92 addressed priority buildings. Keep this as review evidence only.
+
+## 2026-12-23 · photo coverage map export
+
+Hypothesis — inspectors can find alternatives to blocked primary views by combining plan and terrain visibility with frame boundaries. Added a GeoJSON export using existing camera poses and a dashboard download. 140 of 389 outstanding building records have a different suggested wall. Four views are still clipped and 14 need position checks. Verified longitude, latitude, visibility flags and building correspondence for each. Coverage improved from 200 to 241 structures and from 67 to 72 of 92 on priority streets, now 1,416 observations and 483 linked differences. Typecheck, 37 tests and 2,570-frame smoke passed. Keep the existing primary camera IDs for repeatability.

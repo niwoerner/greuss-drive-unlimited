@@ -22,6 +22,12 @@ bun run survey:capture --all
 
 The standard game and the survey share one local server. Generated aerial tiles, game captures, source data and recordings belong under `.cache/survey/`. Never stage them. The municipal extension has its own checksum manifest and does not expand the game world. Run the fetch once for roughly 1.4 GB of supplemental data. The build rechecks hashes offline.
 
+## Finding missing photographs
+
+Download [the GeoJSON collection](../../data/survey/needs-photo.geojson) from the dashboard or open it in a GIS. Each point is a suggested **virtual camera on the road centreline** for one unphotographed residential or addressed structure. It is not a stopping location or evidence of access. For fieldwork choose a safe, permitted viewpoint and use the actual image for calibration. Coordinates are WGS84 longitude then latitude. Compass headings use true north.
+
+The queue follows coverage.json. For each building the export prefers views with usable sightlines, then unclipped framing. It ranks the remaining walls by width projected perpendicular to the line of sight, discounted by the lowest clear fraction of the plan, nine-ray and surface checks. A small side wall may be easier to inspect than the primary wall. Use checkPosition to find fallbacks with blocked or unknown sightlines or less than 50 cm clearance. The dashboard link selects the exact wall. A new picture only counts after its source and observations pass validation.
+
 ## Inspect a 3D shell
 
 The [Kirchplatz example](http://127.0.0.1:5176/tools/survey/shell.html?facade=DEBY_LOD2_433995-12) shows the wall and measured openings. Choose **3D shell** in the dashboard to inspect a different object, including one outside the renderer. Run the survey build to populate the local geometry cache. Drag to rotate and use the roof button for a plan view.

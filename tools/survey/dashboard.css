@@ -42,6 +42,7 @@ main {
 aside { min-width: 0; display: flex; flex-direction: column; gap: 12px }
 .pair, .compare, .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 #map { height: clamp(360px, 46vh, 500px); border: 1px solid var(--line); border-radius: 9px; overflow: hidden }
+#missingPhotos { align-self: flex-start; font-size: 13px; font-weight: 550; text-underline-offset: 3px }
 #queue { max-height: 308px; overflow: auto; border-top: 1px solid var(--line) }
 #queue button {
   display: grid; text-align: left; width: 100%; background: transparent; padding: 10px 12px;

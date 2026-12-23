@@ -139,6 +139,27 @@
       "license": "CC BY-SA 4.0",
       "date": "2021-05-09",
       "url": "https://www.mapillary.com/app/?pKey=772734070106156"
+    },
+    "mapillary-297730881835808": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "date": "2017-08-20",
+      "url": "https://www.mapillary.com/app/?pKey=297730881835808"
+    },
+    "mapillary-1511533122525042": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=1511533122525042"
+    },
+    "mapillary-947368816019929": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "date": "2017-08-20",
+      "url": "https://www.mapillary.com/app/?pKey=947368816019929"
     }
   },
   "observations": [
@@ -935,6 +956,90 @@
       "facadeId": "DEBY_LOD2_433950-0",
       "attribute": "roofMaterial",
       "value": "Dark profiled roof tiles.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-297730881835808",
+      "facadeId": "DEBY_LOD2_433947-4",
+      "attribute": "facadeColour",
+      "value": "Pale yellow street wall with dusty rose plinth.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-297730881835808",
+      "facadeId": "DEBY_LOD2_433947-4",
+      "attribute": "roofMaterial",
+      "value": "Steep red-brown tiled slope with a snow guard along the eaves.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-297730881835808",
+      "facadeId": "DEBY_LOD2_433947-4",
+      "attribute": "chimneys",
+      "value": "Short rectangular masonry chimney near the ridge.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-297730881835808",
+      "facadeId": "DEBY_LOD2_433947-4",
+      "attribute": "trim",
+      "value": "Brown rectangular surrounds to the shopfront glazing.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-297730881835808",
+      "facadeId": "DEBY_LOD2_433947-4",
+      "attribute": "gutters",
+      "value": "Dark gutter and downpipe close to the south corner.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1511533122525042",
+      "facadeId": "DEBY_LOD2_433947-4",
+      "attribute": "windowLayout",
+      "value": "Three tall dark-framed lights immediately downhill of the entrance and a pair nearer the corner.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1511533122525042",
+      "facadeId": "DEBY_LOD2_433947-4",
+      "attribute": "doors",
+      "value": "Glazed street entrance uphill of the triple window.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1511533122525042",
+      "facadeId": "DEBY_LOD2_433947-4",
+      "attribute": "shutters",
+      "value": "Dark roller blinds partway down the broad windows.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-297730881835808",
+      "facadeId": "DEBY_LOD2_433947-2",
+      "attribute": "facadeColour",
+      "value": "Yellow with a rose base.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-297730881835808",
+      "facadeId": "DEBY_LOD2_433947-2",
+      "attribute": "windowLayout",
+      "value": "Two close-set narrow windows under the gable, with taller windows at the main level.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-947368816019929",
+      "facadeId": "DEBY_LOD2_433948-13",
+      "attribute": "windowLayout",
+      "value": "A central group of three transomed windows in each of two upper rows, flanked by further recessed panels of windows.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-947368816019929",
+      "facadeId": "DEBY_LOD2_433948-13",
+      "attribute": "garden",
+      "value": "Two established trees in front of the upper window groups.",
       "confidence": "medium"
     }
   ]

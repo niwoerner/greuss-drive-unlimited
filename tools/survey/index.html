@@ -35,6 +35,7 @@
           <option value="pending">Awaiting capture</option>
           <option value="photo">Has photo evidence</option>
           <option value="comparison">Game discrepancies</option>
+          <option value="noFinding">Photo · no logged discrepancy</option>
           <option value="openings">Measured openings</option>
           <option value="misaligned">Opening offsets</option>
           <option value="unverified">Needs photo evidence</option>
@@ -47,10 +48,12 @@
           <option value="quality">Lowest quality</option>
           <option value="best">Highest quality</option>
           <option value="flags">Most flags</option>
+          <option value="findings">Most discrepancies</option>
         </select>
       </div>
       <div id="queue" role="group" aria-label="Review queue"></div>
       <div class="row"><button id="previousPage">← Page</button><span id="page"></span><button id="nextPage">Page →</button></div>
+      <a id="missingPhotos" href="/data/survey/needs-photo.geojson" download="needs-photo.geojson">↓ Missing photos · GeoJSON</a>
     </aside>
     <section id="detail" aria-label="Building details">
       <div class="row">
