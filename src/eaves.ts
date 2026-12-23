@@ -70,7 +70,7 @@ export function eaves({ triangles, roofFloats, ids, field, roads }: World): THRE
   const positions: number[] = [], colors: number[] = [], indices: number[] = []
   const color = new THREE.Color()
   for (const { edges, corners } of candidates.sort((a,b) => a.score-b.score)) {
-    if (indices.length/3 + 8*edges.length > 4480) continue
+    if (indices.length/3 + 8*edges.length > 5800) continue
     for (let i = 0; i < edges.length; i++) {
       const edge = edges[i]
       const a = corners[i], b = corners[edges.findIndex(e => e.a.equals(edge.b))]

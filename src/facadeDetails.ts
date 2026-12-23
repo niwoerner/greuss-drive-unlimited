@@ -95,6 +95,7 @@ export function facadeDetails(geo: THREE.BufferGeometry, world: World, fronts: F
   mesh.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
   mesh.setAttribute('surface',new THREE.Float32BufferAttribute(surfaces,3))
   mesh.setAttribute('facade',new THREE.Float32BufferAttribute(facades,4))
+  mesh.setAttribute('profile',new THREE.BufferAttribute(new Float32Array(vertices.length/3*4),4))
   mesh.setAttribute('layoutGrid',new THREE.Float32BufferAttribute(grids,4))
   mesh.setIndex(indices)
   mesh.computeVertexNormals()

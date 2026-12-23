@@ -182,3 +182,7 @@ At 80 km/h a right key held for 10/120 s moved the car 1.07 → 0.058 m sideways
 Hypothesis — residential footways disappear where the street widens, and a hard stop lacks any visual indication of impact. Continue paving along road edges, project driveways where slope and wall clearance allow, and add 26 inferred service covers. Inspected downhill, aerial, Hauptstraße and Würzburger Straße plus 12 additional road angles. Keep at 42 → 43 draws, 775,177 → 790,025 triangles. Birkenfelder descent changes 1.763%.
 
 Recorded normal impact velocity and direction at 120 Hz, drove suspension and camera recoil from that impulse and compensated wheel height. Smooth chase turn-in and return from walls. Eleven tests pass including rebound, opposite glances and held throttle. Chrome also passed both real-time camera impacts and reset at Kirchplatz. The scripted 20 m/s wall stop remains 1.982 m with zero final speed. No permanent deformation.
+
+## 2026-12-23 · village-rooflines
+
+Hypothesis — repeated doors and bare rooflines make the side roads read as identical boxes. Fit gable ends to the roof, vary door finishes, add 133 chimney stacks, 178 hoods, 57 timber balconies and 84 flower troughs. Checked 12 extra angles as well as fixed views. Birkenfelder descent changes 13.145%, Würzburger Straße 2.688%. Clearer roof edges and entrances justify 43 → 44 draws and 790,025 → 805,123 triangles. Keep. These details are inferred, receive shadows without casting, and may intersect lower wings in tight courtyards.
