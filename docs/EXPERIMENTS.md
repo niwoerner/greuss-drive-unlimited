@@ -292,3 +292,7 @@ Grounding pass tested separately in isolated views. Added signed wall proximity 
 ## 2026-12-23 · garden-frontages
 
 Extend the street reference study beyond central Kirchplatz. Vary plaster and timber, deepen window surrounds, add shutter hardware, shaded corners, garage panels and 55 garden clusters. Reviewed six isolated facade views, six planting pairs and all eight final captures. Four exceeded the review threshold. No intersections between 68,979 plant triangles and the three buffered parked vehicles. Chase 52 → 52 calls and 769,786 → 770,226 triangles. SwiftShader median 842 → 806 ms. Keep for the visible variation along residential streets. The materials are estimates.
+
+## 2026-12-23 · camera-recovery
+
+A single frame after a reset must show the correct boom, field of view and full detail. Use current wall clearance, reset motion scaling explicitly, preserve the simulated car across dev API calls and skip interior shading off windows. 42 tests passed plus Chrome driving through reset, benchmark view change, both impacts and orbit. All eight captures bit-identical, 52 calls and 770,226 triangles unchanged. SwiftShader median 806 → 1,522 ms with other captures running. No throughput gain established. Keep for correct stopped behaviour.

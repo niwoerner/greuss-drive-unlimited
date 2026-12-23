@@ -12,3 +12,11 @@ test('moving resolution ignores short stalls, responds to sustained load and res
   for (let i=0;i<30;i++) scale(1/60,false)
   expect(scale(0,false)).toBe(1)
 })
+
+test('a stopped respawn restores native resolution on its only frame', () => {
+  const scale = driveScale()
+  for (let i=0;i<60;i++) scale(1/30,true)
+  expect(scale(.03,true)).toBeLessThan(1)
+  expect(scale(0,false,true)).toBe(1)
+  expect(scale(.03,true)).toBe(1)
+})

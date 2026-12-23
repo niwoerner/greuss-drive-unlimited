@@ -646,92 +646,96 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     return mix(wall,oak*shade,frame);
   }
 
-  float light = .5+grain(vec2(id+(attic ? 0. : col),11.*(attic ? 4. : row)+id));
-  // Cloth hangs behind the sash. Project a second ray to a box interior,
-  // stopping at the first side wall, floor, ceiling or back wall.
-  vec2 slope = -sight/max(.12,facing);
-  vec2 cloth = inset + .17*slope;
-  float fold = cos((cloth.x + .042*sin(cloth.y*3.+light*6.))*68.)*fine;
-  float curtain = smoothstep(.16,.27,abs(cloth.x)+light*.11)*(.73+.24*fold);
-  vec2 bounds = vec2(1.48+.38*light,1.36);
-  vec2 reach = (bounds-sign(slope)*inset)/max(abs(slope),vec2(.001));
-  float back = 2.8+1.4*light;
-  float depth = min(back,min(reach.x,reach.y));
-  vec2 room = inset+slope*depth;
-  float side = smoothstep(.0,.12,back-depth);
-  float ceiling = smoothstep(1.25,1.36,room.y);
-  float lightPool = exp(-1.3*dot(room-vec2(light-.5,.64),room-vec2(light-.5,.64)));
-  float interior = (.52+.35*lightPool+.14*room.y-.23*side+.28*ceiling);
-  vec2 art = room-vec2(.9-1.8*light,.12);
-  interior *= 1.-.56*boxMask(art,vec2(.42,.32),aa+.04);
-  interior *= .47+.53*smoothstep(-.51,-.39,room.y);
-  // A shaded reading lamp on a table, closer than the rear wall.
-  vec2 lampUV = inset+slope*1.12-vec2(.34-.78*light,.035);
-  float lampshade = boxMask(lampUV,vec2(.146-.34*clamp(lampUV.y,-.11,.11),.11),aa+.012);
-  float stand = boxMask(lampUV+vec2(0.,.26),vec2(.022,.17),aa+.008);
-  float visible = fine*(1.-smoothstep(.62,.85,light));
-  interior *= 1.-visible*(.82*stand+.31*lampshade);
-  vec3 glass = mix(vec3(.084,.092,.096)*interior,vec3(.19,.187,.17),curtain);
-  glass += vec3(.16,.126,.08)*lampshade*visible*(1.-curtain);
-  float transmission = 1.;
-  // Vary the roller blind drop per opening, with no slat shimmer at distance.
-  if (style >= .44 && light > .52) {
-    float drop = inset.y - size.y*(1.-3.8*(light-.52));
-    transmission = 1.-smoothstep(-aa.y,aa.y,drop);
-    vec3 blind = mix(vec3(.25,.22,.19),vec3(.49,.46,.41),period);
-    glass = mix(glass,blind*(.84+.18*fine*sin(drop*125.)),smoothstep(-aa.y,aa.y,drop));
+  // Keep the sill and runoff on the plaster, but trace interiors only
+  // where the filtered frame actually covers the wall.
+  if (frame > 0.) {
+    float light = .5+grain(vec2(id+(attic ? 0. : col),11.*(attic ? 4. : row)+id));
+    // Cloth hangs behind the sash. Project a second ray to a box interior,
+    // stopping at the first side wall, floor, ceiling or back wall.
+    vec2 slope = -sight/max(.12,facing);
+    vec2 cloth = inset + .17*slope;
+    float fold = cos((cloth.x + .042*sin(cloth.y*3.+light*6.))*68.)*fine;
+    float curtain = smoothstep(.16,.27,abs(cloth.x)+light*.11)*(.73+.24*fold);
+    vec2 bounds = vec2(1.48+.38*light,1.36);
+    vec2 reach = (bounds-sign(slope)*inset)/max(abs(slope),vec2(.001));
+    float back = 2.8+1.4*light;
+    float depth = min(back,min(reach.x,reach.y));
+    vec2 room = inset+slope*depth;
+    float side = smoothstep(.0,.12,back-depth);
+    float ceiling = smoothstep(1.25,1.36,room.y);
+    float lightPool = exp(-1.3*dot(room-vec2(light-.5,.64),room-vec2(light-.5,.64)));
+    float interior = (.52+.35*lightPool+.14*room.y-.23*side+.28*ceiling);
+    vec2 art = room-vec2(.9-1.8*light,.12);
+    interior *= 1.-.56*boxMask(art,vec2(.42,.32),aa+.04);
+    interior *= .47+.53*smoothstep(-.51,-.39,room.y);
+    // A shaded reading lamp on a table, closer than the rear wall.
+    vec2 lampUV = inset+slope*1.12-vec2(.34-.78*light,.035);
+    float lampshade = boxMask(lampUV,vec2(.146-.34*clamp(lampUV.y,-.11,.11),.11),aa+.012);
+    float stand = boxMask(lampUV+vec2(0.,.26),vec2(.022,.17),aa+.008);
+    float visible = fine*(1.-smoothstep(.62,.85,light));
+    interior *= 1.-visible*(.82*stand+.31*lampshade);
+    vec3 glass = mix(vec3(.084,.092,.096)*interior,vec3(.19,.187,.17),curtain);
+    glass += vec3(.16,.126,.08)*lampshade*visible*(1.-curtain);
+    float transmission = 1.;
+    // Vary the roller blind drop per opening, with no slat shimmer at distance.
+    if (style >= .44 && light > .52) {
+      float drop = inset.y - size.y*(1.-3.8*(light-.52));
+      transmission = 1.-smoothstep(-aa.y,aa.y,drop);
+      vec3 blind = mix(vec3(.25,.22,.19),vec3(.49,.46,.41),period);
+      glass = mix(glass,blind*(.84+.18*fine*sin(drop*125.)),smoothstep(-aa.y,aa.y,drop));
+    }
+    if (light<.24) {
+      float hem = -.18+.052*cos(cloth.x*21.);
+      float lace = .69+.31*fine*sin(cloth.y*124.)*sin(cloth.x*69.);
+      glass += vec3(.16,.15,.13)*lace*(1.-smoothstep(hem-.016,hem+.016,cloth.y));
+    }
+    // Distinct fabric dyes and a valance in some of the windows.
+    glass *= mix(vec3(.77,.85,.96),vec3(1.13,.91,.72),fract(light*4.2));
+    if (light>.28 && light<.44) {
+      float hem = size.y-.215+.042*cos(inset.x*14.);
+      glass = mix(glass,vec3(.295,.263,.20)*(.92+.22*fold),smoothstep(hem-aa.y,hem+aa.y,inset.y));
+    }
+    float sky = smoothstep(-.18,.54,-sight.y);
+    float mirror = .18 + .52*pow(1.-clamp(facing,0.,1.),3.);
+    glass *= 1.-mirror;
+    vec2 bars = smoothstep(-aa,aa,abs(inset-vec2(0.,size.y*.32))-.032);
+    float pane = boxMask(inset,size-.066,aa);
+    // Rubber bead between the glazing and the painted sash.
+    float seal = boxMask(inset,size-.047,aa) - pane;
+    if (!attic && period > .17) pane *= bars.x;
+    if (style < .46) pane *= bars.y;
+    // Use one stable occupancy decision per room. A partially lowered blind
+    // occludes interior light but still reflects the sky outside the glass.
+    float occupancy = .5+grain(vec2(id*5.3+col,row+id*1.1));
+    float evening = 1.-smoothstep(-.026,.155,facadeSun.y);
+    vec3 reflection = reflect(-eye,normalView);
+    vec3 sunView = mat3(viewMatrix)*facadeSun;
+    float glint = pow(max(0.,dot(reflection,sunView)),220.)*smoothstep(.02,.16,facadeSun.y);
+    vec3 street = mix(vec3(.06),vec3(.43,.58,.78),sky);
+    if (pane*frame > .01 && max(aa.x,aa.y)<.13) {
+      vec3 ray = reflection*mat3(viewMatrix);
+      vec3 outside = streetReflection(ray,normalView*mat3(viewMatrix),id,sky,max(aa.x,aa.y));
+      street = mix(outside,street,smoothstep(.04,.13,max(aa.x,aa.y)));
+    }
+    vec3 reflected = street*mirror*(1.-.91*evening);
+    reflected += vec3(.92,.70,.48)*glint;
+    vec3 lamp = mix(vec3(1.,.43,.135),vec3(1.,.71,.41),period);
+    float lit = smoothstep(occupancy-.06,occupancy+.06,evening*.46-.1);
+    float glow = .27*exp(-9.*dot(lampUV,lampUV))+1.68*lampshade;
+    float shadeLight = mix(.68*interior+glow*visible,.23+.095*fold,curtain)*(.7+.3*shade);
+    glazing = pane*frame*(reflected + lamp * (attic ? 0. : lit)*shadeLight*transmission);
+    vec3 sash = period < .28 ? wood : vec3(.62,.59,.53);
+    // Inside edge of a deep reveal: the head shades the upper pane and the
+    // centre stile casts a slim offset shadow across the glass.
+    vec2 jamb = size-abs(inset);
+    float sillShade = 1.-smoothstep(.029,.17,jamb.y);
+    float vertical = 1.-smoothstep(.025,.105,jamb.x);
+    float head = exp(-8.*max(0.,size.y-inset.y-.05));
+    glass *= 1.-.36*head-.12*vertical;
+    if (!attic && period > .17) glass *= 1.-.3*exp(-28.*abs(inset.x-.048))*fine;
+    sash *= 1.-.45*seal-.16*vertical-.17*sillShade;
+    wall = mix(wall,mix(sash,glass,pane)*shade,frame);
   }
-  if (light<.24) {
-    float hem = -.18+.052*cos(cloth.x*21.);
-    float lace = .69+.31*fine*sin(cloth.y*124.)*sin(cloth.x*69.);
-    glass += vec3(.16,.15,.13)*lace*(1.-smoothstep(hem-.016,hem+.016,cloth.y));
-  }
-  // Distinct fabric dyes and a valance in some of the windows.
-  glass *= mix(vec3(.77,.85,.96),vec3(1.13,.91,.72),fract(light*4.2));
-  if (light>.28 && light<.44) {
-    float hem = size.y-.215+.042*cos(inset.x*14.);
-    glass = mix(glass,vec3(.295,.263,.20)*(.92+.22*fold),smoothstep(hem-aa.y,hem+aa.y,inset.y));
-  }
-  float sky = smoothstep(-.18,.54,-sight.y);
-  float mirror = .18 + .52*pow(1.-clamp(facing,0.,1.),3.);
-  glass *= 1.-mirror;
-  vec2 bars = smoothstep(-aa,aa,abs(inset-vec2(0.,size.y*.32))-.032);
-  float pane = boxMask(inset,size-.066,aa);
-  // Rubber bead between the glazing and the painted sash.
-  float seal = boxMask(inset,size-.047,aa) - pane;
-  if (!attic && period > .17) pane *= bars.x;
-  if (style < .46) pane *= bars.y;
-  // Use one stable occupancy decision per room. A partially lowered blind
-  // occludes interior light but still reflects the sky outside the glass.
-  float occupancy = .5+grain(vec2(id*5.3+col,row+id*1.1));
-  float evening = 1.-smoothstep(-.026,.155,facadeSun.y);
-  vec3 reflection = reflect(-eye,normalView);
-  vec3 sunView = mat3(viewMatrix)*facadeSun;
-  float glint = pow(max(0.,dot(reflection,sunView)),220.)*smoothstep(.02,.16,facadeSun.y);
-  vec3 street = mix(vec3(.06),vec3(.43,.58,.78),sky);
-  if (pane*frame > .01 && max(aa.x,aa.y)<.13) {
-    vec3 ray = reflection*mat3(viewMatrix);
-    vec3 outside = streetReflection(ray,normalView*mat3(viewMatrix),id,sky,max(aa.x,aa.y));
-    street = mix(outside,street,smoothstep(.04,.13,max(aa.x,aa.y)));
-  }
-  vec3 reflected = street*mirror*(1.-.91*evening);
-  reflected += vec3(.92,.70,.48)*glint;
-  vec3 lamp = mix(vec3(1.,.43,.135),vec3(1.,.71,.41),period);
-  float lit = smoothstep(occupancy-.06,occupancy+.06,evening*.46-.1);
-  float glow = .27*exp(-9.*dot(lampUV,lampUV))+1.68*lampshade;
-  float shadeLight = mix(.68*interior+glow*visible,.23+.095*fold,curtain)*(.7+.3*shade);
-  glazing = pane*frame*(reflected + lamp * (attic ? 0. : lit)*shadeLight*transmission);
-  vec3 sash = period < .28 ? wood : vec3(.62,.59,.53);
-  // Inside edge of a deep reveal: the head shades the upper pane and the
-  // centre stile casts a slim offset shadow across the glass.
-  vec2 jamb = size-abs(inset);
-  float sillShade = 1.-smoothstep(.029,.17,jamb.y);
-  float vertical = 1.-smoothstep(.025,.105,jamb.x);
-  float head = exp(-8.*max(0.,size.y-inset.y-.05));
-  glass *= 1.-.36*head-.12*vertical;
-  if (!attic && period > .17) glass *= 1.-.3*exp(-28.*abs(inset.x-.048))*fine;
-  sash *= 1.-.45*seal-.16*vertical-.17*sillShade;
-  wall = mix(wall,mix(sash,glass,pane)*shade,frame);
 
   float below = -q.y-size.y;
   float drip = exp(-12.*abs(abs(q.x)-size.x-.09+.025*cloud)-2.5*max(0.,below));

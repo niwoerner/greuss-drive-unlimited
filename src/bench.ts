@@ -156,7 +156,7 @@ function render() {
   finish.render(renderer)
 }
 
-let car = createCar(world.field, 22, -34, 252 * deg)
+const car = createCar(world.field, 22, -34, 252 * deg)
 
 function setTime(time: string) {
   sun.userData.dir.copy(sunDirection(time))
@@ -212,7 +212,7 @@ function setView(view: View | string) {
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
   if ('car' in v && v.car) {
-    car = createCar(world.field, v.car[0], v.car[1], v.car[2] * deg)
+    Object.assign(car, createCar(world.field, v.car[0], v.car[1], v.car[2] * deg))
     placeCarMesh()
   }
   carMesh.visible = 'car' in v && !!v.car
@@ -260,7 +260,7 @@ const api = {
   teleport(o: { x?: number; z?: number; lat?: number; lon?: number; heading: number }) {
     const [x, , z] = o.lat !== undefined ? utmToGame(...lonLatToUtm(o.lon!, o.lat)) : [o.x!, 0, o.z!]
     if (spawn) return spawn(x, z, o.heading * deg)
-    car = createCar(world.field, x, z, o.heading * deg)
+    Object.assign(car, createCar(world.field, x, z, o.heading * deg))
     carMesh.visible = true
     placeCarMesh()
     chase()
@@ -327,7 +327,7 @@ if (!params.has('drive')) {
   })
   spawn = drive(car, world, solids, surface, ground, setTime, (firstPerson, dt, braking, motion, view) => {
     placeCarMesh()
-    const scale = params.has('native') ? 1 : scaleForMotion(dt, Math.abs(car.u) > .5)
+    const scale = params.has('native') ? 1 : scaleForMotion(dt, Math.abs(car.u) > .5, !car.ticks)
     if (renderer.getPixelRatio() !== scale) {
       renderer.setPixelRatio(scale)
       frame.setSize(renderer.domElement.width, renderer.domElement.height)
@@ -343,11 +343,6 @@ if (!params.has('drive')) {
     // Bring the car closer at village speeds. Open the field on fast roads
     // and when a wall forces the camera forward.
     const fast = THREE.MathUtils.smoothstep(Math.abs(car.u), 10, 30)
-    const fov = firstPerson ? 65 : 56 + 5*fast + 9*(1-THREE.MathUtils.smoothstep(arm, 4, 6))
-    if (camera.fov !== fov) {
-      camera.fov = fov
-      camera.updateProjectionMatrix()
-    }
     carMesh.visible = !firstPerson
     if (firstPerson) {
       trailing = car.heading
@@ -365,7 +360,7 @@ if (!params.has('drive')) {
     } else {
       sun.shadow.autoUpdate = true
       // Lag a little on turn-in, pull in immediately at a wall, then ease out.
-      const reset = !car.ticks || !dt
+      const reset = !car.ticks || !dt || Math.abs(car.u) < .1
       trailing = reset ? car.heading : car.heading + THREE.MathUtils.clamp(
         (trailing - car.heading) * Math.exp(-7*dt), -.23, .23)
       const heading = trailing + view.yaw
@@ -379,6 +374,11 @@ if (!params.has('drive')) {
       const offset = motion.cameraLift + view.lift - .28*(7-reach) - .36*(1-view.weight) - .28*(7-view.distance)
       chase(Math.min(clearance, distance - motion.cameraTravel), heading, offset,
         look * (1-view.weight), .7*view.weight)
+    }
+    const fov = firstPerson ? 65 : 56 + 5*fast + 9*(1-THREE.MathUtils.smoothstep(arm, 4, 6))
+    if (camera.fov !== fov) {
+      camera.fov = fov
+      camera.updateProjectionMatrix()
     }
     camera.rotateX(motion.cameraPitch)
     camera.rotateZ(motion.cameraRoll)

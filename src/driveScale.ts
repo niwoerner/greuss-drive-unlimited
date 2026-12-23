@@ -3,7 +3,11 @@
 export function driveScale() {
   let level = 0, frames = 0, elapsed = 0, parked = 0
   const scales = [1, .88, .76, .68]
-  return (dt: number, moving: boolean) => {
+  return (dt: number, moving: boolean, reset = false) => {
+    if (reset) {
+      level = frames = elapsed = parked = 0
+      return 1
+    }
     if (!moving) {
       parked += dt
       if (parked > .36) level = 0

@@ -61,11 +61,18 @@ try {
     await waitSpeed(0)
     await key.up('Space')
     await key.press('c')
+    await page.waitForFunction(() => (window as any).greuss.driveState().visible)
+    if (process.env.GREUSS_SHOTS) await page.screenshot({path: process.env.GREUSS_SHOTS + '/chase.png'})
     await key.down('s')
     await waitSpeed(8)
     await key.up('s')
     await key.press('r')
     await waitSpeed(0)
+    // A one-frame reset must restore native detail after motion scaling.
+    await page.waitForFunction(() => (window as any).greuss.driveState().ticks === 0)
+    assert.equal(await page.locator('body > canvas').evaluate(el => (el as HTMLCanvasElement).width), viewport.width)
+    // Switching the benchmark view must keep the same car as the controls.
+    await page.evaluate(() => (window as any).greuss.setView('chase-kirchplatz'))
     // Point north at a solid Kirchplatz wall, then watch the chassis settle.
     for (const chase of [true, false]) {
       if (!chase) await key.press('c')
