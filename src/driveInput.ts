@@ -67,17 +67,21 @@ export function driveInput(car: Car, field: Heightfield, assisted: boolean, soli
           if (up.time < last) up.time = Math.min(last, pending[i + 2]?.time ?? now, up.time + ticks * step * 1000)
         }
       }
-      let changed = false
+      let changed = false, tapped = false
       while (carry >= step - 1e-12) {
         const start = now - carry * 1000
+        let spaceDown = false
         while (pending.length && pending[0].time <= start + 1e-6) {
           const event = pending.shift()!
+          if (event.code === 'Space') spaceDown = event.down
           if (event.down) keys.press(event.code)
           else keys.release(event.code)
           changed = true
         }
         const state = keys.read(car.u, step)
         const { steer, forward, reverse } = state
+        // Preserve a whole Space tap between draws for the rear lamps only.
+        if (spaceDown && !braking) tapped = true
         braking = state.braking
         accelerating = state.accelerating
         if (accelerating || Math.hypot(car.u, car.v) > .1) {
@@ -94,7 +98,7 @@ export function driveInput(car: Car, field: Heightfield, assisted: boolean, soli
         }
         carry -= step
       }
-      return { changed, dt, braking, accelerating }
+      return { changed, dt, braking, accelerating, brakeTap: tapped && !braking }
     }
   }
 }

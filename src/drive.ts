@@ -11,7 +11,7 @@ import { orbitCamera, type Orbit } from './orbit.ts'
 import { driveHud } from './driveHud.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, ground: (x: number, z: number) => number, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion, view: Orbit) => void, addMenu?: (panel: HTMLElement) => void) {
+export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, ground: (x: number, z: number) => number, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion, view: Orbit, brakeTap: boolean) => void, addMenu?: (panel: HTMLElement) => void) {
   const { field } = world
   const engine = instruments()
   const sound = previewSound()
@@ -93,7 +93,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
 
   function tick(now: number) {
     if (paused || !map.panel.hidden) return void requestAnimationFrame(tick)
-    const { dt, changed, braking, accelerating } = keys.frame(now)
+    const { dt, changed, braking, accelerating, brakeTap } = keys.frame(now)
     if (changed) dirty = true
     const { x0, z0, cols, rows } = field.info
     if (car.x < x0 || car.x >= x0 + cols || car.z < z0 || car.z >= z0 + rows) reset()
@@ -104,8 +104,9 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
       const readout = engine(car, accelerating && !braking, dt)
       sound.update(car, readout, firstPerson)
       update(car,readout)
-      draw(firstPerson, dt, braking, impact, orbit.update(Math.abs(car.u),dt))
-      dirty = impact.active || settle > 0
+      draw(firstPerson, dt, braking, impact, orbit.update(Math.abs(car.u),dt), brakeTap)
+      // A stopped car needs one more draw to switch the lamps off.
+      dirty = impact.active || settle > 0 || (!firstPerson && brakeTap)
     }
     requestAnimationFrame(tick)
   }

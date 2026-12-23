@@ -342,7 +342,7 @@ if (!params.has('drive')) {
     driveState: () => ({ ...car, pitch: carMesh.rotation.x, roll: carMesh.rotation.z,
       cameraY: camera.position.y, cameraX: camera.position.x, cameraZ: camera.position.z, arm, visible: carMesh.visible })
   })
-  spawn = drive(car, world, solids, surface, ground, setTime, (firstPerson, dt, braking, motion, view) => {
+  spawn = drive(car, world, solids, surface, ground, setTime, (firstPerson, dt, braking, motion, view, brakeTap) => {
     placeCarMesh()
     const scale = params.has('native') ? 1 : scaleForMotion(dt, Math.abs(car.u) > .5, !car.ticks)
     if (renderer.getPixelRatio() !== scale) {
@@ -355,7 +355,7 @@ if (!params.has('drive')) {
     world.ripplePhase.value = (car.ticks * step % 24) * (Math.PI / 12)
     wheels(car, dt)
     lights(sun.userData.dir.y)
-    lamps(car, braking, sun.userData.dir.y)
+    lamps(car, braking || brakeTap, sun.userData.dir.y)
     effects(car, dt, braking, sun.userData.dir.y)
     // A stationary car may only draw once after a brake light transition.
     if (!car.ticks || Math.abs(car.u) < .1 || carMesh.visible === firstPerson) temporal?.reset()

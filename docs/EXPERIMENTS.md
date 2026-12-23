@@ -562,3 +562,9 @@ On the shaded west bank the aerial colour threshold put a dark triangle on one c
 All 154 tests, ten area launches, production build, drive and eight-view evaluation passed. No change in gated metrics. Concurrent software median increased 828.8 → 1,036.5 ms.
 
 Separate rejected experiment. Dynamic grove indices reduced moving chase submissions by 5,024–10,371 triangles with identical images, but total frame time showed no reliable gain in 24 paired Metal trials per route. Central GPU mean rose from 8.284 to 8.767 ms. Keep the existing grove submission path.
+
+## 2026-12-23 · brake-lamp
+
+A Space tap sampled and released between draws slowed the car without lighting the rear lamps. Carry that event to one chase frame and request a clearing frame at rest. The physics, engine and tyre effects keep the actual brake state.
+
+Keep. Missed indications fell from 4,590 to zero in 7,950 delayed-frame trials. Existing control fields and car state matched in 63,600 updates. A scripted Chrome 60 ms tap during a 200 ms hitch matched the held-brake image at rest. The following frame matched the original unlit frame exactly. Taps shorter than a physics tick can still pass unsampled. 156 tests, build, drive, ten area launches and evaluation passed with eight unchanged frames and no gated differences. Software median 1,036.5 → 1,270.9 ms under concurrent load.
