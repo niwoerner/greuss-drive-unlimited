@@ -2,6 +2,8 @@
 // Usage: bun evals/geography.ts [--world dir]   prints metrics JSON
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { fromArrayBuffer } from 'geotiff'
+import { PNG } from 'pngjs'
 import { parseOsm } from '../compiler/osm.ts'
 import sources from '../data/sources.json'
 import { gameToUtm, lonLatToUtm, utmToGame, utmToLonLat } from '../src/world/coords.ts'
@@ -10,7 +12,7 @@ import { arg, loadWorld, type Metrics, pointInPolygon, r3, root } from './lib.ts
 
 const raw = (id: string) => join(root, '.cache/data', sources.datasets.find((d) => d.id === id)!.file)
 
-export function runGeography(worldDir?: string): Metrics {
+export async function runGeography(worldDir?: string): Promise<Metrics> {
   const world = loadWorld(worldDir)
   const m: Metrics = {}
 
@@ -91,6 +93,27 @@ export function runGeography(worldDir?: string): Metrics {
   m['geo.terrain_mesh_rms_m'] = { value: r3(Math.sqrt(sq / (rows * cols))), unit: 'm', better: 'lower', tolerance: 0.01, target: { max: 0.25 } }
   m['geo.terrain_mesh_max_m'] = { value: r3(max), unit: 'm', better: 'lower', tolerance: 0.1, note: 'max at walls, kerbs and embankments' }
 
+  // Compare the rendered UVs with independent UTM lookups in the raw green band.
+  // Resampling and WebP change individual values, so measure average absolute error.
+  Bun.Image.backend = 'bun'
+  const photo = PNG.sync.read(await new Bun.Image(join(world.dir, 'terrain.webp')).png({ compressionLevel: 0 }).buffer())
+  let error = 0, samples = 0
+  for (const tile of sources.datasets.filter((d) => d.id.startsWith('dop20-'))) {
+    const image = await (await fromArrayBuffer(await Bun.file(raw(tile.id)).arrayBuffer())).getImage()
+    const [west, south, east, north] = image.getBoundingBox()
+    const [green] = await image.readRasters({ samples: [1] })
+    for (let i = 0; i < mesh.nc * mesh.nr; i++) {
+      const [e, n] = gameToUtm(mesh.positions[3 * i], 0, mesh.positions[3 * i + 2])
+      if (e < west || e >= east || n <= south || n > north) continue
+      const source = Math.floor((north - n) * 5) * image.getWidth() + Math.floor((e - west) * 5)
+      const x = Math.floor(mesh.uvs[2 * i] * photo.width), y = Math.floor((1 - mesh.uvs[2 * i + 1]) * photo.height)
+      error += Math.abs(green[source] - photo.data[(y * photo.width + x) * 4 + 1])
+      samples++
+    }
+  }
+  if (samples !== mesh.nc * mesh.nr || !Number.isFinite(error)) throw new Error('incomplete DOP20 registration')
+  m['geo.dop20_green_mae'] = { value: r3(error / samples), unit: 'levels', better: 'lower', tolerance: 0.5, target: { max: 12 } }
+
   // Roads: compiled centrelines against raw OSM node positions; heights against terrain.
   const osm = parseOsm(readFileSync(raw('osm-greussenheim'), 'utf8'))
   const byId = new Map<number, number[][][]>()
@@ -127,4 +150,4 @@ export function runGeography(worldDir?: string): Metrics {
   return m
 }
 
-if (import.meta.main) console.log(JSON.stringify(runGeography(arg('--world')), null, 2))
+if (import.meta.main) console.log(JSON.stringify(await runGeography(arg('--world')), null, 2))

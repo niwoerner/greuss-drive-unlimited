@@ -1,5 +1,6 @@
 // Builds the Three.js scene from the compiled world: terrain, roads, LoD2 buildings, sky, sun and the car.
 import * as THREE from 'three'
+import { buildingMaterial } from './buildingMaterial.ts'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
 import { terrainMesh } from './world/terrainMesh.ts'
 import { paintStreets } from './streets.ts'
@@ -13,8 +14,9 @@ export async function loadWorld(base: string) {
     return r
   })
   const manifest = await (await get('manifest.json')).json()
-  const [terrain, buildings, ids, roads] = await Promise.all([
+  const [terrain, orthophoto, buildings, ids, roads] = await Promise.all([
     get('terrain.bin').then((r) => r.arrayBuffer()),
+    new THREE.TextureLoader().loadAsync(`${base}/terrain.webp`),
     get('buildings.bin').then((r) => r.arrayBuffer()),
     get('buildings.ids.bin').then((r) => r.arrayBuffer()),
     get('roads.json').then((r) => r.json() as Promise<Road[]>)
@@ -23,6 +25,7 @@ export async function loadWorld(base: string) {
   return {
     manifest,
     bytes,
+    orthophoto,
     field: new Heightfield(manifest.terrain as HeightfieldInfo, new Float32Array(terrain)),
     triangles: new Float32Array(buildings),
     ids: new Uint16Array(ids),
@@ -37,24 +40,15 @@ const hash = (n: number) => {
   return s - Math.floor(s)
 }
 
-function terrainObject(field: Heightfield) {
+function terrainObject(field: Heightfield, map: THREE.Texture) {
   const mesh = terrainMesh(field)
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.BufferAttribute(mesh.positions, 3))
   geo.setIndex(new THREE.BufferAttribute(mesh.indices, 1))
   geo.computeVertexNormals()
-  const colors = new Float32Array(mesh.positions.length)
-  const normals = geo.getAttribute('normal')
-  const meadow = new THREE.Color(0x6f7f3c), field2 = new THREE.Color(0x9a8f55), steep = new THREE.Color(0x6b6047), c = new THREE.Color()
-  for (let i = 0; i < mesh.positions.length / 3; i++) {
-    const x = mesh.positions[i * 3], z = mesh.positions[i * 3 + 2]
-    // Low-frequency patchwork so fields read at distance (stand-in for aerial imagery).
-    const patch = hash(Math.floor(x / 37) * 7 + Math.floor(z / 29) * 131)
-    c.copy(meadow).lerp(field2, patch * 0.7).lerp(steep, Math.min(1, (1 - normals.getY(i)) * 6))
-    colors.set([c.r, c.g, c.b], i * 3)
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }))
+  geo.setAttribute('uv', new THREE.BufferAttribute(mesh.uvs, 2))
+  map.colorSpace = THREE.SRGBColorSpace
+  const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.95 }))
   obj.receiveShadow = true
   obj.name = 'terrain'
   return obj
@@ -75,7 +69,7 @@ function buildingsObject(world: World) {
     for (let k = 0; k < 3; k++) colors.set([c.r, c.g, c.b], (t * 3 + k) * 3)
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }))
+  const obj = new THREE.Mesh(geo, buildingMaterial(geo, world))
   obj.castShadow = obj.receiveShadow = true
   obj.name = 'buildings'
   return obj
@@ -130,7 +124,7 @@ export function buildScene(world: World) {
   sun.shadow.bias = -0.0004
   sun.shadow.normalBias = 0.4
   scene.add(sun, sun.target)
-  const terrain = terrainObject(world.field)
+  const terrain = terrainObject(world.field, world.orthophoto)
   paintStreets(world, terrain.material)
   scene.add(terrain, buildingsObject(world))
   const car = carObject()

@@ -9,8 +9,12 @@ export function terrainMesh(field: Heightfield, stride = terrainStride) {
   const nc = Math.floor((cols - 1) / stride) + 1
   const nr = Math.floor((rows - 1) / stride) + 1
   const positions = new Float32Array(nc * nr * 3)
+  const uvs = new Float32Array(nc * nr * 2)
   for (let r = 0; r < nr; r++)
     for (let c = 0; c < nc; c++) {
+      // The photo spans pixel edges; DGM1 vertices sit on metre pixel centres.
+      uvs[(r * nc + c) * 2] = (c * stride + 0.5) / cols
+      uvs[(r * nc + c) * 2 + 1] = 1 - (r * stride + 0.5) / rows
       const i = (r * nc + c) * 3
       positions[i] = x0 + c * stride
       positions[i + 1] = field.at(c * stride, r * stride)
@@ -24,7 +28,7 @@ export function terrainMesh(field: Heightfield, stride = terrainStride) {
       indices.set([a, d, e, a, e, b], k) // counter-clockwise seen from above (+y)
       k += 6
     }
-  return { positions, indices, nc, nr, stride }
+  return { positions, uvs, indices, nc, nr, stride }
 }
 
 // Height of the mesh surface at (x, z), matching the triangle split above.

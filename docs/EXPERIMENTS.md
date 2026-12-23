@@ -2,6 +2,18 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: terrain and façades over paved streets (`village`)
+
+**Local prototype.** All seven views changed (8.183–24.103%) versus `street-frontages`. Draw calls stayed at 15 and triangles at 266,366. SwiftShader p50 went from 245.5 to 316.7 ms. The village reads better from above than from street level: the flat, repeated openings and lack of depth at the kerb remain visible. This is a checkpoint for comparison, not the visual target.
+
+### Inferred Franconian finishes (`franconian`, isolated against 32ecadf)
+
+Metre-scale openings and stone bases should give the shells a sense of scale. The material estimates storeys, shutters, windows, doors, plinths and roof courses. Sampling grade at each door bay fixed a suspended door on Birkenfelder Straße. Layouts can still repeat or miss uneven ground. The only shell over 20 m gets ivory and slate following the [Kirchplatz reference](https://commons.wikimedia.org/wiki/File:Greu%C3%9Fenheim,_Kirchplatz_4-003.jpg). Revisit that selector before expanding the slice. Building vertex error stayed 0 m. The chase view changed 14.052%, with no extra draws, triangles or world bytes. Runtime attributes cost 2,398,368 bytes. SwiftShader p50 went from 185.9 to 238.7 ms.
+
+### Terrain imagery (`dop20-mips`, isolated against 32ecadf)
+
+An orthophoto should show real plots and verges without changing the terrain mesh. At 40 cm per pixel the aerial view shows individual plots, but the ground includes fixed shadows. World size rose from 3,120,081 to 3,617,543 bytes. Terrain RMS stayed at 0.065 m. Green channel mean absolute error at 105,000 vertices was 5.672 levels. Shifting the texture 2 m east raised it to 24.213, above the new limit of 12. Default mip filtering took 281 ms p50 on SwiftShader versus 185.9 originally and 306.3 with 4× anisotropy for little visual gain. No existing gates changed.
+
 ## 2026-12-23: continuous streets and village paving (`street-frontages`)
 
 **Kept as a visual proposal.** Joining OSM strips before shading should remove grass slivers and let gutters turn around junctions. A half-metre distance grid paints asphalt, tracks and paths on the existing ground. Nearby LoD2 walls suggest 1.65–5 m of paving, fading out 12–14 m from walls. These are inferred edges, not surveyed kerbs. The first pass (`streets`) left broken paving at Kirchplatz and took 2,400 ms to load. Two distance sweeps replaced the wide wall search.

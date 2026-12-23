@@ -38,16 +38,16 @@ Driving evals accept parameter overrides for quick experiments: `bun evals/drivi
 
 ## What is real, what is software, what is planned
 
-- **Measured on real data:** coordinates (proj4 vs pyproj control points), LoD2 building placement, DGM1 terrain mesh error, OSM road placement and draping, building base vs terrain, roads crossing building footprints.
+- **Measured on real data:** coordinates (proj4 vs pyproj control points), LoD2 building placement, DGM1 terrain mesh error, DOP20 texture registration, OSM road placement and draping, building base vs terrain, roads crossing building footprints.
 - **Measured on our own model:** driving metrics come from `src/sim/car.ts`, a single-track model. They show plausibility and regressions, not realism against a real car.
 - **Software rendering:** captures use SwiftShader in headless Chrome. Images are bit-exact for the same Chrome and SwiftShader build, which makes them good regression detectors. Frame times are marked `(info)` and never fail: they come from the orb CPU, **not from a GPU**. Draw calls, triangles and download size do not depend on hardware and are gated.
 - **No hardware results exist yet.** Check the 60 FPS target on a real laptop GPU before you claim it.
-- **Planned, not built:** player controls and game UI, aerial imagery (DOP20), street surfaces wider than the OSM centreline ribbons, building collisions, LOD/streaming beyond this one slice, vegetation, audio, more vehicles, laps/racing, multiplayer, a photo reference set.
+- **Planned, not built:** player controls and game UI, building collisions, LOD/streaming beyond this one slice, vegetation, audio, more vehicles, laps/racing, multiplayer, a photo reference set.
 
 ## Conventions
 
 - Game coordinates: x = east, y = up, z = south, 1 unit = 1 m, origin at Kirchplatz EPSG:25832 (555023, 5518319), y = DHHN2016 height − 250 m. Heading is degrees clockwise from north. Everything goes through `src/world/coords.ts`.
-- The slice is E 554673–555373, N 5518019–5518619 (700 × 600 m). Extending it means adding DGM1/LoD2 tiles to `data/sources.json` with checksums.
+- The slice is E 554673–555373, N 5518019–5518619 (700 × 600 m). Extending it means adding DGM1/DOP20/LoD2 tiles to `data/sources.json` with checksums.
 - The simulation (`src/sim`) is pure and runs on a fixed 120 Hz step. Keep it free of DOM, Three.js and randomness so headless evals stay valid.
 - Never commit source data or compiled worlds (`.cache/`, `public/world/` are ignored). Commit `evals/baseline/` only.
 - A changed upstream file fails its checksum in `bun run fetch` on purpose. Inspect the `.mismatch` file, then update `data/sources.json` deliberately and re-baseline.

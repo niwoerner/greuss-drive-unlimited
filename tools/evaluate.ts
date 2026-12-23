@@ -14,7 +14,7 @@ export async function evaluate(opts: { name: string; world?: string; skipVisual?
   const out = join(root, 'evals/runs', opts.name)
   mkdirSync(out, { recursive: true })
   const worldDir = join(root, 'public', opts.world ?? 'world')
-  const metrics: Metrics = { ...runGeography(worldDir), ...runDriving(undefined, worldDir) }
+  const metrics: Metrics = { ...await runGeography(worldDir), ...runDriving(undefined, worldDir) }
   const env: Record<string, unknown> = { worldHash: JSON.parse(readFileSync(join(worldDir, 'manifest.json'), 'utf8')).worldHash }
   if (!opts.skipVisual) {
     const c = await capture({ out, world: opts.world })

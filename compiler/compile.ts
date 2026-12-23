@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import earcut from 'earcut'
 import { fromArrayBuffer } from 'geotiff'
+import { PNG } from 'pngjs'
 import sources from '../data/sources.json'
 import { lonLatToUtm, slice, utmToGame } from '../src/world/coords.ts'
 import { Heightfield } from '../src/world/heightfield.ts'
@@ -39,6 +40,34 @@ async function terrain() {
   if (heights.some((h) => Number.isNaN(h) || h < -1000)) throw new Error('terrain has gaps or nodata')
   const [x0, , z0] = utmToGame(minE + 0.5, maxN - 0.5)
   return new Heightfield({ cols, rows, x0, z0 }, heights)
+}
+
+// Stitch at native resolution before filtering so the tile boundary has no seam.
+async function orthophoto() {
+  const width = (maxE - minE) * 5, height = (maxN - minN) * 5
+  const data = Buffer.alloc(width * height * 3)
+  let covered = 0
+  for (const id of ['dop20-554-5518', 'dop20-555-5518']) {
+    const image = await (await fromArrayBuffer(await Bun.file(file(id)).arrayBuffer())).getImage()
+    const [e, n] = image.getOrigin(), [dx, dy] = image.getResolution()
+    const keys = image.getGeoKeys()
+    if (keys?.ProjectedCSTypeGeoKey !== 25832 || keys.GTRasterTypeGeoKey !== 1 || dx !== 0.2 || dy !== -0.2)
+      throw new Error(`${id}: expected north-up EPSG:25832 DOP20 pixels`)
+    const left = Math.max(0, (minE - e) * 5), top = (n - maxN) * 5
+    const right = Math.min(image.getWidth(), (maxE - e) * 5)
+    if ((e - minE) * 5 + left !== covered || top < 0 || top + height > image.getHeight() || right <= left)
+      throw new Error(`${id}: unexpected DOP20 coverage`)
+    const rgb = await image.readRGB({ window: [left, top, right, top + height], interleave: true })
+    const rowBytes = (right - left) * 3
+    for (let r = 0; r < height; r++)
+      data.set(rgb.subarray(r * rowBytes, (r + 1) * rowBytes), (r * width + covered) * 3)
+    covered += right - left
+  }
+  if (covered !== width) throw new Error('incomplete DOP20 mosaic')
+  // Bun.Image accepts encoded input. Use uncompressed RGB PNG in memory only.
+  const png = PNG.sync.write({ width, height, data } as PNG, { inputColorType: 2, colorType: 2, deflateLevel: 0, filterType: 0 })
+  Bun.Image.backend = 'bun'
+  return new Bun.Image(png).resize(width / 2, height / 2).webp({ quality: 76 }).bytes()
 }
 
 // ---------- Buildings: LoD2 surfaces triangulated in their own plane.
@@ -156,6 +185,7 @@ const b = buildings()
 const o = osm(field)
 const outputs: Record<string, Uint8Array | string> = {
   'terrain.bin': new Uint8Array(field.heights.buffer),
+  'terrain.webp': await orthophoto(),
   'buildings.bin': new Uint8Array(new Float32Array([...b.roofs, ...b.walls]).buffer),
   'buildings.ids.bin': new Uint8Array(b.ids.buffer), // building index per triangle, roofs then walls
   'buildings.json': JSON.stringify(b.list),

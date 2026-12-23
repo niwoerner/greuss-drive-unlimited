@@ -5,6 +5,7 @@ All datasets are pinned in `data/sources.json` with their URL, checksum, CRS, bo
 | Dataset | Use | License | Attribution |
 |---|---|---|---|
 | DGM1 tiles 554_5518, 555_5518 (Bayern) | bare-earth terrain, 1 m | CC BY 4.0 | Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de |
+| [DOP20 RGB](https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dop20rgb) tiles 32554_5518, 32555_5518 | terrain colour, 20 cm | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | same |
 | LoD2 CityGML 554_5518 (Bayern) | buildings with real roof shapes | CC BY 4.0 | same |
 | OpenStreetMap, Overpass snapshot 2026-12-01 | roads, names, landmarks | ODbL 1.0 | © OpenStreetMap contributors |
 
@@ -19,8 +20,9 @@ All datasets are pinned in `data/sources.json` with their URL, checksum, CRS, bo
 ## Compiler choices
 
 - **Terrain** keeps the DGM1 pixel centres (E/N + 0.5 m, pixel-is-area) without resampling. The render mesh uses every second pixel; `geo.terrain_mesh_rms_m` measures what that costs.
+- **Aerial imagery** uses the two SHA-256 pins from [Greußenheim's official Metalink](https://geodaten.bayern.de/odd/a/dop20/meta/metalink/09679141.meta4). The compiler crops and joins the north-up GeoTIFFs at E 555000 before reducing the 3500 × 3000 mosaic to 1750 × 1500 WebP (40 cm, quality 76) with the pinned Bun codec. Texture edges match the slice bounds, not the outermost mesh vertices. `geo.dop20_green_mae` compares the decoded green channel at mesh UVs with the original pixels at the vertices' UTM coordinates. Photographed shadows, trees and roof overhangs remain in the ground colour.
 - **Buildings**: every LoD2 roof and wall polygon, triangulated in its own plane. A building is in the slice when its ground-surface centroid is. Heights are absolute (DHHN2016), so buildings are *not* snapped to the terrain.
-- **Roads**: OSM `highway` ways clipped to the slice, densified to ≤ 2 m and draped on DGM1. Only about 1% of ways have a `width` tag, so widths come from `roadWidths` in `compiler/compile.ts` (assumed: residential 5 m, secondary 6.5 m, track 3 m, footway 1.5 m). The real street space between façades is wider; that is the most visible gap in the current look.
+- **Roads**: OSM `highway` ways clipped to the slice, densified to ≤ 2 m and draped on DGM1. Only about 1% of ways have a `width` tag, so widths come from `roadWidths` in `compiler/compile.ts` (assumed: residential 5 m, secondary 6.5 m, track 3 m, footway 1.5 m). The renderer infers paved verges from nearby walls. Paving and façade details are visual estimates, not surveyed geometry.
 
 ## Known data issues (measured, not bugs in our code)
 
@@ -31,7 +33,6 @@ All datasets are pinned in `data/sources.json` with their URL, checksum, CRS, bo
 ## Adding data
 
 Add the entry to `data/sources.json` (url, sha256 or canonical hash, bytes, CRS, bounds, license, attribution, retrieved date), fetch it, use it in the compiler and add a geography metric that would catch a misplacement. Large files never go into Git. The next useful datasets:
-- DOP20 aerial imagery: https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dop20rgb
 - DOM20 surface model, to tell trees and walls apart: https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dom20
 - Einzelbäume (single trees): https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=einzelbaeume
 - DGM1 tiles `554_5517`, `555_5517` and `555_5519`, to extend the slice beyond N 5518000–5519000

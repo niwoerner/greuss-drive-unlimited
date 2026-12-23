@@ -41,6 +41,36 @@
       "info": "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1"
     },
     {
+      "id": "dop20-554-5518",
+      "use": "terrain colour",
+      "url": "https://download1.bayernwolke.de/a/dop20/data/32554_5518.tif",
+      "file": "dop20_32554_5518.tif",
+      "sha256": "42ca84d78ee64b7608df65419dad85eba8d1b7f6506905962e4f23ac097a78f9",
+      "bytes": 68225132,
+      "retrieved": "2026-12-23",
+      "format": "GeoTIFF, 5000x5000 RGB, 0.2 m grid",
+      "crs": "EPSG:25832",
+      "bounds": { "minE": 554000, "maxE": 555000, "minN": 5518000, "maxN": 5519000 },
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "info": "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dop20rgb"
+    },
+    {
+      "id": "dop20-555-5518",
+      "use": "terrain colour",
+      "url": "https://download1.bayernwolke.de/a/dop20/data/32555_5518.tif",
+      "file": "dop20_32555_5518.tif",
+      "sha256": "e74ddbb7d6dc32096fbd0f199ead8827ee5a9eae7569922971a6a0eecaa5f604",
+      "bytes": 65582107,
+      "retrieved": "2026-12-23",
+      "format": "GeoTIFF, 5000x5000 RGB, 0.2 m grid",
+      "crs": "EPSG:25832",
+      "bounds": { "minE": 555000, "maxE": 556000, "minN": 5518000, "maxN": 5519000 },
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "info": "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dop20rgb"
+    },
+    {
       "id": "lod2-554-5518",
       "use": "buildings (walls, roofs, ground surfaces)",
       "url": "https://download1.bayernwolke.de/a/lod2/citygml/554_5518.gml",
