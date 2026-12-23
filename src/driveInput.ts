@@ -5,10 +5,15 @@ import type { Heightfield } from './world/heightfield.ts'
 import type { Obstacles } from './sim/obstacles.ts'
 import type { RoadSurface } from './sim/roadSurface.ts'
 
-function tapDirection(code: string) {
+function tapDirection(code: string, speed: number) {
   if (code === 'KeyA' || code === 'ArrowLeft') return -1
   if (code === 'KeyD' || code === 'ArrowRight') return 1
-  if (code === 'Space') return 0
+  // Match the forward braking threshold in drivingKeys. Never recover
+  // a clipped S tap when it could launch from rest or add reverse drive.
+  // Keep the reverse pedal distinct from Space so switching pedals
+  // cannot discard a completed Space tap earlier in the same frame.
+  if (code === 'Space') return 'space'
+  if (speed > .1 && (code === 'KeyS' || code === 'ArrowDown')) return 'down'
 }
 
 // DOM key events and requestAnimationFrame share the same millisecond clock.
@@ -57,9 +62,9 @@ export function driveInput(car: Car, field: Heightfield, assisted: boolean, soli
           if (!down.down || up.down || down.code !== up.code || up.time > now || down.time < now - 200) continue
           // Never join repeated corrections into a longer hold, including
           // when a driver switches between letter keys and arrows.
-          const direction = tapDirection(down.code)
-          if (direction === undefined || (direction ? car.rack * direction > 0 : braking)) continue
-          if (pending.some((e, j) => j > i + 1 && e.down && tapDirection(e.code) === direction)) continue
+          const direction = tapDirection(down.code, car.u)
+          if (direction === undefined || (typeof direction === 'number' ? car.rack * direction > 0 : braking)) continue
+          if (pending.some((e, j) => j > i + 1 && e.down && tapDirection(e.code, car.u) === direction)) continue
           const ticks = Math.floor((start - down.time + 1e-6) / (step * 1000))
           // Leave a completed release visible in the final fixed step.
           // Fractional carry means the next step can start before now.
@@ -80,8 +85,8 @@ export function driveInput(car: Car, field: Heightfield, assisted: boolean, soli
         }
         const state = keys.read(car.u, step)
         const { steer, forward, reverse } = state
-        // Preserve a whole Space tap between draws for the rear lamps only.
-        if (spaceDown && !braking) tapped = true
+        // Only a sampled brake can flash the lamps. Ignore S used as reverse.
+        if (!braking && state.braking && (spaceDown || (reverse && car.u > .1))) tapped = true
         braking = state.braking
         accelerating = state.accelerating
         if (accelerating || Math.hypot(car.u, car.v) > .1) {

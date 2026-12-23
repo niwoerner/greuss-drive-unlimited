@@ -568,3 +568,9 @@ Separate rejected experiment. Dynamic grove indices reduced moving chase submiss
 A Space tap sampled and released between draws slowed the car without lighting the rear lamps. Carry that event to one chase frame and request a clearing frame at rest. The physics, engine and tyre effects keep the actual brake state.
 
 Keep. Missed indications fell from 4,590 to zero in 7,950 delayed-frame trials. Existing control fields and car state matched in 63,600 updates. A scripted Chrome 60 ms tap during a 200 ms hitch matched the held-brake image at rest. The following frame matched the original unlit frame exactly. Taps shorter than a physics tick can still pass unsampled. 156 tests, build, drive, ten area launches and evaluation passed with eight unchanged frames and no gated differences. Software median 1,036.5 → 1,270.9 ms under concurrent load.
+
+## 2026-12-23 · down-pedals
+
+A clipped S or Down tap could disappear on an assisted 100–200 ms frame. Recover it as braking only above the existing 0.1 m/s forward threshold, preserving the delay before reverse. Fuji Drift informed the distinction between braking and reverse. The first prototype grouped both pedals together, weakening six of 384 transitions. Keep separate alias groups. No weaker cases in the corrected sweep.
+
+In the 50 km/h fixture, a 60 ms S tap in a 200 ms hitch followed by sustained Space stopped in 6.816 m versus 7.528 m, matching Space alone under the same input timings. Normal braking force stays unchanged. All 10,000 stopped or reverse cases retained their original physics. Chrome checks confirmed the one-frame brake light and key handoff. Fully clipped interleaved commands can still be lost. Keep after 161 tests, build, ten area launches, drive smoke and eight unchanged captures. Gated metrics unchanged.
