@@ -205,14 +205,23 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
           float seam = smoothstep(.422,.5,max(joint.x,joint.y)) * (1.-smoothstep(.025,.13,footprint));
           vec3 granite = vec3(.165,.163,.149)*(.93 + .62*wear - .32*seam - .22*silt);
           float gutter = smoothstep(-.36-aa,-.36+aa,edge);
-          // Dark binder with a resurfaced strip and an older square utility cut.
+          // A saw-cut trench follows the straight run west of the service entrance.
           vec3 binder = mix(tar,vec3(.071,.072,.07),.54) * (.73 + .30*wear);
-          float seamEdge = abs(edge+1.12+.045*stain+.02*fleck) - .38;
-          if (p.y < centre) binder *= 1. - .17*(1.-smoothstep(-aa,aa,seamEdge))*smoothstep(-36.,-23.,p.x);
-          vec2 cut = mat2(.976,.218,-.218,.976)*(p-vec2(-29.7,83.35));
-          float box = max(abs(cut.x)-.49,abs(cut.y)-.39)+.024*fleck;
-          float cap = smoothstep(.065-aa,.065+aa,length(cut));
-          binder = mix(vec3(.14,.137,.124)*(.85+wear)*(.3+.7*cap),binder,smoothstep(-aa,aa,box));
+          vec2 cut = mat2(.964,.265,-.265,.964)*(p-vec2(-29.7,83.35));
+          float ragged = .055*fleck + .024*sand + .038*stain;
+          float trench = max(abs(cut.x+1.)-3.5,abs(cut.y+2.09)-.36) + ragged;
+          // The older lateral ends at a small valve in a weathered surround.
+          float spur = max(abs(cut.x)-.25,abs(cut.y+1.06)-.67) + ragged;
+          float box = max(abs(cut.x)-.49,abs(cut.y)-.39) + .65*ragged;
+          float blur = clamp(.36*footprint,.006,.18);
+          binder *= 1. + (.105+.16*stain)*(1.-smoothstep(-blur,blur,spur));
+          binder *= 1. - (.19+.13*repair)*(1.-smoothstep(-blur,blur,trench));
+          float cap = smoothstep(.075-blur,.075+blur,length(cut));
+          binder = mix(vec3(.097,.095,.089)*(.9+wear)*(.3+.7*cap),binder,smoothstep(-blur,blur,box));
+          // Broken bitumen seal, fading once the joint falls below a pixel.
+          float jointDist = min(abs(trench),min(abs(box),abs(spur)));
+          float seal = 1.-smoothstep(.008,.032+blur,jointDist);
+          binder *= 1. - seal*(.38+.44*fleck+.32*stain)*(.026/(.026+blur));
           asphalt = mix(asphalt,mix(binder,granite,gutter),haupt);
           relief *= 1. - haupt*(.4 + .38*gutter);
         }

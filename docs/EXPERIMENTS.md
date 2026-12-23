@@ -2,6 +2,12 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: reflected façades and asphalt repairs (`street-glass`)
+
+**Kept.** The repeating window grid in glass had no relation to the opposite buildings. Each detailed pane now tests its reflection against up to 16 nearby facing walls, using their actual layout, inferred openings and paint. This approximation excludes trees and roof planes. Tinting only the reflection data red changed 13,867 pixels by more than 15 red levels on the church approach, 596 on Hauptstraße and none on Würzburger Straße. On Hauptstraße a bounded 7 m utility repair and weathered valve surround replace the stripe that followed the kerb. Their placement is inferred.
+
+Against `08096cd`, the church approach changed 1.329%, Hauptstraße 0.112% and Kirchplatz 0.186%. All eight PNGs repeated exactly. Unchanged 36 draws, 700,444 triangles and 4,676,313 world bytes. The profile texture and extra pane coordinate use runtime memory. SwiftShader p50 went from 2,278.4 to 2,216.5 ms and p95 from 3,136.9 to 2,810.8 ms. No tolerance changes.
+
 ## 2026-12-23: sunlight under the balcony (`courtyard-light`)
 
 **Kept.** The timber deck looked detached because only the building shell blocked the sun. In `overhangs`, letting trim that projects more than 20 cm cast shadows changed 1.553% of Hauptstraße and added 17,138 shadow triangles. The deck now shades the drive and the gate shades the pavement. Compared two sunlight strengths at 15:00 and kept 3.15 over 3.55 to preserve detail on the shaded church approach.

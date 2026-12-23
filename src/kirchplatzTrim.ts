@@ -29,6 +29,7 @@ export function kirchplatzTrim(
     indices: number[] = []
   const color = new THREE.Color()
   const roads = world.roads.flatMap((r) => r.points).filter(([x, , z]) => x * x + z * z < 95 * 95)
+  const spans = []
   for (const [index, { i, end, left, topLeft, topRight, base, peak, apex, street }] of walls.entries()) {
     const width = face.getX(i),
       height = face.getY(i),
@@ -41,6 +42,7 @@ export function kirchplatzTrim(
     const variant = Math.abs(Math.sin(x0 * 13 + z0 * 7))
     const mx = x0 + (nz * width) / 2,
       mz = z0 - (nx * width) / 2
+    spans.push({ x0, z0, nx, nz, mx, mz, width, base, height, index, i })
     // Commons D-6-79-141-4 Greußenheim 0037/0038, looking south past the
     // memorial. Match the projected gable and yellow corner by position, not
     // by compiler order. The profiles and dimensions are inferred.
@@ -60,7 +62,7 @@ export function kirchplatzTrim(
         const shade = tint === sash ? 1 : THREE.MathUtils.clamp(0.9 + out * 2.4, 0.42, 1)
         colors.push(color.r * shade, color.g * shade, color.b * shade)
       }
-      pane.push(0, 0, glass, 1, 0, glass, 1, 1, glass, 0, 1, glass)
+      pane.push(0, 0, glass, index, 1, 0, glass, index, 1, 1, glass, index, 0, 1, glass, index)
       // Only eaves, balconies and other deep projections resolve beyond
       // the sun map's filter radius. Keep recessed joinery out of that pass.
       const batch = glass === 0 && Math.max(a[2], b[2], c[2], d[2]) > 0.2 ? projecting : indices
@@ -500,22 +502,40 @@ export function kirchplatzTrim(
   }
   const openings = new THREE.DataTexture(cuts, 32, Math.max(1, walls.length), THREE.RGBAFormat, THREE.FloatType)
   openings.needsUpdate = true
+  // Once all walls are painted, pack the nearest facing façades into each
+  // receiver's row. Three texels per wall: plane, profile and plaster colour.
+  const profiles = new Float32Array(16 * 12 * Math.max(1, walls.length))
+  for (const { mx, mz, nx, nz, index } of spans) {
+    const facing = spans.filter(w => {
+      const dx = w.mx - mx, dz = w.mz - mz
+      return dx * nx + dz * nz > 0.1 && dx * w.nx + dz * w.nz < -0.1 && dx * dx + dz * dz < 40 ** 2
+    })
+    facing.sort((a, b) => Math.hypot(a.mx - mx, a.mz - mz) - Math.hypot(b.mx - mx, b.mz - mz))
+    for (const [slot, w] of facing.slice(0, 16).entries()) {
+      color.fromBufferAttribute(geo.getAttribute('color'), w.i)
+      profiles.set([w.x0, w.z0, w.nx, w.nz, w.width, w.base, w.height, w.index, color.r, color.g, color.b, 0], (index * 16 + slot) * 12)
+    }
+  }
+  const opposite = new THREE.DataTexture(profiles, 48, Math.max(1, walls.length), THREE.RGBAFormat, THREE.FloatType)
+  opposite.needsUpdate = true
   const mesh = new THREE.BufferGeometry()
   mesh.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   mesh.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  mesh.setAttribute('pane', new THREE.Float32BufferAttribute(pane, 3))
+  mesh.setAttribute('pane', new THREE.Float32BufferAttribute(pane, 4))
   mesh.setIndex(indices.concat(projecting))
   mesh.computeVertexNormals()
   mesh.setDrawRange(0, indices.length)
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.72 })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.paneSky = { value: world.clouds }
+    shader.uniforms.opposite = { value: opposite }
+    shader.uniforms.openings = { value: openings }
     shader.uniforms.drivePavers = { value: world.pavers }
     shader.uniforms.grain = { value: world.stucco }
     shader.vertexShader =
-      'attribute vec3 pane; varying vec3 vPane, vTrim;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPane=pane; vTrim=position;')
+      'attribute vec4 pane; varying vec4 vPane; varying vec3 vTrim;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPane=pane; vTrim=position;')
     shader.fragmentShader =
-      'uniform sampler2D paneSky, drivePavers, grain; varying vec3 vPane, vTrim;\n' +
+      'uniform highp sampler2D opposite, openings; uniform sampler2D paneSky, drivePavers, grain; varying vec4 vPane; varying vec3 vTrim;\n' +
       shader.fragmentShader.replace('#include <color_fragment>', `
         #include <color_fragment>
         if (vPane.z < 0.) {
@@ -532,8 +552,6 @@ export function kirchplatzTrim(
         '#include <opaque_fragment>',
         `
       if (vPane.z > 0.0) {
-        // Use the scene's sky for reflections. Below the roofline we only
-        // approximate the opposite street, not a second render of the village.
         vec3 eye = normalize(vViewPosition);
         vec3 ray = transformDirectionByInverseViewMatrix(reflect(-eye,normal), viewMatrix);
         vec3 sun = transformDirectionByInverseViewMatrix(directionalLights[0].direction, viewMatrix);
@@ -542,12 +560,36 @@ export function kirchplatzTrim(
         float sourceH = h < sunH ? h * .838 / sunH : .838 + (h - sunH) * .733 / (1.571 - sunH);
         vec2 skyUV = vec2(.60 + (az-atan(sun.z,sun.x))/6.283185,(sourceH-.0491)/1.5217);
         vec3 sky = textureLod(paneSky,skyUV,2.0).rgb * vec3(.92,1.06,1.24);
-        float roofline = 0.13 + 0.18*abs(fract(az*12.0/6.283185)-0.5);
-        vec2 opposite = vec2(az * 4.6, ray.y * 3.8);
-        vec2 opening = abs(fract(opposite)-.5);
-        float windowMask = 1. - smoothstep(.16,.21,max(opening.x,opening.y*.72));
-        vec3 street = mix(vec3(.065,.075,.082),vec3(.36,.34,.30)*(1.-.72*windowMask),smoothstep(-.24,-.08,ray.y));
-        vec3 reflected = mix(street,sky+.08,smoothstep(roofline-.045,roofline+.045,ray.y));
+        vec3 reflected = mix(vec3(.075,.077,.08),sky+.08,smoothstep(-.06,.16,ray.y));
+        float nearest = 45.;
+        for (int k=0; k<48; k+=3) {
+          ivec2 slot = ivec2(k, int(round(vPane.w)));
+          vec4 plane = texelFetch(opposite,slot,0);
+          vec2 n = plane.zw;
+          if (dot(n,n) < .5) break;
+          float incidence = dot(ray.xz,n);
+          if (incidence >= -.001) continue;
+          float t = dot(plane.xy-vTrim.xz,n) / incidence;
+          if (t <= .25 || t >= nearest) continue;
+          vec4 span = texelFetch(opposite,slot+ivec2(1,0),0);
+          vec3 hit = vTrim + t*ray;
+          vec2 uv = vec2(dot(hit.xz-plane.xy,vec2(n.y,-n.x)),hit.y-span.y);
+          if (uv.x < 0. || uv.x > span.x || uv.y < 0.) continue;
+          int wall = int(span.w);
+          vec4 grid = texelFetch(openings,ivec2(0,wall),0);
+          float top = span.z;
+          if (grid.w > 0.) top += grid.w * min(uv.x/grid.z,(span.x-uv.x)/(span.x-grid.z));
+          if (uv.y > top) continue;
+          nearest = t;
+          int cell = uv.y >= max(span.z,-2.*grid.y) ? 31 : 1 + min(2,int(uv.y/abs(grid.y)))*10 + min(9,int(uv.x/grid.x));
+          vec4 cut = texelFetch(openings,ivec2(cell,wall),0);
+          vec2 edge = abs(uv-cut.xy)-cut.zw;
+          float blur = .012*t;
+          float paint = smoothstep(-blur,blur,max(edge.x,edge.y));
+          vec3 tint = texelFetch(opposite,slot+ivec2(2,0),0).rgb;
+          vec3 facade = mix(vec3(.038,.053,.072), tint*(.28+.86*max(0.,dot(n,sun.xz))),paint);
+          reflected = mix(vec3(.075,.077,.08),facade,smoothstep(0.,.85,uv.y));
+        }
         float seed = fract(vPane.z);
         float x = vPane.x + .06*sin(az*2.0) + .035*sin(vPane.y*3.1+seed*6.0);
         float pleats = 1.0-smoothstep(.018,.06,fwidth(vPane.x));
