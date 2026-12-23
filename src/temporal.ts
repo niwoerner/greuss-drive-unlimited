@@ -60,9 +60,10 @@ export function temporalResolve(camera: THREE.PerspectiveCamera, finish: FullScr
   return {
     reset() { valid = false },
     render(renderer: THREE.WebGLRenderer) {
-      if (next.width !== innerWidth || next.height !== innerHeight) {
-        next.setSize(innerWidth, innerHeight)
-        history.setSize(innerWidth, innerHeight)
+      const { width, height } = renderer.domElement
+      if (next.width !== width || next.height !== height) {
+        next.setSize(width, height)
+        history.setSize(width, height)
         valid = false
       }
       toHistory.multiplyMatrices(previous, camera.matrixWorld)

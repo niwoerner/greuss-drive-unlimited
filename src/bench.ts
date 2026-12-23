@@ -234,7 +234,7 @@ window.addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
   renderer.setSize(innerWidth, innerHeight)
-  frame.setSize(innerWidth, innerHeight)
+  frame.setSize(renderer.domElement.width, renderer.domElement.height)
   render()
 })
 
@@ -297,6 +297,8 @@ if (!params.has('drive')) {
   document.body.dataset.ready = '1'
 } else {
   const { drive } = await import('./drive.ts')
+  const { driveScale } = await import('./driveScale.ts')
+  const scaleForMotion = driveScale()
   const { createRide } = await import('./ride.ts')
   const { obstacles } = await import('./sim/obstacles.ts')
   const { parkedFootprints } = await import('./world/parking.ts')
@@ -325,6 +327,12 @@ if (!params.has('drive')) {
   })
   spawn = drive(car, world, solids, surface, ground, setTime, (firstPerson, dt, braking, motion, view) => {
     placeCarMesh()
+    const scale = params.has('native') ? 1 : scaleForMotion(dt, Math.abs(car.u) > .5)
+    if (renderer.getPixelRatio() !== scale) {
+      renderer.setPixelRatio(scale)
+      frame.setSize(renderer.domElement.width, renderer.domElement.height)
+      temporal?.reset()
+    }
     ride(car, carMesh, dt, motion)
     wheels(car, dt)
     lights(sun.userData.dir.y)
@@ -332,6 +340,14 @@ if (!params.has('drive')) {
     effects(car, dt, braking, sun.userData.dir.y)
     // A stationary car may only draw once after a brake light transition.
     if (!car.ticks || Math.abs(car.u) < .1 || carMesh.visible === firstPerson) temporal?.reset()
+    // Bring the car closer at village speeds. Open the field on fast roads
+    // and when a wall forces the camera forward.
+    const fast = THREE.MathUtils.smoothstep(Math.abs(car.u), 10, 30)
+    const fov = firstPerson ? 65 : 56 + 5*fast + 9*(1-THREE.MathUtils.smoothstep(arm, 4, 6))
+    if (camera.fov !== fov) {
+      camera.fov = fov
+      camera.updateProjectionMatrix()
+    }
     carMesh.visible = !firstPerson
     if (firstPerson) {
       trailing = car.heading
@@ -355,11 +371,12 @@ if (!params.has('drive')) {
       const heading = trailing + view.yaw
       const clearance = solids.chaseDistance(car, heading)
       arm = reset ? clearance : Math.min(clearance, arm + (7-arm)*(1-Math.exp(-4*dt)))
-      const distance = Math.min(arm, view.distance)
+      const reach = THREE.MathUtils.lerp(5.85 + .45*fast, 7, view.weight)
+      const distance = Math.min(arm, view.distance, reach)
       // When a wall shortens the boom, aim over the rear seats so the
       // bumper stays in frame. Keep the four-metre look-ahead at full reach.
       const look = THREE.MathUtils.lerp(-.7, 4, THREE.MathUtils.smoothstep(distance,3.8,6.7))
-      const offset = motion.cameraLift + view.lift - .28*(7-view.distance)
+      const offset = motion.cameraLift + view.lift - .28*(7-reach) - .36*(1-view.weight) - .28*(7-view.distance)
       chase(Math.min(clearance, distance - motion.cameraTravel), heading, offset,
         look * (1-view.weight), .7*view.weight)
     }

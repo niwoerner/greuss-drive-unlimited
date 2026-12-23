@@ -282,3 +282,9 @@ Test faster keyboard corrections and stops while preserving short taps. Prioriti
 ## 2026-12-23 · village-materials
 
 Test richer material variation at fixed geometry cost. Add damp and mineral weathering at masonry bases, veins and backlighting on leaves and rounded shading on distant trees. Reviewed all captures and nine plant pairs. Kirchplatz and Birkenfelder changed above the review threshold. Chase stayed at 52 calls and 766,978 triangles. SwiftShader median 1,019 → 1,871 ms under simultaneous Chrome runs. No hardware inference. Keep for the visible detail, zero gated failures.
+
+## 2026-12-23 · village-drive
+
+Test a more approachable drive through the village. Default to speed-limited steering curvature, deliberate lift-off deceleration and stronger braking. Keep the prior tyre model under ?drive&simulation. In 852 matched road stops from 50 km/h median distance fell from 8.799 to 6.504 m. At 50 km/h direction reversal took 167 → 125 ms. In 900 starts no overlaps with the tested buildings or street objects, excluding trees. Fixed benchmark driving metrics unchanged. The closer chase view adapts FOV to speed and clearance. Under sustained slow frames the driving buffer steps down as far as 68% per dimension and resets when parked. 41 tests passed.
+
+Grounding pass tested separately in isolated views. Added signed wall proximity and eight-direction local shade, plus 351 clumps of grass, flowers and leaves. New GPU storage about 4 MB, 52 → 52 draws and 766,978 → 769,786 triangles. Reviewed five flagged views. SwiftShader median 1,871 → 842 ms with different concurrent loads. No GPU claim. Keep the improved planting and foundation contact.

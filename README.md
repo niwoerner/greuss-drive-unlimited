@@ -16,6 +16,10 @@ Start Vite, then open the [driving preview](http://127.0.0.1:5173/?drive), [even
 | G | Toggle generated engine, tyre and impact sounds (off at launch) |
 | H | Hide or restore the driving controls, minimap and instruments |
 
+[Assisted driving](http://127.0.0.1:5173/?drive&chase) is the default. Hold a turn to slow into a tighter bend, lift off to slow down or use Space for a fast stop. Holding S while driving forward brakes, waits 0.3 seconds at rest and then reverses. Release and tap S again to back up immediately. Overlapping steering keys favour the latest press. The [simulation option](http://127.0.0.1:5173/?drive&chase&simulation) keeps the tyre-force model with keyboard brake assist. Both are game models.
+
+The driving view can reduce rendering resolution during sustained slow frames and returns to full detail after stopping. The HUD stays sharp. Use [native resolution](http://127.0.0.1:5173/?drive&chase&native) to disable scaling.
+
 Short steering taps make small corrections. Hold a key to build steering lock, including before moving off. Grip varies with the four tyre positions on asphalt, paving, paths and soft ground. Dry grip values and the gear display are approximations. The arrow on the small map points ahead. The large map stays north-up. [Low beams and room lights](http://127.0.0.1:5173/?drive&chase&time=21:30) come on automatically at dusk.
 
 Leaving the measured slice resets the car. Building footprints, parked cars, tree trunks, bus shelters and benches stop or deflect the car. The map skips obstructed starts. Kerbs, hedges and small props remain passable. Use `?drive&noTemporal` to skip the driving-only temporal filter. After pulling compiler changes, rerun `bun run compile` before launching the preview.

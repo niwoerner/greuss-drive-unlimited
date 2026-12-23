@@ -1,3 +1,4 @@
+import { wallContact } from './wallContact.ts'
 import { roadSurface } from './sim/roadSurface.ts'
 import * as THREE from 'three'
 import { verges } from './verges.ts'
@@ -174,7 +175,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       }
     }
   }
-  const footways = new THREE.DataTexture(frontage, width, height, THREE.RGFormat)
+  const footways = new THREE.DataTexture(wallContact(world,data,frontage), width, height)
   footways.minFilter = footways.magFilter = THREE.LinearFilter
   footways.needsUpdate = true
   const distances = new THREE.DataTexture(data, width, height)
@@ -215,7 +216,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       #include <color_fragment>
       vec2 gridUV = (streetXZ - streetGrid.xy) / streetGrid.zw;
       vec4 sampleGrid = texture2D(streetDistances, gridUV);
-      vec2 front = texture2D(footways, gridUV).rg;
+      vec4 front = texture2D(footways, gridUV);
       float pavedStreet = front.r;
       float access = smoothstep(.47,.54,front.g);
       vec4 d = sampleGrid * 12.75 - 4.;
@@ -626,6 +627,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       #include <aomap_fragment>
       // Walls screen the diffuse sky. Keep direct sun separate so lit paving stays bright.
       reflectedLight.indirectDiffuse *= .42 + .58 * smoothstep(0., 4.5, wall);
+      ${wallShade}
       // Project ambient shade onto the actual paving, including its crossfall.
       for (int i = 0; i < ${cars.length}; i++) {
         vec4 carPose = carPoses[i];
@@ -640,14 +642,14 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       }
     `)
   }
-  return { kerbs: streetEdges(world, data, noise, insets, frontage),
+  return { kerbs: streetEdges(world, data, noise, insets, frontage, footways),
     surface: roadSurface(world.field.info, data, frontage) }
 }
 
-function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>, frontage: Uint8Array) {
+function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>, frontage: Uint8Array, footways: THREE.DataTexture) {
   const { roads, field } = world
   const ground = terrainMesh(field)
-  const { x0, z0, cols } = field.info
+  const { x0, z0, cols, rows } = field.info
   const positions: number[] = [], colors: number[] = [], indices: number[] = [], uv: number[] = []
   const color = new THREE.Color()
   for (const road of roads) {
@@ -747,10 +749,12 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
   geo.computeVertexNormals()
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, map: noise })
   mat.onBeforeCompile = shader => {
+    shader.uniforms.footways = { value: footways }
+    shader.uniforms.streetGrid = { value: new THREE.Vector4(x0 - .25, z0 - .25, cols, rows) }
     // Use continuous world coordinates for grime rather than restarting at each kerbstone.
     shader.vertexShader = 'varying vec2 kerbXZ;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nkerbXZ = position.xz;')
-    shader.fragmentShader = 'varying vec2 kerbXZ;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
+    shader.fragmentShader = 'uniform sampler2D footways; uniform vec4 streetGrid; varying vec2 kerbXZ;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
       float size = length(fwidth(vMapUv));
       float grit = texture2D(map,kerbXZ/7.).r - .5;
       float stain = texture2D(map,kerbXZ/210.).r - .5;
@@ -769,6 +773,10 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
         float slot = smoothstep(.17,.26,abs(fract(vMapUv.x*16.)-.5));
         diffuseColor.rgb *= mix(1.,.09,slot);
       }
+    `).replace('#include <aomap_fragment>', `
+      #include <aomap_fragment>
+      vec4 front = texture2D(footways,(kerbXZ-streetGrid.xy)/streetGrid.zw);
+      ${wallShade}
     `)
   }
   const edges = new THREE.Mesh(geo, mat)
@@ -777,3 +785,13 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
   edges.add(verges(world, ground, data, frontage))
   return edges
 }
+
+// The broad lobe attenuates diffuse fill. Only the narrow joint where the
+// render meets paving also darkens direct light. Filter at oblique angles.
+const wallShade = /* glsl */ `
+  float gapToWall = max(0.,(front.b*255.-128.)/64.);
+  float localShade = front.a * (1.-smoothstep(.0,2.1,gapToWall));
+  float seamShade = exp(-gapToWall*7.5);
+  reflectedLight.indirectDiffuse *= (1.-.75*localShade)*(1.-.68*seamShade);
+  reflectedLight.directDiffuse *= 1.-.52*seamShade;
+`

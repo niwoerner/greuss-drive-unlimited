@@ -30,7 +30,7 @@ export const defaultParams = {
 export type CarParams = typeof defaultParams
 
 // steer: -1 left .. +1 right; throttle -1/3 (reverse) .. 1; brake 0..1.
-export type Input = { steer: number; throttle: number; brake: number; digital?: boolean }
+export type Input = { steer: number; throttle: number; brake: number; digital?: boolean; assisted?: boolean }
 export const idle: Input = { steer: 0, throttle: 0, brake: 0 }
 
 // Heading turns clockwise from north (-z). Forward = (sin h, -cos h); right = (cos h, sin h).
@@ -43,11 +43,70 @@ export type Car = ReturnType<typeof createCar>
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
+// Driving preview only. Translate key duration to curvature. At walking
+// speed the rack has full parking lock. At speed limit lateral acceleration
+// instead, so a held key follows a predictable arc in either direction.
+function assistedSteering(car: Car, input: Input, p: CarParams) {
+  const intent = clamp(input.steer, -1, 1)
+  const speed = Math.abs(car.u)
+  const slow = 1 / (1 + (speed / 12) ** 2)
+  const rate = intent * car.rack < 0 ? 14 : !intent ? 11 : 3.6 + 2.4 * slow
+  car.rack += clamp(intent - car.rack, -rate * step, rate * step)
+  const wheelbase = p.cgToFront + p.cgToRear
+  const curvature = Math.tan(p.maxSteer * 1.13) / wheelbase
+  const lateral = (8.5 + 2.4 * slow) * Math.sqrt(p.mu * car.grip)
+  const limit = curvature / Math.hypot(1, curvature * speed * speed / Math.max(.1, lateral))
+  const steer = car.rack * (.36 + .64 * Math.abs(car.rack))
+  const target = Math.atan(wheelbase * limit * steer)
+  car.delta += clamp(target - car.delta, -step * 6, step * 6)
+  car.wheelRate = 0
+}
+
+// Opt-in arcade handling, independent of the tyre-force benchmark. Keep
+// surface changes, hill grades, power limits and the shared collision solver.
+function assistedStep(car: Car, input: Input, field: Heightfield, p: CarParams, slope: number) {
+  const speed = Math.abs(car.u)
+  const opposing = input.throttle * car.u < 0 && speed > .1
+  const brake = opposing ? 1 : clamp(input.brake, 0, 1)
+  const request = brake ? 0 : clamp(input.throttle, -1 / 3, 1)
+  const grip = Math.sqrt(car.grip * p.mu)
+  const direction = Math.sign(car.u)
+  car.pedal = request > 0 ? Math.min(request, car.pedal + step * 10) : 0
+  const forward = car.pedal * Math.min(p.maxDriveForce, p.power / Math.max(1, speed)) / p.mass
+  const drive = (request < 0 ? 7.8 * request : forward) * grip
+  const drag = p.rolling * g + .6 * p.dragArea * speed * speed / p.mass
+  // Distinct off-throttle deceleration and emergency stop. Brake to zero
+  // without crossing into the other gear, even on a downhill approach.
+  const coast = request ? 0 : 2.7 + .05 * speed
+  const stop = (coast + brake * (14.55 - coast)) * grip
+  // Ease off power into sustained tight turns, keeping short corrections free.
+  const bend = clamp((Math.abs(car.rack) - .55) / .45, 0, 1)
+  const corner = request > 0 ? bend * clamp((speed - 4.9) * 2, 0, 10.5) : 0
+  const force = drive - direction * (stop + drag + corner)
+  const grade = request ? clamp(slope, -1.6, 1.6) : clamp(slope, -1, 1)
+  const next = car.u + (force + grade) * step
+  // Hold a stationary launch on a hill while the pedal builds pressure.
+  // Leave a margin below the preview reverse limiter to avoid pulsing on slopes.
+  if (!request) car.u = Math.sign(next) === direction ? next : 0
+  else if (request < 0) car.u = clamp(next, -4.88, 0)
+  else car.u = Math.max(0, next)
+  car.ax += (force - car.ax) * (1 - Math.exp(-step / .07))
+  // Rear-axle bicycle geometry for parking. Carry progressively less body
+  // sideslip at speed and settle residual contact impulses in fixed time.
+  const yaw = car.u * Math.tan(car.delta) / (p.cgToFront + p.cgToRear)
+  car.r += (yaw - car.r) * (1 - Math.exp(-step / .036))
+  const lateral = car.r * p.cgToRear / (1 + (speed / 8) ** 2)
+  car.v += (lateral - car.v) * (1 - Math.exp(-step / .045))
+  if (!car.u) car.v = car.r = 0
+  integratePose(car, field)
+}
+
 // Separate keyboard turn-in and return rates, inspired by Fuji Drift.
 // Analogue inputs already have proportional control. Leave them unshaped.
 export function steerWheels(car: Car, input: Input, p: CarParams = defaultParams) {
   // The preview also calls this while parked, without advancing physics.
   if (input.brake > 0) car.pedal = 0
+  if (input.assisted) return assistedSteering(car, input, p)
   // Steering: less lock at speed so full input stays drivable.
   const speed = Math.hypot(car.u, car.v)
   const lock = p.maxSteer * (0.18 + 0.82 / (1 + (speed / 12) ** 2))
@@ -99,6 +158,7 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const [gx, gz] = field.slope(car.x, car.z)
   const gradeF = gx * fx + gz * fz, gradeR = gx * rx + gz * rz
   const slopeF = (-g * gradeF) / Math.sqrt(1 + gradeF * gradeF)
+  if (input.assisted) return assistedStep(car, input, field, p, slopeF)
   const slopeR = (-g * gradeR) / Math.sqrt(1 + gradeR * gradeR)
 
   // Axle loads with longitudinal load transfer from last tick's acceleration.
@@ -189,7 +249,10 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   // directly would mistake body rotation at high slip for braking.
   car.ax += ((fxF * cos + fxR - resist)/p.mass - car.ax) * (1 - Math.exp(-step / .07))
   car.u = uNext
+  integratePose(car, field)
+}
 
+function integratePose(car: Car, field: Heightfield) {
   car.heading += car.r * step
   const nfx = Math.sin(car.heading), nfz = -Math.cos(car.heading)
   const nrx = Math.cos(car.heading), nrz = Math.sin(car.heading)

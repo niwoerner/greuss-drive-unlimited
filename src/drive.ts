@@ -24,7 +24,9 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
   let time = new URLSearchParams(location.search).get('time') ?? '15:00'
   const { panel: hud, clock, audio, update } = driveHud(world, time)
 
-  let firstPerson = !new URLSearchParams(location.search).has('chase')
+  const params = new URLSearchParams(location.search)
+  const assisted = !params.has('simulation')
+  let firstPerson = !params.has('chase')
   let carry = 0
   let settle = 0
   let previous = 0
@@ -102,7 +104,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     if (accelerating || Math.hypot(car.u, car.v) > 0.1) {
       dirty = true
       const { throttle, brake } = previewPedals(car.u, forward, reverse, braking)
-      carry = advance(car, { steer, digital: true, throttle, brake }, dt, carry, field, undefined, solids, surface)
+      carry = advance(car, { steer, digital: true, assisted, throttle, brake }, dt, carry, field, undefined, solids, surface)
     } else {
       if (car.u || car.v) dirty = true
       car.u = car.v = car.r = car.ax = 0
@@ -110,7 +112,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
       const last = car.delta
       carry += dt
       while (carry >= step - 1e-12) {
-        steerWheels(car, { steer, digital: true, throttle: 0, brake: 1 })
+        steerWheels(car, { steer, digital: true, assisted, throttle: 0, brake: 1 })
         carry -= step
       }
       if (car.delta !== last) dirty = true

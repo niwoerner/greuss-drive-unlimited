@@ -1,3 +1,4 @@
+import { paintGroundCover, groundCover } from './groundCover.ts'
 import * as THREE from 'three'
 import { Vector3 } from 'three'
 import type { Heightfield } from './world/heightfield.ts'
@@ -29,7 +30,8 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   // Each spray grows from bottom centre. Leave transparent pockets between
   // groups of leaves. The outermost leaflets are lit more than the stem.
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 512
+  canvas.width = 768
+  canvas.height = 512
   const ctx = canvas.getContext('2d')!
   for (let tile = 0; tile < 4; tile++) {
     ctx.save()
@@ -105,6 +107,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     }
     ctx.restore()
   }
+  paintGroundCover(ctx)
   const map = new THREE.CanvasTexture(canvas)
   map.colorSpace = THREE.SRGBColorSpace
   map.anisotropy = 2
@@ -193,7 +196,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
         const normal = direction.clone().addScaledVector(side, sign * width / size).addScaledVector(up, row ? .85 : .2).normalize()
         if (crownNormal) normal.lerp(crownNormal, .68).normalize()
         normal.toArray(normals, normals.length)
-        uvs.push(u + .25*(sign+1), v + .5*row)
+        uvs.push((u + .25*(sign+1))*2/3, v + .5*row)
       }
       color.multiplyScalar(crownNormal ? 1.35 : 1.78)
     }
@@ -429,6 +432,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   tree([47.46, 74.4, 5.7, 2.2, 0x779544], 6, 5)
   tree([106.1, 98.42, 4.8, 1.75, 0x91a043], 6, 5)
   seed = oldSeed
+  const verge = groundCover(gardens, (x,z) => meshHeight(mesh,field,x,z), leaves, colors, normals, uvs, cards)
   wall.castShadow = wall.receiveShadow = true
   group.add(wall)
   for (const [positions, shades, indices] of [[wood, bark, faces], [leaves, colors, cards]]) {
@@ -561,6 +565,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       }
     }
   }
+  for (const [x,z,h] of verge) shade(x,z,.25+h,.36)
   grass.putImageData(pixels, 0, 0)
   const turf = new THREE.CanvasTexture(mat)
   turf.wrapS = turf.wrapT = THREE.RepeatWrapping
