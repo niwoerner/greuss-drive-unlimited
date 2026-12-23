@@ -1,3 +1,4 @@
+import { streetLighting } from './streetLighting.ts'
 import { streetFurniture } from './furniture.ts'
 import { vines } from './vines.ts'
 import { drainage } from './drainage.ts'
@@ -305,11 +306,14 @@ export function buildScene(world: World) {
   }
   const { kerbs, surface } = paintStreets(world, terrain.material, turf, cars)
   applySkylight(world, terrain.material, kerbs.material)
-  scene.add(kerbs, streetFurniture(world, mesh))
-  scene.add(hauptstrasseDetails(world.field))
-  scene.add(terrain, buildingsObject(world, sun.userData.dir), churchObject(), churchGrounds(world.field, terrain.geometry))
+  const posts = streetFurniture(world, mesh), details = hauptstrasseDetails(world.field)
+  const grounds = churchGrounds(world.field, terrain.geometry)
+  const buildings = buildingsObject(world, sun.userData.dir), church = churchObject(), covers = drainage(world)
+  const glow = streetLighting(world, sun.userData.dir, [terrain, kerbs, buildings, church, covers], posts, details, grounds)
+  scene.onBeforeRender = () => { glow.visible = sun.userData.dir.y < .075 }
+  scene.add(kerbs, posts, details, terrain, buildings, church, grounds)
   const backdrop = horizon(world)
-  scene.add(backdrop, eaves(world), groves(world, roots), drainage(world), vines(world))
+  scene.add(backdrop, eaves(world), groves(world, roots), covers, vines(world), glow)
   const car = carObject()
   scene.add(car)
   return { scene, roots, surface, sun, fill, backdrop, car, footprint, mesh }

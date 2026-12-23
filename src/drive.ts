@@ -5,6 +5,7 @@ import type { Obstacles } from './sim/obstacles.ts'
 import { impactMotion, type Motion } from './impact.ts'
 import type { RoadSurface } from './sim/roadSurface.ts'
 import { instruments, previewSound } from './motor.ts'
+import { previewPedals } from './pedals.ts'
 import './drive.css'
 import { orbitCamera, type Orbit } from './orbit.ts'
 import { driveHud } from './driveHud.ts'
@@ -102,8 +103,8 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     const accelerating = (forward || reverse) && !keys.has('Space')
     if (accelerating || Math.hypot(car.u, car.v) > 0.1) {
       dirty = true
-      const throttle = braking ? 0 : forward ? 1 : reverse && car.u > -4.9 ? -1 / 3 : 0
-      carry = advance(car, { steer, digital: true, throttle, brake: Number(braking || car.u < -5) }, dt, carry, field, undefined, solids, surface)
+      const { throttle, brake } = previewPedals(car.u, forward, reverse, braking)
+      carry = advance(car, { steer, digital: true, throttle, brake }, dt, carry, field, undefined, solids, surface)
     } else {
       if (car.u || car.v) dirty = true
       car.u = car.v = car.r = car.ax = 0

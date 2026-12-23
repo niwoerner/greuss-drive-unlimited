@@ -242,3 +242,9 @@ Hypothesis — refreshing all six reflection faces in one moving frame creates a
 ## 2026-12-23 · meadow-tracks
 
 Hypothesis — material transitions on country roads are lost under the paving overlay. Give wide tracks twin wheel ruts and a grass median, narrow paths a single worn run, add gravel relief and clustered meadow texture. The close northern track now has continuous wheel runs. Seven extra captures repeated byte-identically. Only aerial flagged at 0.377%, 51 draws and 762,862 triangles unchanged. Keep at about 1 MiB added generated texture with mipmaps.
+
+## 2026-12-23 · dusk-drive
+
+Hypothesis — at dusk, 25 unlit fixtures make the street look empty. Added a 700×600 local light field screened by roofs and retaining walls. At dusk a glow batch adds 50 triangles and one draw. Checked evening and morning transitions and 83,136 interior cells without light leaks. Daylight remains at 51 draws and 762,862 triangles. Seven fixed PNGs identical. The aerial differs in 11 channel samples, at most 9/255, with no flagged visual difference.
+
+A single bounded batch adds tyre traces at high brake demand or slip and impact dust above 3.2 m/s. Nine quads at the tested impact and zero after settling. Holding reverse through the old speed limiter gave 15 braking pulses on Bergstraße at 10 Hz. Proportional braking reduced this to zero, worst speed change 0.714 → 0.020 m/s. Adjusted short chase arms and checked 5,462 directions, 23 clipped → zero. Keep. The initial start filter uses the heightfield, which can differ from the displayed wheel fit on steep banks.

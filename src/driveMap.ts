@@ -89,10 +89,17 @@ export function driveMap(world: World, car: Car, solids: Obstacles, relocate: (x
         if (distance >= best || !(dx || dz)) continue
         // Some OSM lines cross solid LoD2 footprints. Prefer an adjacent
         // clear point within picking range, never spawn through a wall.
-        if (solids.blocked(px,pz,Math.atan2(dx,-dz))) continue
+        const heading = Math.atan2(dx,-dz)
+        if (solids.blocked(px,pz,heading)) continue
+        // At some retaining walls the mapped line crosses a steep DGM bank.
+        // Prefer a nearby level segment over placing the wheels on the bank.
+        const c = Math.cos(heading), s = Math.sin(heading)
+        const height = (u: number, v: number) => world.field.sample(px+u*c-v*s, pz+u*s+v*c)
+        if (Math.abs(height(-.79,-1.2)-height(.79,-1.2)) > .42 ||
+            Math.abs(height(-.79,1.4)-height(.79,1.4)) > .42) continue
         best = distance
         const outward = (Math.abs(px) > cols/2-12 && px*dx > 0) || (Math.abs(pz) > rows/2-12 && pz*dz > 0)
-        hit = { x:px, z:pz, heading:Math.atan2(dx,-dz) + (outward !== reverse ? Math.PI : 0), name, points }
+        hit = { x:px, z:pz, heading:heading + (outward !== reverse ? Math.PI : 0), name, points }
       }
     }
     draw(hit)

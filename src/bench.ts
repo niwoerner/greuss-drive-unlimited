@@ -306,6 +306,8 @@ if (!params.has('drive')) {
   const wheels = createWheelMotion(carMesh)
   const { createLamps } = await import('./lamps.ts')
   const lamps = createLamps(carMesh)
+  const { createRoadEffects } = await import('./roadEffects.ts')
+  const effects = createRoadEffects(scene, (x,z) => meshHeight(mesh, world.field, x, z), surface, solids)
   const { lowBeams } = await import('./headlights.ts')
   const lights = lowBeams(scene, carMesh)
   if (hdr && !params.has('noTemporal')) {
@@ -324,6 +326,7 @@ if (!params.has('drive')) {
     wheels(car, dt, suspension)
     lights(sun.userData.dir.y)
     lamps(car, braking, sun.userData.dir.y)
+    effects(car, dt, braking, sun.userData.dir.y)
     // A stationary car may only draw once after a brake light transition.
     if (!car.ticks || Math.abs(car.u) < .1 || carMesh.visible === firstPerson) temporal?.reset()
     carMesh.visible = !firstPerson
@@ -350,10 +353,12 @@ if (!params.has('drive')) {
       const clearance = solids.chaseDistance(car, heading)
       arm = reset ? clearance : Math.min(clearance, arm + (7-arm)*(1-Math.exp(-4*dt)))
       const distance = Math.min(arm, view.distance)
-      const reach = THREE.MathUtils.smoothstep(distance,1.4,6.6)
+      // When a wall shortens the boom, aim over the rear seats so the
+      // bumper stays in frame. Keep the four-metre look-ahead at full reach.
+      const look = THREE.MathUtils.lerp(-.7, 4, THREE.MathUtils.smoothstep(distance,3.8,6.7))
       const offset = motion.cameraLift + view.lift - .28*(7-view.distance)
       chase(Math.min(clearance, distance - motion.cameraTravel), heading, offset,
-        4 * (1-view.weight) * reach, .7*view.weight)
+        look * (1-view.weight), .7*view.weight)
     }
     camera.rotateX(motion.cameraPitch)
     camera.rotateZ(motion.cameraRoll)

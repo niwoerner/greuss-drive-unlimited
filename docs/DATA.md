@@ -51,3 +51,11 @@ Add the entry to `data/sources.json` (url, sha256 or canonical hash, bytes, CRS,
 - DOM20 surface model, to tell trees and walls apart: https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dom20
 - Einzelbäume (single trees): https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=einzelbaeume
 - DGM1 tiles `554_5517`, `555_5517` and `555_5519`, to extend the slice beyond N 5518000–5519000
+
+## Driving preview and street detail
+
+The building collision rings come from the compiled LoD2 footprints. Parked vehicles, benches and shelters reuse the positions and headings of their meshes. Trunks use approximate radii at the generated tree sites. Kerbs, hedges, signs and lamp posts remain passable. All obstacles are planar. A blocked road centreline is possible where OSM and LoD2 disagree. For example, the short Franz-Fleischer-Straße spur 37344342 starts inside a building near (−164.78, −162.70). A retaining bank intersects the mapped Weinbergstraße alignment near (−17.39, −244.12). The map skips obstructed starts and excessive wheel-height differences. It does not repair the route itself.
+
+Stop poles, traffic signs, a postbox and benches use OSM controls noted in `src/furniture.ts`, with offsets for passable pavements. Shelter finishes, street name plates, lamps, kerb details and service covers are illustrative. Visual reference checks on Hauptstraße and Würzburger Straße used Google Street View. No Google imagery is bundled or used as a texture. Lighting is procedural, including the location and brightness of lit rooms. The headlight projection, streetlight spill and local parked-car reflections are approximations.
+
+The preview samples the rendered road masks for wheel grip at 120 Hz. Surface coefficients and stability assist are tuned for driving with keys. Inferred gear shifts affect the sound and instruments only. The benchmark route keeps a uniform surface for comparability, with separate fixed-grip braking checks. The HUD, audio, road effects, headlight shadows and rolling reflection refresh are exercised separately in preview tests.
