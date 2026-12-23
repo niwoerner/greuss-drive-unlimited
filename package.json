@@ -5,8 +5,9 @@
   "packageManager": "bun@1.4.4",
   "scripts": {
     "survey:fetch": "bun tools/survey/sources.ts",
-    "survey:refresh": "bun tools/survey/build.ts --evidence-only",
-    "survey:build": "bun tools/survey/build.ts",
+    "survey:refresh": "bun tools/survey/build.ts --evidence-only && bun tools/survey/offsets.ts",
+    "survey:layout": "bun tools/survey/game-openings.ts && bun tools/survey/offsets.ts",
+    "survey:build": "bun tools/survey/build.ts && bun tools/survey/offsets.ts",
     "survey:aerial": "bun tools/survey/aerial.ts",
     "survey:dev": "vite --host 127.0.0.1 --port 5176 --strictPort",
     "survey:capture": "bun tools/survey/capture.ts",

@@ -30,6 +30,12 @@ The survey viewer uses the actual LoD2 rings, neutral wall shading and optional 
 
 The `preview-opening` action supplies a game-space centre and unit outward normal for a Three.js plane with local +Z forward. Use sizeM for width and height in metres. The reviewGround flag indicates potential burial beyond the stated uncertainty. `review-discrepancy` links the renderer revision and a visible game difference to the corresponding observation. Avoid applying duplicate observations blindly. Each is a separate estimate.
 
+## Comparing measured positions
+
+Run `bun run survey:layout` with the server running after geometry or game layout changes. Both survey builds and evidence refreshes update offsets against the saved layout. The mask index starts at zero in the corresponding game-openings.json wall. Signed distances in metres give observed minus synthetic position along the wall and up from ground. They indicate where to review the game. A nearest centre can belong to a different feature.
+
+Within each photograph of a wall, compatiblePairs counts the maximum number of distinct game centres that could explain the observed centres within their stated uncertainties. Additional conflicts count observations that pass individual distance checks but compete for the same positions. Neither check establishes the type of an opening. No comparison is possible for a wall with no synthetic centres. Unobserved parts of a façade remain unknown.
+
 ## Photo measurements
 
 See [geographic matching](geography.md) and [comparison checks](qa.md). For an owner recording or photograph, open the exact façade in the dashboard and select **Annotate**. Media stays in the browser. The editor exports only the public credit, licence, date, optional frame time, observations and calibration coordinates. Never enter private notes. Keep the original media separate from this public repository.
@@ -45,6 +51,7 @@ Run `bun run survey:smoke` with Vite running after generating previews to exerci
 
 | File under data/survey | How to use it |
 | --- | --- |
+| offsets.json | Closest nominal game openings for each calibrated measurement, grouped by source frame and façade. Null means no comparable position. See below. |
 | coverage.json | Photo coverage by official address street, attribute counts and an ordered needsPhoto list. The grouped numbers include all building parts with an address on that street. An object counts once even with two addresses. The first official street determines the group. Game views count eligible cameras. |
 | buildings.json | Look up a LoD2 ID, including original game footprint, ground and peak. The boolean inWorld distinguishes compiled geometry. addressStreet describes the first official address, street the primary camera road. architecture.lod2.value.addresses includes all official addresses for that object. |
 | facades.json | Join facadeIds in score order. Each record describes an observable wall run or a marked fallback. An ID ends with the original first footprint edge index. A link is a request for nearby imagery. A panorama may be absent, out of date or snapped to a different position. |

@@ -34,6 +34,48 @@
       "license": "CC BY-SA 4.0",
       "url": "https://www.mapillary.com/app/?pKey=181302320522339",
       "date": "2017-10-27"
+    },
+    "mly-main-746170359385241": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=746170359385241",
+      "date": "2021-05-09"
+    },
+    "mly-main-517807076018751": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=517807076018751",
+      "date": "2021-05-09"
+    },
+    "mly-main-945463679620808": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=945463679620808",
+      "date": "2021-05-09"
+    },
+    "mly-main-374337917256474": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=374337917256474",
+      "date": "2017-08-20"
+    },
+    "mly-main-224352002391231": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=224352002391231",
+      "date": "2017-08-20"
+    },
+    "mly-main-300293078474646": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=300293078474646",
+      "date": "2017-08-20"
     }
   },
   "observations": [
@@ -67,6 +109,32 @@
     {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_8141516-4","attribute":"garden","value":"Dense shrub and low masonry boundary in front","confidence":"medium"},
     {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_433897-0","attribute":"gable","value":"Small opening near apex","confidence":"low"},
     {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_433897-0","attribute":"fences","value":"Tall timber gate under red tiled coping adjoining the house","confidence":"low"},
-    {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_433897-0","attribute":"chimneys","value":"Single visible light chimney above gate","confidence":"low"}
+    {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_433897-0","attribute":"chimneys","value":"Single visible light chimney above gate","confidence":"low"},
+    {"source":"mly-main-746170359385241","facadeId":"DEBY_LOD2_433941-1","attribute":"facadeColour","value":"Peach over pale yellow basement","confidence":"medium"},
+    {"source":"mly-main-746170359385241","facadeId":"DEBY_LOD2_433941-1","attribute":"trim","value":"Red-brown window surrounds","confidence":"medium"},
+    {"source":"mly-main-746170359385241","facadeId":"DEBY_LOD2_433941-1","attribute":"windowLayout","value":"At least two upper windows and a window to right of entrance","confidence":"medium"},
+    {"source":"mly-main-746170359385241","facadeId":"DEBY_LOD2_433941-1","attribute":"doors","value":"Raised green entrance door under translucent pitched canopy","confidence":"medium"},
+    {"source":"mly-main-746170359385241","facadeId":"DEBY_LOD2_433941-1","attribute":"fences","value":"Black wire mesh gate near steps","confidence":"medium"},
+    {"source":"mly-main-517807076018751","facadeId":"DEBY_LOD2_433941-1","attribute":"finish","value":"Peach render over lighter plinth","confidence":"medium"},
+    {"source":"mly-main-517807076018751","facadeId":"DEBY_LOD2_433941-1","attribute":"doors","value":"Brown basement door facing the lane","confidence":"medium"},
+    {"source":"mly-main-945463679620808","facadeId":"DEBY_LOD2_433932-8","attribute":"facadeColour","value":"Light cream","confidence":"medium"},
+    {"source":"mly-main-945463679620808","facadeId":"DEBY_LOD2_433932-8","attribute":"windowLayout","value":"Small upper and lower dark-framed windows","confidence":"medium"},
+    {"source":"mly-main-945463679620808","facadeId":"DEBY_LOD2_433932-8","attribute":"fences","value":"Tall brown timber gate next to number 19","confidence":"medium"},
+    {"source":"mly-main-517807076018751","facadeId":"DEBY_LOD2_433932-8","attribute":"trim","value":"Dark brown surrounds","confidence":"medium"},
+    {"source":"mly-main-517807076018751","facadeId":"DEBY_LOD2_433932-8","attribute":"garden","value":"Flowering plants along base","confidence":"medium"},
+    {"source":"mly-main-517807076018751","facadeId":"DEBY_LOD2_433932-8","attribute":"finish","value":"Narrow reddish-brown tile plinth","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433899-2","attribute":"facadeColour","value":"Mint green","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433899-2","attribute":"finish","value":"Painted render","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433899-2","attribute":"windowLayout","value":"Two sets of white-framed upper windows","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433899-2","attribute":"garageDoors","value":"Two adjacent white rolling garage doors","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433899-2","attribute":"garden","value":"Potted shrubs beside garage","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433900-1","attribute":"facadeColour","value":"Pale blue above grey base","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433900-1","attribute":"doors","value":"Raised entry reached by exterior steps under a dark timber canopy","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_434161-0","attribute":"facadeColour","value":"Mint green above grey base","confidence":"low"},
+    {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"facadeColour","value":"Blue above darker plinth","confidence":"medium"},
+    {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"trim","value":"Dark surrounds","confidence":"medium"},
+    {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"windowLayout","value":"Two rows of two visible white-framed windows","confidence":"medium"},
+    {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-5","attribute":"fences","value":"Adjoining timber gate with diagonal bracing in a silver-coloured frame","confidence":"low"},
+    {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-5","attribute":"facadeColour","value":"Yellow over brown tiled plinth","confidence":"low"}
   ]
 }

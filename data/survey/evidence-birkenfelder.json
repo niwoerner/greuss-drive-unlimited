@@ -125,6 +125,20 @@
       "license": "CC BY-SA 4.0",
       "date": "2021-05-09",
       "url": "https://www.mapillary.com/app/?pKey=810337179607727"
+    },
+    "mapillary-1406999649658789": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=1406999649658789"
+    },
+    "mapillary-772734070106156": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=772734070106156"
     }
   },
   "observations": [
@@ -788,6 +802,139 @@
       "facadeId": "DEBY_LOD2_433964-5",
       "attribute": "gutters",
       "value": "Dark brown downpipe beside the lowest window pair.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-10",
+      "attribute": "facadeColour",
+      "value": "Warm pale cream.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-10",
+      "attribute": "trim",
+      "value": "Rust-coloured rectangular window surrounds with projecting sills.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-10",
+      "attribute": "windowLayout",
+      "value": "Two narrow lights in the gable, three regularly spaced windows on the upper floor and a single plus a close pair at street level.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-10",
+      "attribute": "shutters",
+      "value": "Pale roller shutters lowered partway on the lower pair.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-10",
+      "attribute": "doors",
+      "value": "Wide brown gate on the downhill side.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-10",
+      "attribute": "gutters",
+      "value": "Dark pipe beside the uphill corner.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-7",
+      "attribute": "roofMaterial",
+      "value": "Dark brown profiled tile covering.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-7",
+      "attribute": "roofFeatures",
+      "value": "Three roof windows visible on the north slope.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-7",
+      "attribute": "fences",
+      "value": "Tall grey stone wall and brown timber gate beside the house.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433975-7",
+      "attribute": "garden",
+      "value": "Flowering shrub behind the courtyard wall.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-772734070106156",
+      "facadeId": "DEBY_LOD2_433976-9",
+      "attribute": "facadeColour",
+      "value": "Pale yellow.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-772734070106156",
+      "facadeId": "DEBY_LOD2_433976-9",
+      "attribute": "windowLayout",
+      "value": "Three windows per floor along the street, widest on the uphill side.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-772734070106156",
+      "facadeId": "DEBY_LOD2_433976-9",
+      "attribute": "trim",
+      "value": "Light grey frames with projecting pale sills.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433964-9",
+      "attribute": "facadeColour",
+      "value": "Cream over a rose base.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433964-9",
+      "attribute": "windowLayout",
+      "value": "Small basement windows below grouped white multi-light openings.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433964-9",
+      "attribute": "roofFeatures",
+      "value": "Projecting gabled dormers over the street.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1406999649658789",
+      "facadeId": "DEBY_LOD2_433964-9",
+      "attribute": "gutters",
+      "value": "Dark downpipe beside a window group.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-772734070106156",
+      "facadeId": "DEBY_LOD2_433950-0",
+      "attribute": "gable",
+      "value": "Steep light gable, with two narrow attic openings below a single small opening near the apex.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-772734070106156",
+      "facadeId": "DEBY_LOD2_433950-0",
+      "attribute": "roofMaterial",
+      "value": "Dark profiled roof tiles.",
       "confidence": "medium"
     }
   ]

@@ -334,3 +334,7 @@ Hypothesis — official-address coverage gives a better measure of missing evide
 ## 2026-12-23 · lane views and cross-street evidence
 
 Hypothesis — additional cameras at a lane mouth can recover reviewable walls without replacing the selected street views. Added two explicit cases on Brunnengasse, one grazing and one blocked. Coverage increased from 5,058 to 5,060 wall records and from 2,568 to 2,570 game frames. The original primary choices stayed unchanged. Deduplicated shared source URLs for the photo count. Now 190 photos, 1,067 observations on 179 buildings (148 previously), 88 calibrated openings, 337 linked findings and 65/92 priority buildings photographed. The synthetic diagnostic found 57/80 comparable centres farther than the stated uncertainty. All 33 tests passed and the dashboard checked every capture. Keep both camera warnings.
+
+## 2026-12-23 · measured opening offsets
+
+Hypothesis — distance to the nearest nominal game centre can miss two windows sharing one plausible match. Added per-photo maximum matching with independent bounds and signed offsets. No additional conflicts on this sample. Of 96 calibrated observations (previously 88), 64 of 88 comparable centres exceed the stated measurement uncertainty. Eight lack comparable positions. Added cross-file tests for queue completeness, source confidence, wall identity and stale generated offsets. 37 tests passed. Coverage grew to 1,217 observations on 300 walls and 200 structures, 67/92 addressed priority buildings. Keep this as review evidence only.

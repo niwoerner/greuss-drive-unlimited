@@ -160,13 +160,6 @@
       "license": "CC BY-SA 4.0",
       "url": "https://www.mapillary.com/app/?pKey=1396130910745993",
       "date": "2021-05-09"
-    },
-    "mly-main-945463679620808": {
-      "kind": "mapillary",
-      "author": "zoegglmeyr1",
-      "license": "CC BY-SA 4.0",
-      "url": "https://www.mapillary.com/app/?pKey=945463679620808",
-      "date": "2021-05-09"
     }
   },
   "observations": [
@@ -280,9 +273,6 @@
     {"source":"mly-main-1396130910745993","facadeId":"DEBY_LOD2_434229-3","attribute":"facadeColour","value":"Off-white over tan plinth","confidence":"low"},
     {"source":"mly-main-1396130910745993","facadeId":"DEBY_LOD2_434229-3","attribute":"fences","value":"Tall brown vertical boarded gate","confidence":"low"},
     {"source":"mly-main-1396130910745993","facadeId":"DEBY_LOD2_434229-3","attribute":"roofMaterial","value":"Red-brown tiles","confidence":"low"},
-    {"source":"mly-main-1396130910745993","facadeId":"DEBY_LOD2_434229-3","attribute":"gutters","value":"Dark downpipe offset at eave","confidence":"low"},
-    {"source":"mly-main-945463679620808","facadeId":"DEBY_LOD2_433932-7","attribute":"facadeColour","value":"Pale cream","confidence":"low"},
-    {"source":"mly-main-945463679620808","facadeId":"DEBY_LOD2_433932-7","attribute":"windowLayout","value":"One visible window on each level","confidence":"low"},
-    {"source":"mly-main-945463679620808","facadeId":"DEBY_LOD2_433932-7","attribute":"fences","value":"Tall brown timber gate next to street number 19","confidence":"low"}
+    {"source":"mly-main-1396130910745993","facadeId":"DEBY_LOD2_434229-3","attribute":"gutters","value":"Dark downpipe offset at eave","confidence":"low"}
   ]
 }
