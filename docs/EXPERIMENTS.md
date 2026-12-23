@@ -475,3 +475,11 @@ Test whether replacing broad green smears with the actual division between garde
 For greener stands, vary crown profiles and spread by neighbouring aerial cover. The western eye-level green pixel proxy rose from 43.3% to 54.7%. All 7,841 expanded roots and collision radii stayed fixed. Close-up card seams remain and overdraw may rise. For water, drive ticks animate two ripple patterns over 24 seconds. Pond and brook stills remained identical in isolated checks, with 39.71% and 2.64% of drive image pixels changing at one second and exact return after 24 seconds. Motion pauses with the preview.
 
 Combined evaluation passed, 53 draws unchanged and 760,273 → 763,193 triangles. Concurrent SwiftShader median 667.3 → 760.8 ms. No hardware frame-rate conclusion. 130 tests, village checks, build and drive smoke passed. Metal launches, braking and resets passed in all ten regions.
+
+## 2026-12-23 · steer-speed
+
+Hypothesis. The assisted rack already reduces steering lock and travel at speed. Slowing yaw response again between 18 and 22 m/s delays corrections. Keep the low-speed response above that range while retaining contact recovery and speed-sensitive steering. Fuji Drift informed the separation of steering limits from turn-in.
+
+At 80 km/h the first A/D reversal after a 300 ms hold took 133 → 108 ms, release to 10% took 125 → 100 ms and a 100 ms tap retained 0.356° total heading. 30 and 50 km/h unchanged. Across 680 slalom reversals average delay fell 124 → 106 ms. Tradeoff at 80 km/h is a sharper peak lateral acceleration of 9.01 versus 8.80 m/s². Straight Space stop unchanged at 16.617 m. 3,240 evasive stops retained stop ticks, with at most 2 cm path length change. 1,680 hard impacts cleared without penetration.
+
+Keep. 131 tests passed including the new keyboard regression. Eight captures, gated metrics and driving fixture unchanged. All ten areas passed start, brake and reset. Concurrent software median 760.8 → 868.3 ms is informational.

@@ -126,11 +126,11 @@ function assistedStep(car: Car, input: Input, field: Heightfield, p: CarParams, 
     car.v *= ratio
   }
   const yaw = car.u * Math.tan(car.delta) / (p.cgToFront + p.cgToRear)
-  // At village speeds let the body follow the rack sooner, so more of a
-  // short tap is felt before release. Keep the rack travel and lock limits.
-  // Fade back to the original response near parking and highway speeds.
+  // Keep the body response consistent above parking speed. The rack
+  // already limits turn-in and steering lock as speed rises. Ease the
+  // faster response back in after a contact.
   const recovery = car.impact ? clamp((car.ticks - car.impact.tick) * step * 5 - 2.5, 0, 1) : 1
-  const road = clamp((car.u - 4.9) / 2.1, 0, 1) * clamp((22 - speed) / 4, 0, 1) * recovery
+  const road = clamp((car.u - 4.9) / 2.1, 0, 1) * recovery
   const opposite = !recovering && car.r * car.u * input.steer < 0
   const parking = opposite ? clamp((6 - speed) / 3, 0, 1) : 0
   const yawTime = .036 - .014 * Math.max(parking, road)
