@@ -1,0 +1,55 @@
+# Greußenheim building survey
+
+Run `bun run survey:dev` and open the printed dashboard URL. Start at the repository root with Bun 1.4.4 and the dependencies in bun.lock. The dashboard reads committed data. For game frames it needs a compiled world. For aerial comparisons and regeneration use the preparation steps below.
+
+```sh
+bun install --frozen-lockfile
+bun run fetch --data
+bun run compile
+bun run survey:fetch
+bun run survey:aerial
+bun run survey:build
+bun run survey:test
+bun run survey:dev
+```
+
+Capture and smoke checks start their own temporary servers. Set GREUSS_CHROME to the Chrome executable if it is outside the agent-browser cache.
+
+```sh
+bun run survey:capture --street Hauptstraße --limit 20
+bun run survey:capture --all
+```
+
+The standard game and the survey share one local server. Generated aerial tiles, game captures, source data and recordings belong under `.cache/survey/`. Never stage them. The municipal extension has its own checksum manifest and does not expand the game world. Run the fetch once for roughly 1.4 GB of supplemental data. The build rechecks hashes offline.
+
+## Photo measurements
+
+See [geographic matching](geography.md) and [comparison checks](qa.md). For an owner recording or photograph, open the exact façade in the dashboard and select **Annotate**. Media stays in the browser. The editor exports only the public credit, licence, date, optional frame time, observations and calibration coordinates. Never enter private notes. Keep the original media separate from this public repository.
+
+1. Choose one flat wall and one image or paused frame. Match its slope and edges to the displayed profile.
+2. Enter the attribution, capture date and permission for reuse. Use a descriptive feature for colours or details when you cannot determine dimensions.
+3. For an opening, mark four corresponding wall controls, then four opening corners. Adjust control coordinates in metres when the defaults do not correspond to identifiable landmarks. Control heights use the LoD2 base as zero, which can differ from visible terrain. Use a nonzero uncertainty estimate. Large perspective distortion or unknown corner heights should be left unmeasured.
+4. Check the projected rectangle and add the observation. The same controls can be reused for another opening on that plane. Export one JSON file per frame and wall and inspect it before adding it to data/survey. Rebuild and review the resulting overlays.
+
+Run `bun run survey:smoke` after generating previews to exercise both interfaces. The measurement test uses disposable marks on an in-game image and does not add survey evidence.
+
+## Data contract
+
+| File under data/survey | How to use it |
+| --- | --- |
+| buildings.json | Look up a LoD2 ID, including original game footprint, ground and peak. The boolean inWorld distinguishes compiled geometry. addressStreet describes the first official address, street the primary camera road. architecture.lod2.value.addresses includes all official addresses for that object. |
+| facades.json | Join facadeIds in score order. Each record describes an observable wall run or a marked fallback. An ID ends with the original first footprint edge index. A link is a request for nearby imagery. A panorama may be absent, out of date or snapped to a different position. |
+| roads.json | Extended OSM road runs near municipal buildings. The map uses this layer. In-world camera placement uses the compiled road runs. Width is often a class default. |
+| modelling.json | Key by building ID. Use the existing shell, or load that ID from the given LoD2 tile outside the slice. Fit details to referenced profiles. Preview roof chroma in sRGB. Review uncertain details before applying them. Preserve every feature without observation. |
+| qa.json | World hash, counts, camera round trips, coverage flags and missing-structure candidates. The latter are OSM features without adequate LoD2 support. Check dates, canopies and split footprints before modelling. |
+| sources.json | Supplement to data/sources.json. See [credits and licensing](../../data/survey/README.md). |
+
+All positions use the repository's [game coordinates](../DATA.md). For wall station uM in metres, interpolate start to end with t = uM / widthM. The bottom terrainY comes from bilinear DGM1 and the upper envelope topY comes from projected LoD2 wall boundaries. Both are game y values. Keep a null top where the original boundary fails to cover the station. Negative exposed height can indicate a buried structure or differing surveys. Never silently flatten a slope, fill a data gap or move a building to fit a picture.
+
+LoD2 is a generalized shell. Roof-colour estimates include illumination, trees and solar equipment and do not establish roof material. Official function classes describe whole buildings. A garage classification does not locate a door. The absence of an observation always means unknown. Neither a blocked camera nor a successful screenshot proves anything about openings.
+
+## Audit
+
+The municipal source list is [Bavaria's Metalink for 09679141](https://geodaten.bayern.de/odd/a/lod2/citygml/meta/metalink/09679141.meta4). Filter by the embedded municipality key within each tile. Count sheds, garages and other structures separately from residential records. Source releases, coverage of the official model and the real-world dates of pictures can differ. The database is a survey of this release, not a census of today's homes.
+
+To compare a regeneration, run `git diff --stat -- data/survey`. Array and ID-keyed files use one line per record. Preserve the existing IDs and compare any changes in camera pose before reusing captures. The survey runs independently of the benchmark.

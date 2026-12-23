@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Greußenheim · Building survey</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./dashboard.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="40" height="40" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M4 35V15L15 5l11 10v20H4ZM9 35V24h8v11M26 35h10V17l-8-7-5 4M10 16h10"/>
+      </svg>
+      <div><h1>Greußenheim</h1><span>Building survey</span></div>
+    </div>
+    <div id="totals" aria-live="polite">Loading municipal records…</div>
+  </header>
+  <div id="error" role="alert" hidden></div>
+  <main hidden>
+    <aside aria-label="Coverage and search">
+      <div class="pair">
+        <input type="search" id="search" aria-label="Search by address or ID" placeholder="Address or LoD2 ID">
+        <select id="street" aria-label="Street"><option value="">All streets</option></select>
+      </div>
+      <div id="map"></div>
+      <div class="row"><h2 id="count"></h2><button id="reset">Reset filters</button></div>
+      <div class="pair">
+        <select id="status" aria-label="Coverage and findings">
+          <option value="">All buildings</option>
+          <option value="world">In game</option>
+          <option value="outside">Outside game</option>
+          <option value="cached">Has game captures</option>
+          <option value="pending">Awaiting capture</option>
+          <option value="photo">Has photo evidence</option>
+          <option value="unverified">Needs photo evidence</option>
+          <option value="conflict">Architecture conflicts</option>
+          <option value="missing">Near OSM candidates</option>
+        </select>
+        <select id="sort" aria-label="Review order">
+          <option value="priority">Street priority</option>
+          <option value="importance">Most visible</option>
+          <option value="quality">Lowest quality</option>
+          <option value="best">Highest quality</option>
+          <option value="flags">Most flags</option>
+        </select>
+      </div>
+      <div id="queue" role="group" aria-label="Review queue"></div>
+      <div class="row"><button id="previousPage">← Page</button><span id="page"></span><button id="nextPage">Page →</button></div>
+    </aside>
+    <section id="detail" aria-label="Building details">
+      <div class="row">
+        <div><div class="eyebrow" id="identifier"></div><h2 id="name"></h2></div>
+        <div class="step"><button id="prev" title="Previous building" aria-label="Previous building">←</button><span id="position"></span><button id="next" title="Next building" aria-label="Next building">→</button></div>
+      </div>
+      <div class="row" id="actions">
+        <select id="facade" aria-label="Façade and observation street"></select>
+        <a id="annotate">Annotate</a>
+        <a id="streetView" target="_blank" rel="noopener noreferrer">Open Street View ↗</a>
+      </div>
+      <div class="compare">
+        <figure>
+          <div class="row"><h3 id="leftTitle">Game view</h3><button id="mode">Elevation</button></div>
+          <div id="game" class="frame"></div>
+          <figcaption class="row"><span id="gameNote"></span><label><input id="overlay" type="checkbox" checked> Wall outline</label></figcaption>
+        </figure>
+        <figure>
+          <div class="row"><h3 id="rightTitle">DOP20 aerial</h3><button id="photoPick" title="Compare with your own photograph in memory only">Local photo</button></div>
+          <input type="file" id="photo" accept="image/png,image/jpeg,image/webp" hidden>
+          <div id="aerial" class="frame"></div>
+          <figcaption id="aerialNote"></figcaption>
+        </figure>
+      </div>
+      <div class="metrics" id="pose"></div>
+      <p class="note" id="cameraNote"></p>
+      <div class="split">
+        <section>
+          <h3>Reconstruction</h3>
+          <dl id="facts"></dl>
+          <div id="evidence"></div>
+        </section>
+        <section>
+          <h3>Quality checks</h3>
+          <dl id="checks"></dl>
+          <div id="flags"></div>
+        </section>
+      </div>
+      <details>
+        <summary>Source records &amp; measurements</summary>
+        <pre id="source"></pre>
+      </details>
+      <details>
+        <summary>How to read this survey</summary>
+        <p>Importance combines street priority with the apparent size and visibility of the wall. Quality scores available evidence and source agreement. Scores are review aids, not accuracy percentages.</p>
+        <p>Orange marks the selected edge in the aerial. Dashed pink outlines are OSM candidates with little or no LoD2 overlap. The game outline follows the measured wall profile even when an obstacle hides the building.</p>
+        <p>Street View opens externally and may snap to another position. A link does not confirm panorama coverage. Use only owned or licensed, privacy-cleared images for local comparison. The photo stays in memory and clears on selection change.</p>
+        <p>Use ← and → to browse buildings. Use [ and ] to switch walls. The URL identifies the selected façade.</p>
+      </details>
+    </section>
+    <p id="empty" hidden>No buildings match these filters.</p>
+  </main>
+  <dialog id="candidates">
+    <div class="row"><h2>Possible missing structures</h2><button id="closeGallery">Close</button></div>
+    <p>Pink outlines mark OSM structures with less than 15% LoD2 overlap. White outlines mark nearby LoD2 shells. Elevated surfaces can include vegetation. Each candidate needs review.</p>
+    <div id="gallery"></div>
+  </dialog>
+  <footer>
+    <span>Datenquelle: <a href="https://www.geodaten.bayern.de">Bayerische Vermessungsverwaltung</a> · LoD2, DGM1, DOM20 and DOP20, adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+    <span>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0</span>
+  </footer>
+  <script type="module" src="./dashboard.ts"></script>
+</body>
+</html>

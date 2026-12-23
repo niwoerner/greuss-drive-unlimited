@@ -105,7 +105,7 @@ export function extendedRoads(sample: Sample, buildings: House[]) {
     const width = parseFloat(way.tags.width) || widths[highway]
     let points: number[][] = []
     function flush() {
-      if (points.length > 1) roads.push({ id: way.id, highway, name, width, points })
+      if (points.length > 1) roads.push({ id: way.id, highway, name: name?.trim(), width, points })
       points = []
     }
     let prev: Vec3 | undefined

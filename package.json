@@ -4,6 +4,13 @@
   "type": "module",
   "packageManager": "bun@1.4.4",
   "scripts": {
+    "survey:fetch": "bun tools/survey/sources.ts",
+    "survey:build": "bun tools/survey/build.ts",
+    "survey:aerial": "bun tools/survey/aerial.ts",
+    "survey:dev": "bun tools/survey/server.ts",
+    "survey:capture": "bun tools/survey/capture.ts",
+    "survey:smoke": "bun tools/survey/dashboard-smoke.ts && bun tools/survey/annotate-smoke.ts",
+    "survey:test": "SURVEY_INTEGRATION=1 bun test tools/survey",
     "fetch": "bun tools/fetch.ts",
     "compile": "bun compiler/compile.ts",
     "dev": "vite",
