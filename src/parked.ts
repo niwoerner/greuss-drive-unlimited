@@ -62,8 +62,10 @@ function localWalls(world: World, [x, z]: [number, number]) {
 export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at: [number, number],
                           variant: keyof typeof vehicleDimensions): THREE.Mesh {
   const { length, width: span, halfTrack: track, halfBase: axle } = vehicleDimensions[variant]
-  const [height, rolling, rake] = variant === 'city' ? [1.50, .86, .052]
-    : variant === 'compact' ? [1.455, .91, .095] : [1.505, .89, .047]
+  // The city roof reaches further forward and back, the compact has a
+  // swept screen and a more sloping hatch. Setbacks are in metres.
+  const [height, rolling, screen, hatch, taper] = variant === 'city' ? [1.50, .86, -.117, .177, .048]
+    : variant === 'compact' ? [1.455, .91, .087, -.055, -.026] : [1.505, .89, -.026, .061, 0]
   const panel: number[] = []
   const city = variant === 'city', red = variant === 'red'
   const pos: number[] = [], rgb: number[] = [], gloss: number[] = [], indices: number[] = []
@@ -76,12 +78,11 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
     const a = axle - .4 * rolling, b = axle + .4 * rolling
     const depth = v < .9 ? v * a / .9 : v < 1.7 ? axle + (v - 1.3) * rolling
       : lerp(b, length / 2, (v - 1.7) / .436)
-    z = Math.sign(z) * depth + rake * smoothstep(y, .98, 1.42) * smoothstep(z, .7, 1.42)
-    if (city && z > .7) {
-      const rise = smoothstep(y, .98, 1.43)
-      z += (.096 * rise * (1 - rise) - .042 * rise * rise) * smoothstep(z, .7, 1.13)
-    }
-    const w = track / .763
+    // Deform the glass, roof and spoiler together, above the beltline.
+    const rise = smoothstep(y, .98, 1.43)
+    const shift = screen * (1 - smoothstep(z, -.22, .58)) + hatch * smoothstep(z, .63, 1.42)
+    z = Math.sign(z) * depth + rise * shift
+    const w = track / .763 * (1 + taper * rise)
     x = Math.sign(x) * (u < .92 ? u * w : lerp(.92 * w, span / 2, (u - .92) / .161))
     y = y < .71 ? y * rolling : y < .96 ? lerp(.71 * rolling, .915, (y - .71) / .25)
       : lerp(.915, height, (y - .96) / .522)
@@ -219,16 +220,23 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
         return end(e, s * x, y, lift + .009)
       })
     }
-    band(trim, -1, 0, .398, city ? .606 : .539, red ? .646 : .685, .02, .007)
-    for (const y of city ? [.634] : red ? [.58, .62] : [.56, .589, .618, .647]) band(0x42454a, -1, 0, .389, y, y + .009, .02, .012)
+    // Taper the inlet and keep each slat clear of the sloping lower lip.
+    const top = red ? .646 : .685
+    band(trim, -1, 0, .398, city ? .606 : .539, top, .02, .007, city ? .012 : .025)
+    band(city ? 0x4c5055 : alloy, -1, 0, .398, top - .015, top, .02, .016)
+    for (const y of city ? [.638] : red ? [.58, .61] : [.574, .606, .638]) {
+      band(0x42454a, -1, 0, .389, y, y + .009, .02, .012)
+    }
     band(trim, -1, 0, .563, .236, .453, .011, .008, .075)
-    for (const y of [.294, .33, .365, .4]) band(0x36393c, -1, 0, .471, y, y + .007, .02, .014)
+    for (const y of [.294, .33, .365, .4]) {
+      band(0x46494c, -1, 0, y < .3 ? .396 : .537, y, y + .01, .011, .014)
+    }
     band(trim, -1, .612, .807, .277, .45, .05, .01, .038)
     band(alloy, -1, .62, .795, .309, .32, .16, .017)
     band(0x42454a, -1, .644, .759, .359, .401, .077, .022)
     band(clear, -1, .652, .751, .388, .396, .077, .026)
     band(trim, -1, .39, .825, .541, .694, .147, .016, .083)
-    band(0x515862, -1, .411, .814, .56, .681, .147, .02, .073)
+    band(0x30363c, -1, .411, .814, .56, .681, .147, .02, .073)
     band(clear, -1, .395, .817, .667, .683, .147, .028)
     band(clear, -1, .409, .426, .566, .677, .04, .031, .014)
     band(0xc38334, -1, .744, .802, .658, .681, .22, .031)
@@ -237,12 +245,21 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
       band(trim, -1, .294, .802, .469, .514, .045, .023)
       band(trim, 1, 0, .799, .407, .46, .012, .023)
     }
-    for (const x of [.573]) {
-      const y = .625 + .15 * (x - .39)
-      for (const [radius, depth, tint] of [[.046, .028, alloy], [.038, .033, trim], [.027, .038, 0x697580], [.013, .044, clear]]) {
-        const [u, v, w] = end(-1, s * x, y, depth)
-        part(new THREE.CircleGeometry(radius, 12).rotateY(Math.PI - s * .44), tint, u, v, w)
-      }
+    // Concentric rings follow the curved reflector. Dish the polished
+    // bezel back into the dark housing and crown the centre of the optic.
+    const cx = city ? .523 : red ? .571 : .545, cy = .625 + .15 * (cx - .39)
+    const rings = [[.049, .031], [.043, .048], [.031, .034], [.021, .04]]
+    for (const [k, tint] of [trim, alloy, 0x334353].entries()) {
+      grid(tint, 9, 1, -s, (i, j) => {
+        const a = i * Math.PI * 2 / 9, [r, lift] = rings[k + j]
+        return end(-1, s * (cx + r * Math.cos(a)), cy + r * Math.sin(a), lift)
+      })
+    }
+    const hub = vertex(...end(-1, s * cx, cy, .05), clear)
+    for (let i = 0; i < 9; i++) {
+      const a = -s * i * Math.PI * 2 / 9
+      vertex(...end(-1, s * (cx + .021 * Math.cos(a)), cy + .021 * Math.sin(a), .04), clear)
+      indices.push(hub, hub + 1 + i, hub + 1 + (i + 1) % 9)
     }
 
     band(trim, 1, 0, .388, .765, .813, .016, .009)
@@ -326,8 +343,10 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
     }
   }
 
-  // Revolve the cross-section around each axle, including a rolled bead
-  // and a recessed brake rotor behind the five dished alloy spokes.
+  // Keep the rolling radius and contact patch fixed. The smaller city
+  // wheels have taller sidewalls, the compact has a wider alloy face.
+  const rim = city ? .201 : red ? .215 : .229
+  const dish = rim - .022
   for (const z of axles) for (const s of [-1, 1]) {
     function spin(tint: number, steps: number, profile: number[][]) {
       const base = gloss.length
@@ -341,24 +360,25 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
         if (indices[i] >= last) indices[i] -= steps * profile.length
       }
     }
-    // Shallow pressed silver wheel covers with dark radial vents.
-    spin(tyre, 16, [[.662,.288],[.677,.336],[.849,.336],[.889,.297],[.885,.212]])
-    spin(alloy, 16, [[.881,.222],[.899,.205],[.894,.163],[.901,.072],[.907,.001]])
+    spin(tyre, 16, [[.662, .336], [.849, .336], [.886, .297], [.878, rim - .009]])
+    spin(alloy, 16, [[.876, rim], [.9, rim - .005], [.89, dish], [.909, .001]])
     const vents = city ? 10 : red ? 6 : 8
     for (let k = 0; k < vents; k++) {
       const a = k * 2 * Math.PI / vents
-      grid(0x292a2c, 2, 1, -s, (i,j) => {
-        const radius = j ? .19 : city ? .144 : .111
-        const t = a + (i-1) * (j ? .188 : .117) * 8 / vents
-        return [s * .902, .33 + radius*Math.cos(t), z + radius*Math.sin(t)]
+      grid(0x292a2c, 2, 1, -s, (i, j) => {
+        const radius = j ? dish - .008 : city ? .128 : red ? .102 : .087
+        const t = a + (i - 1) * (j ? .206 : .119) * 8 / vents
+        // Follow the sloped face just proud of the pressed metal.
+        const x = lerp(.909, .89, radius / dish) + .002
+        return [s * x, .33 + radius * Math.cos(t), z + radius * Math.sin(t)]
       })
     }
     for (let k = 0; k < 4; k++) {
-      const a = k*Math.PI/2 + Math.PI/4
-      part(new THREE.CircleGeometry(.012, 6).rotateY(s*Math.PI/2), trim,
-        s*.907, .33+.061*Math.cos(a), z+.061*Math.sin(a))
+      const a = k * Math.PI / 2 + Math.PI / 4
+      part(new THREE.CircleGeometry(.012, 6).rotateY(s * Math.PI / 2), trim,
+        s * .907, .33 + .061 * Math.cos(a), z + .061 * Math.sin(a))
     }
-    part(new THREE.CircleGeometry(.046, 10).rotateY(s*Math.PI/2), 0x67696d, s*.909, .33, z)
+    part(new THREE.CircleGeometry(.046, 10).rotateY(s * Math.PI / 2), 0x67696d, s * .911, .33, z)
   }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
@@ -380,26 +400,33 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
   finish.onBeforeCompile = shader => {
     shader.uniforms.enamel = { value: city || variant === 'compact' ? 1.28 : 1 }
     shader.uniforms.longDoor = { value: city ? .3 : 0 }
+    // Anchor the pillars in the finished mesh so roof deformation cannot
+    // bend them along the diagonals of the triangulated window panels.
+    shader.uniforms.pillarZ = { value: new THREE.Vector2(
+      (city ? .517 : .217) * (axle - .4 * rolling) / .9, axle - .184 * rolling
+    ) }
     shader.uniforms.bodyTint = { value: new THREE.Color(paint) }
     shader.uniforms.localWalls = { value: walls }
     shader.uniforms.skyPhoto = { value: clouds }
     shader.vertexShader = `
       attribute float gloss;
       attribute vec3 panel;
-      varying float vGloss;
+      varying float vGloss, cabinZ;
       varying vec3 localPos, offset, sight;
     ` + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vGloss = gloss;
+      cabinZ = position.z;
       localPos = panel;
       offset = mat3(modelMatrix) * position;
       sight = (cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix)-position;
     `)
     shader.fragmentShader = `
       uniform sampler2D skyPhoto, localWalls;
-      varying float vGloss;
+      varying float vGloss, cabinZ;
       varying vec3 localPos, offset, sight;
       uniform vec3 bodyTint;
+      uniform vec2 pillarZ;
       uniform float longDoor, enamel;
 
       // Approximate the nearest headrest seen through the tinted glass.
@@ -421,10 +448,17 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
         if (vGloss > .98 && abs(p.x) < .85) {
           float h = (p.y-.96)/.432;
           float width = .77-.16*h;
-          float post = abs(p.z-.217-.035*h-longDoor)-.048;
+          float post = abs(cabinZ-pillarZ.x-.03*h)-.044;
           float side = max(-.79+.684*h-p.z, p.z-1.549+.36*h);
           float screen = max(abs(p.x)-width,min(p.z+.777-.65*h,1.53-.32*h-p.z));
-          float edge = max(max(.955-p.y,p.y-1.381),min(screen,max(side,-post)));
+          // A rising waist and radiused corners shape the side glass. Keep
+          // the fixed rear quarter light separate from the roll-down pane.
+          float belt = .963 + .018*p.z + (.048+.19*longDoor)*smoothstep(.75,1.52,p.z);
+          float quarter = abs(cabinZ-pillarZ.y+.075*h)-.016;
+          vec2 opening = vec2(side,max(belt-p.y,p.y-1.381))+.058;
+          float windowEdge = length(max(opening,0.))+min(max(opening.x,opening.y),0.)-.058;
+          float sideEdge = max(windowEdge,-min(post,quarter));
+          float edge = min(max(max(.955-p.y,p.y-1.381),screen),sideEdge);
           if (edge < -.01) {
             vec3 ray = normalize(sight);
             vec3 q = p-vec3(.39,1.125,.074);
@@ -434,11 +468,16 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
             cabin = smoothstep(.032,.058,seat)*smoothstep(.0,.06,-edge);
           }
           float rubber = 1.-smoothstep(.0,.018,abs(edge));
-          float pillar = smoothstep(.015,.024,edge)*max(smoothstep(1.38,1.4,p.y),smoothstep(.057,.07,abs(p.z-.218-.035*h-longDoor)));
+          float pillar = smoothstep(.015,.024,edge)*max(smoothstep(1.38,1.4,p.y),smoothstep(.009,.022,post));
           diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.004),max(rubber,step(0.,edge)));
           diffuseColor.rgb = mix(diffuseColor.rgb,bodyTint,pillar);
+          // Satin lower moulding catches the sky along the beltline.
+          float strip = (1.-smoothstep(.003,.008+rearFilter*.35,abs(p.y-belt+.011)))
+            * (1.-smoothstep(-.06,.0,side)) * min(1.,.017/rearFilter);
+          diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.18,.19,.2),strip);
           coat = mix(coat,.51,pillar)*(1.-.86*rubber);
-          coat *= 1. - .76*(1.-smoothstep(.0,.009,post))*(1.-smoothstep(1.37,1.39,p.y));
+          coat = mix(coat,.72,strip);
+          coat *= 1. - .76*(1.-smoothstep(.0,.009,min(post,quarter)))*(1.-smoothstep(1.37,1.39,p.y));
         }
         // Panel gaps follow the bodywork even at grazing angles.
         if (abs(vGloss-.52)<.02 && abs(p.x) > .76 && p.y < .99 && p.y > .22) {
