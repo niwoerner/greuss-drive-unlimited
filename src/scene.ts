@@ -1,3 +1,4 @@
+import { streetFurniture } from './furniture.ts'
 import { vines } from './vines.ts'
 import { drainage } from './drainage.ts'
 // Builds the Three.js scene from the compiled world: terrain, roads, LoD2 buildings, sky, sun and the car.
@@ -304,7 +305,7 @@ export function buildScene(world: World) {
   }
   const { kerbs, surface } = paintStreets(world, terrain.material, turf, cars)
   applySkylight(world, terrain.material, kerbs.material)
-  scene.add(kerbs)
+  scene.add(kerbs, streetFurniture(world, mesh))
   scene.add(hauptstrasseDetails(world.field))
   scene.add(terrain, buildingsObject(world, sun.userData.dir), churchObject(), churchGrounds(world.field, terrain.geometry))
   const backdrop = horizon(world)

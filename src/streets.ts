@@ -177,6 +177,22 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       vec2 tangent = dy * dFdx(d.r) - dx * dFdy(d.r);
       vec2 p = streetXZ;
       float pit = min(distance(p,vec2(11.6,-35.1))-.68,distance(p,vec2(-7.7,-26.1))-.46);
+      // DOP20 shows a paved apron wrapping three planted islands on the
+      // Birkenfelder Straße bus stop side. Preserve the existing tree centres.
+      float island = 10.;
+      float court = max(max(6.6 + .39*(p.y-36.) - p.x, p.x - 38.),
+                        max(33.3 - .16*p.x - p.y, p.y - 51.1 + .18*p.x));
+      if (court < .5) {
+        float west = length((p - vec2(12.,41.9))*vec2(1.17,.92)) - 2.32;
+        float centre = length((p - vec2(18.6,37.))*vec2(1.12,1.)) - 3.24;
+        vec2 q = p - vec2(28.4,35.3);
+        float east = length(q - vec2(3.,3.8)*clamp(dot(q,vec2(3.,3.8))/23.44,0.,1.)) - 2.84;
+        island = min(min(west,centre),east);
+        lawn = max(lawn,1.-smoothstep(.0,.32,island));
+        float trunks = min(distance(p,vec2(12.6,42.8)),distance(p,vec2(18.6,37.)));
+        trunks = min(trunks,min(distance(p,vec2(28.4,35.3)),distance(p,vec2(31.4,39.1))));
+        pit = min(pit,trunks-.43);
+      }
       float soil = 0., blade = 0., clump = 0.;
       if (lawn > 0. || pit < .1) {
         blade = textureGrad(turf,p/2.7,dx/2.7,dy/2.7).r;
@@ -241,6 +257,15 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         verge *= mix(1.,1.-smoothstep(apron-.43,apron+.15,d.r+edgeNoise),reach);
         verge = max(verge,access*outskirts);
       }
+      // Two bus shelters on the OSM platforms. Extend the existing sett paving
+      // beneath each shelter and out to the road edge, around the tree pit.
+      vec2 bus = mat2(.914,.407,-.407,.914) * (p - vec2(17.12,43.76));
+      vec2 dorf = mat2(.966,.259,-.259,.966) * (p - vec2(-22.98,-113.45));
+      float bay = max(max(abs(dorf.x + .25) - 2.66, abs(dorf.y - 1.31) - 2.35),
+                      -.9 - dorf.y - min(0., dorf.x + 1.68));
+      float platform = min(max(court, -island), bay);
+      verge = max(verge, 1.-smoothstep(-aa,aa,platform));
+      if (court < .5) verge *= smoothstep(-aa,aa,island);
       vec2 relief = vec2(0.);
       float polish = 0.;
       if (road + verge > 0.) {
@@ -447,6 +472,14 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
                      * smoothstep(-.26,.32,stain + repair + .86*chip);
           walk = mix(walk,vec3(.054,.061,.018)*(.74+wear),.85*moss);
           stone = mix(stone,mix(curb,walk,smoothstep(.19-aa,.19+aa,join)),approach);
+        }
+        if (platform < .35) {
+          vec2 boundary = min(abs(bus), abs(dorf)) - vec2(1.59,.77);
+          float base = length(max(boundary,vec2(0.)));
+          float fitting = min(distance(p,vec2(14.74,44.81)), distance(p,vec2(12.75,45.10)));
+          stone *= .55 + .45*smoothstep(0.,.36,min(base, fitting));
+          stone *= .74 + .26*smoothstep(.02,.14,abs(platform));
+          stone *= .68 + .32*smoothstep(.0,.035+aa,abs(island-.135));
         }
         // Flush iron cover with a stone collar, recessed rings and a diamond tread.
         vec2 lid = plaza - vec2(4.85,-.54);

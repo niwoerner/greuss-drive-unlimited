@@ -218,3 +218,7 @@ Hypothesis — black window slabs and flat tyres stand out at driver height. Res
 Hypothesis — a car that brakes identically on every surface gives little feedback about leaving the road. Sample the street masks under all four tyres, interpolate grip and increase rolling resistance off road. New dry flat braking scenarios from 50 km/h stop at 9.935 m on asphalt, 10.732 m on setts and 15.857 m on soft ground. These coefficients are estimates. Existing route and benchmark fixtures retain their uniform surfaces for comparison.
 
 Added a rotating minimap and optional synthesized motor, road and impact sound. G enables sound. H hides the instruments. The offline Chrome render peaked at 0.341 on a hard impact and 0.096 under acceleration. Inferred RPM and gear changes are presentation only. Chrome passed the new HUD and audio toggles, dusk, wall impacts and controls. 15 tests pass. Eight PNGs byte-identical, draws 47 and triangles 730,322 unchanged. Keep.
+
+## 2026-12-23 · village-stops
+
+Hypothesis — roadside reference points make intersections legible at speed. Place four stop poles, shelters and bins, a postbox, benches and traffic signs from OSM controls, moved clear of traffic. Add inferred street names and bent-neck lamps. The bus stop apron is decorative. Minimum sampled clearance to road/path edge 0.238 m, to buildings and parked cars 0.578 m. Reviewed extra street corners and all eight captures. Kirchplatz changes 0.538%. Keep at 47 → 49 draws, 730,322 → 742,102 triangles.
