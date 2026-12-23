@@ -50,8 +50,22 @@ function assistedSteering(car: Car, input: Input, p: CarParams) {
   const intent = clamp(input.steer, -1, 1)
   const speed = Math.abs(car.u)
   const slow = 1 / (1 + (speed / 12) ** 2)
-  const rate = intent * car.rack < 0 ? 14 : !intent ? 11 : 3.6 + 2.4 * slow
-  car.rack += clamp(intent - car.rack, -rate * step, rate * step)
+  // Only spend the fast return rate on travel back to centre. If a
+  // reversal crosses zero mid-tick, wind on new lock at the usual rate.
+  let remaining = step
+  if (intent * car.rack < 0) {
+    const returnRate = 14
+    const toCentre = Math.abs(car.rack) / returnRate
+    if (toCentre <= step) {
+      car.rack = 0
+      remaining -= toCentre
+    } else {
+      car.rack -= Math.sign(car.rack) * returnRate * step
+      remaining = 0
+    }
+  }
+  const travel = (intent ? 3.6 + 2.4 * slow : 11) * remaining
+  car.rack += clamp(intent - car.rack, -travel, travel)
   const wheelbase = p.cgToFront + p.cgToRear
   const curvature = Math.tan(p.maxSteer * 1.13) / wheelbase
   const lateral = (8.5 + 2.4 * slow) * Math.sqrt(p.mu * car.grip)

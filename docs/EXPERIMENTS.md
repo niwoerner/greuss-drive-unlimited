@@ -310,3 +310,7 @@ Use local aerial roof chroma to infer tile finish on 677 building shells. Median
 ## 2026-12-23 · corner-pedal
 
 A lift during assisted cornering should not release the turning slowdown. Limit acceleration independently of throttle. At 50 km/h after a second in a tight bend, lifting at 0.3 s changed the final speed from 40.17 to 34.45 km/h, matching held power. In 1.2 million paired pedal comparisons, ordering errors fell from 65,773 to zero. Full stop remained 6.49 m. Keep. 51 tests passed, zero gated failures, eight unchanged images, 52 draws and 770,226 triangles. SwiftShader median 1,055 → 1,345 ms, hardware effects unverified.
+
+## 2026-12-23 · parking-reversal
+
+Test whether fast centring on a parking reversal can overdrive the first opposite steering tick. Split that tick at neutral and use normal steering speed for the remaining time. Among 22,680 paired steering sequences at rest and ±1.5 m/s, inversions fell from 2,626 to zero. A new mirrored regression test failed before the fix and passes afterwards. All 52 tests passed and eight captures were byte-identical. SwiftShader median 1,345 → 2,502 ms during concurrent Chrome captures. Keep the more predictable response.

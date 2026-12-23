@@ -53,3 +53,20 @@ test('sustained steering slows into a tight turn without spinning', () => {
   expect(car.u).toBeGreaterThan(6)
   expect(car.u / car.r).toBeLessThan(7)
 })
+
+test('a longer initial steering tap never adds opposite lock when parking', () => {
+  for (const speed of [0, 1.5, -1.5]) for (const side of [-1, 1]) {
+    const gap = speed ? 7 : 1
+    function oppositeLock(ticks: number) {
+      const car = createCar(flat, 0, 0, 0)
+      car.u = speed
+      for (let i = 0; i < 21 + gap + 15; i++) {
+        const steer = i < 21 - ticks ? 0 : i < 21 ? side : i < 21 + gap ? 0 : -side
+        stepCar(car, { ...easy, steer }, flat)
+      }
+      return -side * car.delta
+    }
+    const short = speed ? 12 : 1
+    expect(oppositeLock(short + 1)).toBeLessThanOrEqual(oppositeLock(short) + 1e-10)
+  }
+})
