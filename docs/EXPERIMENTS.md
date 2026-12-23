@@ -266,3 +266,7 @@ Hypothesis — fitting one rigid plane to uneven paving leaves tyres floating, w
 Hypothesis — digital steering recovery and vanishing brake grip destabilize the car when unwinding a turn. Limit steering acceleration and accelerator travel, preserve lateral grip during braking and hold at rest. In a 72 km/h brake-and-unwind test heading change fell 49.35° → 12.92° and peak sideslip 48.53° → 4.82°. The curved stop took 22.82 m instead of 20.60 m. Straight stop unchanged at 20.44 m. Keyboard turn 0.720 → 0.725 m.
 
 Apply friction and bounded torque on glancing impacts, maintain velocity consistency when a corner cannot rotate. At 20 m/s and 15° into a wall, post-impact speed fell 19.243 → 18.315 m/s. Heading error after half a second fell 14.975° → 0.928°. All 31 tests passed, including a pinned reverse corner and no tunnelling. Fixed views identical, 51 draws and 762,862 triangles. Keep both changes.
+
+## 2026-12-23 · room-depth
+
+Flat windows should read as glass with depth from a moving car. Added local wall reflections and approximate room intersections with recessed curtains and inferred evening lights. The generated lookup uses 750,336 bytes. Reviewed day and dusk views. Birkenfelder and Würzburger changed, six captures stayed identical. Chase remained at 51 draws and 762,862 triangles. SwiftShader load went from 29.05 to 32.80 s and p99 from 2288 to 2452 ms. Keep for the visible depth, with hardware timing still unverified.

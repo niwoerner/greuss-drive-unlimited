@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { windowStreet } from './windowStreet.ts'
 import { villageTrim } from './villageTrim.ts'
 import { facadeDetails } from './facadeDetails.ts'
 import { kirchplatzTrim } from './kirchplatzTrim.ts'
@@ -114,6 +115,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
   geo.setAttribute('facade', face)
   // Preserve the existing curtain seeds, which depend on the opening row.
   nearby.sort((a, b) => Number(!!a.street) - Number(!!b.street))
+  const street = windowStreet(geo, low.length, fronts)
   const { trim, openings } = kirchplatzTrim(geo, world, nearby)
   // Filter the fine aggregate out at distance instead of sampling an aliased
   // hash in each fragment. Reuse the same noise at metre and centimetre scales.
@@ -136,6 +138,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
   }
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide })
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.windowWalls = { value: street }
     shader.uniforms.facadeSun = { value: sunlight }
     shader.uniforms.openings = { value: openings }
     shader.uniforms.plaster = { value: plaster }
@@ -143,9 +146,9 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
     shader.uniforms.clayNormal = { value: clayNormal }
     shader.uniforms.stucco = { value: stucco }
     shader.uniforms.stuccoNormal = { value: stuccoNormal }
-    const varyings = 'flat varying vec4 vProfile; flat varying vec4 vGrid; varying vec3 vSurface; varying vec4 vFacade;\n'
+    const varyings = 'varying vec3 vWindowWorld; flat varying vec4 vProfile; flat varying vec4 vGrid; varying vec3 vSurface; varying vec4 vFacade;\n'
     shader.vertexShader = varyings + 'attribute vec4 profile; attribute vec4 layoutGrid; attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvProfile = profile; vGrid = layoutGrid; vSurface = surface; vFacade = facade;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWindowWorld = position; vProfile = profile; vGrid = layoutGrid; vSurface = surface; vFacade = facade;')
     shader.fragmentShader = varyings + finishes + shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glazing;')
@@ -164,7 +167,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
 }
 
 const finishes = /* glsl */ `
-uniform highp sampler2D openings;
+uniform highp sampler2D openings, windowWalls;
 uniform sampler2D plaster, clay, clayNormal, stucco, stuccoNormal;
 uniform vec3 facadeSun;
 vec3 glazing = vec3(0.);
@@ -178,6 +181,41 @@ float grain(vec2 p) {
 float boxMask(vec2 p, vec2 size, vec2 aa) {
   vec2 edge = smoothstep(-aa, aa, size - abs(p));
   return edge.x * edge.y;
+}
+
+// Intersect the reflected ray with the nearest visible span. Soften distant
+// edges and infer bays from the width, avoiding another scene render.
+vec3 streetReflection(vec3 ray, vec3 n, float id, float sky, float blur) {
+  vec3 colour = mix(vec3(.066,.075,.081),vec3(.43,.58,.78),sky);
+  int sector = abs(n.x)>abs(n.z) ? (n.x>0. ? 0 : 1) : (n.z>0. ? 2 : 3);
+  float limit = 42.;
+  for (int k=0;k<6;k++) {
+    ivec2 at = ivec2(sector*12+2*k,int(id)-1);
+    vec4 plane = texelFetch(windowWalls,at,0);
+    if (dot(plane.zw,plane.zw)<.5) break;
+    float incidence = dot(plane.zw,ray.xz);
+    if (incidence >= -.01) continue;
+    float t = dot(plane.xy-vWindowWorld.xz,plane.zw)/incidence;
+    if (t <= .35 || t >= limit) continue;
+    vec4 span = texelFetch(windowWalls,at+ivec2(1,0),0);
+    vec3 hit = vWindowWorld+t*ray;
+    float u = dot(hit.xz-plane.xy,vec2(plane.w,-plane.z));
+    float v = hit.y-span.y;
+    float edge = min(u,span.x-u);
+    float roof = span.z+span.w*2.*edge/span.x;
+    float fade = clamp(t*.012+blur,.07,.55);
+    if (edge < -fade || v<0. || v>roof+fade) continue;
+    float bay = span.x/max(1.,round(span.x/3.));
+    float storey = span.z/max(1.,round(span.z/2.9));
+    vec2 grid = vec2(bay,storey);
+    float pane = boxMask(mod(vec2(u,v),grid)-.5*grid,vec2(.55,.64),vec2(fade));
+    vec3 wall = mix(vec3(.52,.49,.43),vec3(.044,.059,.074),pane);
+    wall *= .28+.8*max(0.,dot(plane.zw,facadeSun.xz));
+    wall = mix(wall,vec3(.13,.058,.034),smoothstep(span.z-.22,span.z,v));
+    colour = mix(colour,wall,smoothstep(-fade,fade,min(edge,roof-v)));
+    limit = t;
+  }
+  return colour;
 }
 
 vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
@@ -518,9 +556,32 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   }
 
   float light = .5+grain(vec2(id+(attic ? 0. : col),11.*(attic ? 4. : row)+id));
-  float fold = cos((inset.x + .042*sin(inset.y*3.+light*6.))*68.)*fine;
-  float curtain = smoothstep(.12,.34,abs(inset.x)+light*.17)*(.75+.25*fold);
-  vec3 glass = vec3(.025,.027,.029) + vec3(.16,.145,.12)*curtain;
+  // Cloth hangs behind the sash. Project a second ray to a box interior,
+  // stopping at the first side wall, floor, ceiling or back wall.
+  vec2 slope = -sight/max(.12,facing);
+  vec2 cloth = inset + .17*slope;
+  float fold = cos((cloth.x + .042*sin(cloth.y*3.+light*6.))*68.)*fine;
+  float curtain = smoothstep(.16,.27,abs(cloth.x)+light*.11)*(.73+.24*fold);
+  vec2 bounds = vec2(1.48+.38*light,1.36);
+  vec2 reach = (bounds-sign(slope)*inset)/max(abs(slope),vec2(.001));
+  float back = 2.8+1.4*light;
+  float depth = min(back,min(reach.x,reach.y));
+  vec2 room = inset+slope*depth;
+  float side = smoothstep(.0,.12,back-depth);
+  float ceiling = smoothstep(1.25,1.36,room.y);
+  float lightPool = exp(-1.3*dot(room-vec2(light-.5,.64),room-vec2(light-.5,.64)));
+  float interior = (.52+.35*lightPool+.14*room.y-.23*side+.28*ceiling);
+  vec2 art = room-vec2(.9-1.8*light,.12);
+  interior *= 1.-.56*boxMask(art,vec2(.42,.32),aa+.04);
+  interior *= .47+.53*smoothstep(-.51,-.39,room.y);
+  // A shaded reading lamp on a table, closer than the rear wall.
+  vec2 lampUV = inset+slope*1.12-vec2(.34-.78*light,.035);
+  float lampshade = boxMask(lampUV,vec2(.146-.34*clamp(lampUV.y,-.11,.11),.11),aa+.012);
+  float stand = boxMask(lampUV+vec2(0.,.26),vec2(.022,.17),aa+.008);
+  float visible = fine*(1.-smoothstep(.62,.85,light));
+  interior *= 1.-visible*(.82*stand+.31*lampshade);
+  vec3 glass = mix(vec3(.084,.092,.096)*interior,vec3(.19,.187,.17),curtain);
+  glass += vec3(.16,.126,.08)*lampshade*visible*(1.-curtain);
   float transmission = 1.;
   // Vary the roller blind drop per opening, with no slat shimmer at distance.
   if (style >= .44 && light > .52) {
@@ -530,9 +591,9 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     glass = mix(glass,blind*(.84+.18*fine*sin(drop*125.)),smoothstep(-aa.y,aa.y,drop));
   }
   if (light<.24) {
-    float hem = -.18+.052*cos(inset.x*21.);
-    float lace = .69+.31*fine*sin(inset.y*124.)*sin(inset.x*69.);
-    glass += vec3(.16,.15,.13)*lace*(1.-smoothstep(hem-.016,hem+.016,inset.y));
+    float hem = -.18+.052*cos(cloth.x*21.);
+    float lace = .69+.31*fine*sin(cloth.y*124.)*sin(cloth.x*69.);
+    glass += vec3(.16,.15,.13)*lace*(1.-smoothstep(hem-.016,hem+.016,cloth.y));
   }
   // Distinct fabric dyes and a valance in some of the windows.
   glass *= mix(vec3(.77,.85,.96),vec3(1.13,.91,.72),fract(light*4.2));
@@ -541,7 +602,8 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     glass = mix(glass,vec3(.295,.263,.20)*(.92+.22*fold),smoothstep(hem-aa.y,hem+aa.y,inset.y));
   }
   float sky = smoothstep(-.18,.54,-sight.y);
-  glass = mix(glass,vec3(.31,.41,.53),(.09+.4*sky)*(.68+.7*(1.-facing)));
+  float mirror = .18 + .52*pow(1.-clamp(facing,0.,1.),3.);
+  glass *= 1.-mirror;
   vec2 bars = smoothstep(-aa,aa,abs(inset-vec2(0.,size.y*.32))-.032);
   float pane = boxMask(inset,size-.066,aa);
   // Rubber bead between the glazing and the painted sash.
@@ -555,11 +617,18 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   vec3 reflection = reflect(-eye,normalView);
   vec3 sunView = mat3(viewMatrix)*facadeSun;
   float glint = pow(max(0.,dot(reflection,sunView)),220.)*smoothstep(.02,.16,facadeSun.y);
-  vec3 reflected = vec3(.08,.13,.20)*sky*(.25+.75*pow(1.-facing,3.))*(1.-.86*evening);
+  vec3 street = mix(vec3(.06),vec3(.43,.58,.78),sky);
+  if (pane*frame > .01 && max(aa.x,aa.y)<.13) {
+    vec3 ray = reflection*mat3(viewMatrix);
+    vec3 outside = streetReflection(ray,normalView*mat3(viewMatrix),id,sky,max(aa.x,aa.y));
+    street = mix(outside,street,smoothstep(.04,.13,max(aa.x,aa.y)));
+  }
+  vec3 reflected = street*mirror*(1.-.91*evening);
   reflected += vec3(.92,.70,.48)*glint;
   vec3 lamp = mix(vec3(1.,.43,.135),vec3(1.,.71,.41),period);
   float lit = smoothstep(occupancy-.06,occupancy+.06,evening*.46-.1);
-  float shadeLight = .74-.36*curtain+.15*fold+.15*inset.y;
+  float glow = .27*exp(-9.*dot(lampUV,lampUV))+1.68*lampshade;
+  float shadeLight = mix(.68*interior+glow*visible,.23+.095*fold,curtain)*(.7+.3*shade);
   glazing = pane*frame*(reflected + lamp * (attic ? 0. : lit)*shadeLight*transmission);
   vec3 sash = period < .28 ? wood : vec3(.62,.59,.53);
   wall = mix(wall,mix(sash*(1.-.68*seal),glass,pane)*shade,frame);
