@@ -31,7 +31,7 @@ export function createWheelMotion(carMesh: THREE.Group) {
   const wheelbase = wheelAxles[1].z - wheelAxles[0].z
   const euler = new THREE.Euler(), vertex = new THREE.Vector3()
   let previousTick = -1
-  return (car: Car, dt: number) => {
+  return (car: Car, dt: number, suspension: { pitchOffset: number, rollOffset: number, heave: number }) => {
     const reset = car.ticks === 0 || car.ticks < previousTick
     previousTick = car.ticks
     const curvature = Math.tan(car.delta) / wheelbase
@@ -48,7 +48,9 @@ export function createWheelMotion(carMesh: THREE.Group) {
       for (let i = 0; i < hubs.length; i++) {
         const { hub, rotation } = hubs[i]
         vertex.fromArray(restPosition, 3 * i).sub(hub).applyQuaternion(rotation).add(hub)
-        position.setXYZ(start + i, vertex.x, vertex.y, vertex.z)
+        // Keep tyre contacts on the road as the sprung body pitches and rolls.
+        const lift = hub.z*suspension.pitchOffset - hub.x*suspension.rollOffset - suspension.heave
+        position.setXYZ(start + i, vertex.x, vertex.y + lift, vertex.z)
         vertex.fromArray(restNormal, 3 * i).applyQuaternion(rotation)
         normal.setXYZ(start + i, vertex.x, vertex.y, vertex.z)
       }

@@ -2,10 +2,12 @@
 import { advance, createCar, steerWheels, step, type Car } from './sim/car.ts'
 import type { World } from './scene.ts'
 import type { Obstacles } from './sim/obstacles.ts'
+import { impactMotion, type Motion } from './impact.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, solids: Obstacles, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean) => void) {
+export function drive(car: Car, world: World, solids: Obstacles, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion) => void) {
   const { field } = world
+  const motion = impactMotion()
   const start = { ...car }
   const keys = new Set<string>()
   const controls = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyR', 'KeyC', 'KeyT']
@@ -29,9 +31,14 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
     keys.clear()
     dirty = true
   }
-  const map = driveMap(world, car, solids, (x, z, heading) => {
+  function spawn(x: number, z: number, heading: number) {
+    if (solids.blocked(x, z, heading)) throw new Error('Obstructed driving start')
     Object.assign(start, createCar(field, x, z, heading))
     reset()
+    previous = 0
+  }
+  const map = driveMap(world, car, solids, (x, z, heading) => {
+    spawn(x, z, heading)
     toggleMap()
   })
   function toggleMap() {
@@ -99,12 +106,14 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
     }
     const { x0, z0, cols, rows } = field.info
     if (car.x < x0 || car.x >= x0 + cols || car.z < z0 || car.z >= z0 + rows) reset()
-    if (dirty) {
+    const impact = motion(car, dt)
+    if (dirty || impact.active) {
       speed.textContent = Math.round(Math.hypot(car.u, car.v) * 3.6) + ' km/h'
-      draw(firstPerson, dt, braking)
-      dirty = false
+      draw(firstPerson, dt, braking, impact)
+      dirty = impact.active
     }
     requestAnimationFrame(tick)
   }
   requestAnimationFrame(tick)
+  return spawn
 }

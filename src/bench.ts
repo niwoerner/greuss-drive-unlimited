@@ -168,10 +168,10 @@ function placeCarMesh() {
 }
 
 const chaseTarget = new THREE.Vector3()
-function chase(distance = 7) {
-  const back = new THREE.Vector3(-Math.sin(car.heading) * distance, 0, Math.cos(car.heading) * distance)
+function chase(distance = 7, heading = car.heading, lift = 0) {
+  const back = new THREE.Vector3(-Math.sin(heading) * distance, 0, Math.cos(heading) * distance)
   const want = new THREE.Vector3(car.x, 0, car.z).add(back)
-  want.y = Math.max(world.field.sample(want.x, want.z) + 1.5, car.y + 2.6)
+  want.y = Math.max(world.field.sample(want.x, want.z) + 1.5, car.y + 2.6 + lift + .28 * (7 - distance))
   camera.position.copy(want)
   chaseTarget.set(car.x + Math.sin(car.heading) * 4, car.y + 1.1, car.z - Math.cos(car.heading) * 4)
   camera.lookAt(chaseTarget)
@@ -225,12 +225,14 @@ function info() {
     worldHash: world.manifest.worldHash as string
   }
 }
+let spawn: ((x: number, z: number, heading: number) => void) | undefined
 const api = {
   viewpoints: viewpoints.viewpoints,
   setView,
   setTime,
   teleport(o: { x?: number; z?: number; lat?: number; lon?: number; heading: number }) {
     const [x, , z] = o.lat !== undefined ? utmToGame(...lonLatToUtm(o.lon!, o.lat)) : [o.x!, 0, o.z!]
+    if (spawn) return spawn(x, z, o.heading * deg)
     car = createCar(world.field, x, z, o.heading * deg)
     carMesh.visible = true
     placeCarMesh()
@@ -282,16 +284,24 @@ if (!params.has('drive')) {
     temporal = temporalResolve(camera, finish)
   }
   setView('chase-kirchplatz')
-  drive(car, world, solids, setTime, (firstPerson, dt, braking) => {
+  let trailing = car.heading, arm = 7
+  Object.assign(api, {
+    driveState: () => ({ ...car, pitch: carMesh.rotation.x, roll: carMesh.rotation.z,
+      cameraY: camera.position.y, arm, visible: carMesh.visible })
+  })
+  spawn = drive(car, world, solids, setTime, (firstPerson, dt, braking, motion) => {
     placeCarMesh()
-    ride(car, carMesh, dt)
-    wheels(car, dt)
+    const suspension = ride(car, carMesh, dt, motion)
+    wheels(car, dt, suspension)
     lamps(car, braking)
     // A stationary car may only draw once after a brake light transition.
     if (!car.ticks || Math.abs(car.u) < .1 || carMesh.visible === firstPerson) temporal?.reset()
     carMesh.visible = !firstPerson
     if (firstPerson) {
-      camera.position.set(car.x, carMesh.position.y + 1.55, car.z)
+      trailing = car.heading
+      arm = 7
+      camera.position.set(car.x + motion.cameraTravel*Math.sin(car.heading),
+        carMesh.position.y + 1.55 + motion.cameraLift, car.z - motion.cameraTravel*Math.cos(car.heading))
       camera.rotation.set(carMesh.rotation.x, -car.heading, carMesh.rotation.z * .5, 'YXZ')
       // With the car hidden all shadow casters are static. Keep the shadow
       // projection fixed while moving locally to avoid both redraw and shimmer.
@@ -302,8 +312,16 @@ if (!params.has('drive')) {
       }
     } else {
       sun.shadow.autoUpdate = true
-      chase(solids.chaseDistance(car))
+      // Lag a little on turn-in, pull in immediately at a wall, then ease out.
+      const reset = !car.ticks || !dt
+      trailing = reset ? car.heading : car.heading + THREE.MathUtils.clamp(
+        (trailing - car.heading) * Math.exp(-7*dt), -.23, .23)
+      const clearance = solids.chaseDistance(car, trailing)
+      arm = reset ? clearance : Math.min(clearance, arm + (7-arm)*(1-Math.exp(-4*dt)))
+      chase(Math.min(clearance, arm - motion.cameraTravel), trailing, motion.cameraLift)
     }
+    camera.rotateX(motion.cameraPitch)
+    camera.rotateZ(motion.cameraRoll)
     render()
     if (!document.body.dataset.ready) document.body.dataset.ready = '1'
   })

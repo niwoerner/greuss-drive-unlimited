@@ -55,8 +55,26 @@ try {
     await key.up('s')
     await key.press('r')
     await waitSpeed(0)
+    // Point north at a solid Kirchplatz wall, then watch the chassis settle.
+    for (const chase of [true, false]) {
+      if (!chase) await key.press('c')
+      await page.evaluate(() => (window as any).greuss.teleport({ x: 22, z: -34, heading: 0 }))
+      await page.waitForFunction(() => (window as any).greuss.driveState().ticks === 0)
+      await key.down('w')
+      await page.waitForFunction(() => !!(window as any).greuss.driveState().impact)
+      const sample = () => page.evaluate(() => (window as any).greuss.driveState())
+      const hit = await sample()
+      assert.equal(hit.visible, chase)
+      assert.ok(hit.impact.speed > 2)
+      assert.ok(hit.z > -36 && hit.z < -35.9)
+      await key.up('w')
+      await page.waitForFunction((initial) => Math.abs((window as any).greuss.driveState().pitch - initial) > .0001, hit.pitch)
+      await key.press('r')
+      await page.waitForFunction(() => !(window as any).greuss.driveState().impact)
+      assert.equal((await sample()).z, -34)
+    }
     assert.deepEqual(errors, [])
-    console.log('Drive preview passed: map, daylight, throttle, steering input, brakes, camera, reverse and reset')
+    console.log('Drive preview passed: map, daylight, throttle, steering input, brakes, camera, reverse, reset and impacts in both views')
   } finally {
     await browser.close()
   }

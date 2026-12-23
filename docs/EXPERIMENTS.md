@@ -176,3 +176,9 @@ Driving hypothesis — sweeping a 2.08 × 4.36 m box against footprint edges eve
 Hypothesis — digital steering was reaching almost full lock on highway-speed taps. Following the control principles of Fuji Drift, separate keyboard turn-in, centring and countersteering from analogue commands. Allow steering before launch. Smooth weight transfer, reserve grip for cornering and apply a bounded yaw correction when braking or accelerating in a bend. These are assisted handling choices, tested against the model only.
 
 At 80 km/h a right key held for 10/120 s moved the car 1.07 → 0.058 m sideways after one second. A 300 ms press moved it 3.06 → 0.720 m. Both now have regression gates. In 20 full-lock scenarios across 30–150 km/h, sideslip stays below 0.2 rad above 8 m/s. Straight-line braking 39.758 → 39.936 m. Village route 85.625 s, zero contacts. Nine tests pass, including identical steering at 30 and 144 Hz. All eight captures bit-identical. Keep. SwiftShader p95 rose from 1182.5 to 1509.9 ms during concurrent Chrome captures. No hardware frame-rate measurement.
+
+## 2026-12-23 · driveway-impact
+
+Hypothesis — residential footways disappear where the street widens, and a hard stop lacks any visual indication of impact. Continue paving along road edges, project driveways where slope and wall clearance allow, and add 26 inferred service covers. Inspected downhill, aerial, Hauptstraße and Würzburger Straße plus 12 additional road angles. Keep at 42 → 43 draws, 775,177 → 790,025 triangles. Birkenfelder descent changes 1.763%.
+
+Recorded normal impact velocity and direction at 120 Hz, drove suspension and camera recoil from that impulse and compensated wheel height. Smooth chase turn-in and return from walls. Eleven tests pass including rebound, opposite glances and held throttle. Chrome also passed both real-time camera impacts and reset at Kirchplatz. The scripted 20 m/s wall stop remains 1.982 m with zero final speed. No permanent deformation.

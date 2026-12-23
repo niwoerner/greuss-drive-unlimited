@@ -35,7 +35,8 @@ export const idle: Input = { steer: 0, throttle: 0, brake: 0 }
 // Heading turns clockwise from north (-z). Forward = (sin h, -cos h); right = (cos h, sin h).
 // u: forward speed, v: rightward speed (m/s); r: yaw rate, clockwise positive (rad/s).
 export function createCar(field: Heightfield, x: number, z: number, heading: number) {
-  return { x, z, y: field.sample(x, z), heading, u: 0, v: 0, r: 0, delta: 0, rack: 0, ax: 0, t: 0, ticks: 0 }
+  return { x, z, y: field.sample(x, z), heading, u: 0, v: 0, r: 0, delta: 0, rack: 0, ax: 0, t: 0, ticks: 0,
+    impact: null as null | { tick: number, speed: number, forward: number, right: number } }
 }
 export type Car = ReturnType<typeof createCar>
 

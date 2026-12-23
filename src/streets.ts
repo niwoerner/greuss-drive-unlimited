@@ -8,7 +8,10 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
   const width = cols * 2, height = rows * 2
   // Half-metre grid. Road, dirt and footpath edge distances use 5 cm steps with zero at byte 80.
   const data = new Uint8Array(width * height * 4).fill(255)
-  function segment(ax: number, az: number, bx: number, bz: number, radius: number, channel: number, insetA = 0, insetB = 0) {
+  // Keep the walk continuous on through roads even where a long setback
+  // separates houses. Service drives use the existing wall-distance apron.
+  const frontage = new Uint8Array(width * height * 2)
+  function segment(ax: number, az: number, bx: number, bz: number, radius: number, channel: number, insetA = 0, insetB = 0, paved = false) {
     const dx = bx - ax, dz = bz - az, length2 = dx * dx + dz * dz
     if (!length2) return
     const reach = radius + (channel === 0 ? 6 : 1)
@@ -25,6 +28,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         const d = Math.sqrt((x - t * dx) ** 2 + (z - t * dz) ** 2) - radius + inset
         // Union before shading, so even the gutter follows the outside of intersections.
         const k = (j * width + i) * 4 + channel
+        if (paved && d < 3) frontage[k >> 1] = 255
         const encoded = channel === 1 ? d * 16 : 80 + d * 20
         data[k] = Math.min(data[k], Math.max(0, Math.round(encoded)))
       }
@@ -41,10 +45,11 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         if (r < 10) insets.set(point, 1.65 * (1 - THREE.MathUtils.smoothstep(r, 2, 10)))
       }
     }
+    const paved = highway === 'residential' || highway === 'secondary'
     const channel = ['track', 'path'].includes(highway) ? 2 : ['footway', 'steps', 'cycleway'].includes(highway) ? 3 : 0
     for (let i = 1; i < points.length; i++) {
       const [ax, , az] = points[i - 1], [bx, , bz] = points[i]
-      segment(ax, az, bx, bz, width / 2, channel, insets.get(points[i - 1]), insets.get(points[i]))
+      segment(ax, az, bx, bz, width / 2, channel, insets.get(points[i - 1]), insets.get(points[i]), paved)
     }
   }
   // A vertical wall triangle projects to a line. Its two edges from the first vertex cover it.
@@ -67,6 +72,45 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       }
     }
   }
+  // Project access strips from the base of each broad street-facing wall.
+  // Distances are estimates. Stop where another building intervenes or the
+  // slope becomes implausible for a driveway. R is the through road mask,
+  // G a signed distance with enough margin for clean joints after filtering.
+  for (let i = world.roofFloats; i < p.length; i += 9) {
+    for (let j = 0; j < 9; j += 3) {
+      const a = i + j, b = i + (j + 3) % 9
+      const top = i + (j + 6) % 9
+      if (Math.abs(p[a + 1] - p[b + 1]) > .05 || p[top + 1] < p[a + 1] + 1.8) continue
+      const length = Math.hypot(p[b]-p[a], p[b+2]-p[a+2])
+      if (length < 2.8 || length > 18) continue
+      const x = (p[a]+p[b])/2, z = (p[a+2]+p[b+2])/2
+      if (Math.hypot(x,z) < 70) continue
+      const nx = (p[a+2]-p[b+2])/length, nz = (p[b]-p[a])/length
+      let reach = 0
+      for (let t = .75; t <= 11; t += .5) {
+        const col = Math.round((x+t*nx-x0)*2), row = Math.round((z+t*nz-z0)*2)
+        if (row < 0 || row >= height || col < 0 || col >= width) break
+        const k = 4 * (row * width + col)
+        if (data[k+1] < 6) break
+        if (data[k] <= 80) { reach = t; break }
+      }
+      if (reach < 1.75 || Math.abs(world.field.sample(x,z)-world.field.sample(x+nx*reach,z+nz*reach)) > reach*.28) continue
+      const half = Math.min(length*.47, 2.5), radius = Math.ceil(2*(reach+half+1))
+      const cx = Math.round((x-x0)*2), cz = Math.round((z-z0)*2)
+      for (let row = Math.max(0,cz-radius); row <= Math.min(height-1,cz+radius); row++) {
+        for (let col = Math.max(0,cx-radius); col <= Math.min(width-1,cx+radius); col++) {
+          const u = col*.5 + x0 - x, v = row*.5 + z0 - z
+          const run = u*nx + v*nz
+          const inside = Math.min(half-Math.abs(u*nz-v*nx),run+.25,reach+.5-run)
+          const k = (row*width+col)*2+1
+          frontage[k] = Math.max(frontage[k],Math.min(255,Math.round(128+128*inside)))
+        }
+      }
+    }
+  }
+  const footways = new THREE.DataTexture(frontage, width, height, THREE.RGFormat)
+  footways.minFilter = footways.magFilter = THREE.LinearFilter
+  footways.needsUpdate = true
   const distances = new THREE.DataTexture(data, width, height)
   distances.minFilter = distances.magFilter = THREE.LinearFilter
   distances.needsUpdate = true
@@ -99,6 +143,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
     shader.uniforms.settMap = { value: pavers }
     shader.uniforms.settNormal = { value: paversNormal }
     shader.uniforms.turf = { value: turf }
+    shader.uniforms.footways = { value: footways }
     shader.uniforms.streetDistances = { value: distances }
     shader.uniforms.aggregate = { value: noise }
     shader.uniforms.carPoses = { value: cars }
@@ -107,13 +152,17 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       '#include <begin_vertex>', '#include <begin_vertex>\nstreetXZ = position.xz;')
     shader.fragmentShader = `
       varying vec2 streetXZ;
-      uniform sampler2D streetDistances;
+      uniform sampler2D streetDistances, footways;
       uniform sampler2D aggregate, turf;
       uniform sampler2D tarMap, tarNormal, settMap, settNormal;
       uniform vec4 streetGrid, carPoses[${cars.length}];
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
-      vec4 sampleGrid = texture2D(streetDistances, (streetXZ - streetGrid.xy) / streetGrid.zw);
+      vec2 gridUV = (streetXZ - streetGrid.xy) / streetGrid.zw;
+      vec4 sampleGrid = texture2D(streetDistances, gridUV);
+      vec2 front = texture2D(footways, gridUV).rg;
+      float pavedStreet = front.r;
+      float access = smoothstep(.47,.54,front.g);
       vec4 d = sampleGrid * 12.75 - 4.;
       float wall = sampleGrid.g * 255. / 16.;
       float aa = clamp(.5 * fwidth(d.r), .015, .45);
@@ -158,24 +207,38 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
                   * (1.-smoothstep(7.,10.,abs(p.y-centre)));
       float along = p.x + .31*max(0.,p.x+21.);
       float outskirts = smoothstep(67.,74.,length(p)) * (1.-haupt);
+      float publicWalk = pavedStreet * outskirts;
+      verge = max(verge, publicWalk * (1.-smoothstep(1.38-aa,1.38+aa,d.r)));
       // On open frontages the 40 cm aerial image includes house shadows and
       // blurred grass banks. Use its hue to retain the lawn/driveway split,
       // with fresh close-up texture underneath the footway's outer edge.
       if (outskirts > 0. && d.r > 0.) {
-        float reach = outskirts * (1.-smoothstep(5.,8.,d.r));
+        float detail = 1.-smoothstep(24.,63.,length(vViewPosition));
+        float reach = outskirts * max(detail,1.-smoothstep(5.,8.,d.r));
+        float signedEdge = textureGrad(aggregate,p/119.,dx/119.,dy/119.).r - .5;
         float turfSample = textureGrad(turf,p/2.7,dx/2.7,dy/2.7).r;
         float mottling = textureGrad(turf,p.yx/71.,dx.yx/71.,dy.yx/71.).r - .5;
         float grit = textureGrad(aggregate,p/13.,dx/13.,dy/13.).r - .5;
-        float greenery = ground.g - ground.r + .012*mottling;
-        float grass = smoothstep(.001,.028,greenery);
-        vec3 yard = mix(ground,vec3(.18,.162,.135),.67) * (.93 + .62*grit + .26*mottling);
+        float greenery = ground.g - ground.r + .004*mottling + .004*grit + .004*signedEdge;
+        float grass = smoothstep(.002,.021,greenery);
+        grass = max(grass,smoothstep(3.,7.,wall)) * (1.-access);
+        grass *= smoothstep(.7,1.1,wall + .36*signedEdge);
+        grass *= smoothstep(.0,.12,min(d.a,d.b));
+        vec3 yard = textureGrad(settMap,axes*p*.38,axes*dx*.38,axes*dy*.38).rgb;
+        yard *= vec3(1.02,1.3,1.54) * (.88 + .72*grit + .3*mottling + .24*signedEdge);
+        yard = mix(yard,vec3(.18,.16,.13),.18);
         vec3 turfColour = mix(vec3(.061,.098,.026),vec3(.146,.159,.05),clamp(.48+1.6*mottling,0.,1.));
-        turfColour *= .26 + 1.64*turfSample + .27*grit;
-        ground = mix(ground,mix(yard,turfColour,grass),reach);
+        turfColour *= .17 + 1.32*turfSample + .4*grit + .27*signedEdge;
+        // A thin line of bare earth at the transition keeps the planting
+        // separate from the concrete and suppresses pale bilinear fringes.
+        turfColour *= .74 + .26*smoothstep(.011,.026,greenery);
+        vec3 transition = mix(vec3(.107,.075,.039),turfColour,smoothstep(.35,.8,grass));
+        ground = mix(ground,mix(yard,transition,smoothstep(.33,.51,grass)),reach);
         // Let grass encroach on the paving beyond the public footway.
         float edgeNoise = .24*mottling + .10*grit;
-        verge *= 1. - reach * grass * smoothstep(1.38,1.79,d.r + edgeNoise);
+        verge *= 1. - reach * grass * smoothstep(1.38,1.5,d.r + .28*edgeNoise);
         verge *= mix(1.,1.-smoothstep(apron-.43,apron+.15,d.r+edgeNoise),reach);
+        verge = max(verge,access*outskirts);
       }
       vec2 relief = vec2(0.);
       float polish = 0.;
@@ -303,7 +366,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         // weathered concrete kerb, two staggered granite courses and a tar seal.
         // The channel is painted on the same triangles as the road so it
         // stays flush on steep, uneven grades and continues round side turns.
-        float approach = outskirts * village * (1.-square);
+        float approach = outskirts * max(pavedStreet, village) * (1.-square);
         if (approach > 0.) {
           float station = abs(tangent.x) > abs(tangent.y) ? p.x : p.y;
           float join = d.r + .012*fleck + .009*sand;
@@ -317,7 +380,40 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
           channel *= (1.-.52*seam) * (.49+.51*smoothstep(.0,.13,-join));
           float lip = smoothstep(-.32-aa,-.32+aa,join);
           float caulk = (1.-smoothstep(.005,.027+aa,abs(join+.32))) * min(1.,.026/aa);
-          vec3 binder = mix(asphalt,vec3(.062,.066,.071),.23) * (.83 + .1*section + .09*stain + .10*fleck);
+          vec3 binder = mix(asphalt,vec3(.062,.066,.071),.21) * (.88 + .13*section + .11*stain + .13*fleck);
+          // Frost opens seams where utilities have disturbed the road bed.
+          // Vary the extents within each parcel, keeping the saw cuts straight
+          // except for broken aggregate and a darker rim of brushed-on tar.
+          vec2 lot = mat2(.969,.247,-.247,.969) * p / vec2(11.,8.);
+          vec2 seed = fract(mat2(.774,.521,.428,.713) * floor(lot) + vec2(.413,.021));
+          vec2 site = (fract(lot)-.5) * vec2(11.,8.) - (seed-.5)*vec2(3.2,3.8);
+          float turn = .41*(seed.y-.5);
+          site = mat2(1.,turn,-turn,1.)*site;
+          vec2 trench = abs(site) - vec2(.78+2.15*seed.x,.29+.57*seed.y);
+          float cut = max(trench.x,trench.y) + .079*fleck + .036*sand + .043*stain;
+          if (abs(seed.x-seed.y) > .54) cut = 2.;
+          float borderTar = (1.-smoothstep(.007,.026+blur,abs(cut))) * min(1.,.026/blur);
+          float resurfaced = 1.-smoothstep(-blur,blur,cut);
+          float newTar = (.14+.33*seed.y)*resurfaced;
+          binder *= 1. - newTar - borderTar*(.38+.35*fleck);
+          polish += road * approach * (.33*resurfaced + .6*borderTar);
+          // A narrow repair appears in some wheel tracks. Its two sides
+          // follow the street and taper away unevenly at the ends.
+          float breakUp = .14*stain + .05*fleck + .03*sand;
+          float snake = join + 1.62 + .61*section + .31*repair + breakUp;
+          float hairline = 1.-smoothstep(.006,.021+blur,abs(snake));
+          float fissures = hairline * smoothstep(.10,.39,section+repair*.68) * min(1.,.024/blur);
+          binder *= 1. - .64*fissures*(1.-resurfaced);
+          // A fan of worn stones at driveway crossings reaches into the gutter.
+          float fan = smoothstep(-.94,-.34,join+.23*fleck+.32*repair) * access;
+          binder *= 1. + fan * (.13+.43*sand);
+          channel *= 1. - .25*fan;
+          // Grit and bits of dry plant matter lodge at the base of kerbs.
+          float trapped = smoothstep(-.26,-.04,join + .05*sand) * smoothstep(.19,.42,chip + .5*stain + .5*fleck);
+          channel = mix(channel,vec3(.132,.093,.041)*(.71+sand+repair),.79*trapped);
+          binder *= .9 + .17*smoothstep(.13,.74,wheel) + .29*chip + .18*sand;
+          binder *= 1. + .26*smoothstep(.21,.41,chip+.17*fleck);
+          binder = mix(binder,vec3(.17,.145,.108)*(.85+.5*wear),smoothstep(-.75,-.3,join)*.19*(1.+stain));
           asphalt = mix(asphalt,mix(binder,channel,lip) * (1.-.56*caulk),approach);
           relief *= 1. - .67*approach*lip;
 
@@ -330,7 +426,21 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
           float joint = smoothstep(.474,.5,bond) * (1.-smoothstep(.02,.13,footprint));
           vec3 curb = vec3(.194,.183,.165)*(.91+.71*wear-.28*dirty-.46*joint);
           curb *= .43+.57*smoothstep(.0,.075,join);
-          vec3 walk = cobble * mix(vec3(.91,.87,.82),vec3(.81,.72,.61),path);
+          // Kerb grit collects in the joints of the first paving courses.
+          float patina = smoothstep(-.14,.28,section + .18*repair + .12*stain);
+          vec3 mixStone = mix(vec3(.79,.76,.72),vec3(.84,.62,.52),patina);
+          vec3 walk = cobble * mix(vec3(.9,.85,.77),mixStone,path);
+          float dirtyJoint = 1.-smoothstep(.06,.17,scan.r+.019*chip);
+          walk *= 1. - dirtyJoint*.38 - .19*stain - .14*fleck;
+          float weeds = smoothstep(.02,.29,stain+.76*fleck+.37*chip);
+          float grassSeam = 1.-smoothstep(.00,.09,abs(join-1.39+.055*fleck+.03*sand));
+          walk = mix(walk,vec3(.055,.078,.018)*(.74+wear),.85*grassSeam*weeds);
+          float driveway = access*smoothstep(1.18,1.38,join);
+          float runoff = smoothstep(.9,1.31,join + .38*stain) * weeds;
+          walk *= 1. - .27*runoff*(1.-access)*dirtyJoint;
+          walk *= 1. - .16*access*smoothstep(.29,.72,front.g)*(1.-smoothstep(.8,1.,front.g));
+          float seamLine = (1.-smoothstep(.01,.038+.24*aa,abs(front.g-.5))) * smoothstep(1.28,1.38,join);
+          walk *= mix(vec3(1.),vec3(.78,.74,.72),driveway) * (1.-.52*seamLine);
           walk *= 1. + .17*section - .26*border - .46*(1.-smoothstep(.0,.095,abs(join-.19)));
           float moss = (1.-smoothstep(.05,.46,wall+.33*fleck+.16*sand))
                      * smoothstep(-.26,.32,stain + repair + .86*chip);
@@ -379,10 +489,10 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       }
     `)
   }
-  return streetEdges(world, data, noise, insets)
+  return streetEdges(world, data, noise, insets, frontage)
 }
 
-function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>) {
+function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>, frontage: Uint8Array) {
   const ground = terrainMesh(field)
   const { x0, z0, cols } = field.info
   const positions: number[] = [], colors: number[] = [], indices: number[] = [], uv: number[] = []
@@ -396,11 +506,11 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
         const [ax, , az] = p[i - 1], [bx, , bz] = p[i]
         const haupt = road.name === 'Hauptstraße' && ax >= -82 && ax < 10
         const outer = !haupt && Math.hypot(ax, az) > 70
-        if (outer && road.name !== 'Birkenfelder Straße' && road.name !== 'Würzburger Straße') continue
+        const simple = outer && road.name !== 'Birkenfelder Straße' && road.name !== 'Würzburger Straße'
         const length = Math.hypot(bx - ax, bz - az)
         // On the approaches use a simpler kerb profile and paint the gutter
         // directly on the terrain. Combine stones in pairs beyond the village core.
-        const n = outer && Math.hypot(ax, az) > 150 ? 1 : Math.ceil(length)
+        const n = simple || (outer && Math.hypot(ax, az) > 150) ? 1 : Math.ceil(length)
         const a = p[Math.max(0, i - 2)], b = p[Math.min(p.length - 1, i + 1)]
         const na = new THREE.Vector2(a[2] - bz, bx - a[0]).normalize().multiplyScalar(side)
         const nb = new THREE.Vector2(az - b[2], b[0] - ax).normalize().multiplyScalar(side)
@@ -416,7 +526,7 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
             const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * lip
             const z = az + (bz - az) * t + (na.y + (nb.y - na.y) * t) * lip
             const k = 4 * (Math.round((z - z0) * 2) * cols * 2 + Math.round((x - x0) * 2))
-            return data[k] >= 82 && data[k + 1] <= 192 && data[k + 3] >= 85
+            return (!simple || data[k + 1] > 8) && data[k] >= 82 && (outer || data[k + 1] <= 192) && data[k + 3] >= 85
           })
           if (!clear[1] || !clear[2] || !clear[3]) continue
           const drain = nextDrain <= 0 && span > .65
@@ -428,7 +538,14 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
             const start = positions.length / 3
             for (const s of [from, to]) {
               const t = (j + s / span) / n
-              const ramp = (clear[0] ? 1 : s / span) * (clear[4] ? 1 : 1 - s / span)
+              // Probe the public walk one metre behind the kerb. Adjacent runs
+              // share end heights so that driveway ramps join without a step.
+              const radiusAtEnd = ra + (rb-ra)*t + 1.
+              const u = ax + (bx-ax)*t + (na.x+(nb.x-na.x)*t)*radiusAtEnd
+              const v = az + (bz-az)*t + (na.y+(nb.y-na.y)*t)*radiusAtEnd
+              const mask = frontage[2*(Math.round((v-z0)*2)*cols*2 + Math.round((u-x0)*2))+1] ?? 0
+              const dropped = outer ? 1 - .72*THREE.MathUtils.smoothstep(mask,80,200) : 1
+              const ramp = dropped * (clear[0] ? 1 : s / span) * (clear[4] ? 1 : 1 - s / span)
               for (const [offset, lift, tone] of profile) {
                 const radius = ra + (rb - ra) * t + offset
                 const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * radius
@@ -444,7 +561,9 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
               indices.push(u - 1, u, v, u - 1, v, v - 1)
             }
           }
-          if (outer) {
+          if (simple) {
+            strip(0, span, [[0, -.015, .18], [.022, .078, .93], [.204, .022, .53]], 0x918b7f)
+          } else if (outer) {
             strip(.004, span - .004, [
               [0, -.01, .22], [.014, rise, .81], [.16, rise, 1], [.22, -.01, .32]
             ], 0x918b7f)
@@ -452,7 +571,9 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
             [0, -.015, .22], [.008, rise - .018, .56], [.027, rise, 1.15],
             [.158, rise, 1], [.18, rise - .012, .7], [.19, -.01, .38]
           ], haupt ? 0x858279 : 0x99968c)
-          if (drain) {
+          if (drain && simple) {
+            strip(.08, Math.min(.69, span), [[-.34,.017,.74],[-.015,.017,.82]], 0x504438)
+          } else if (drain) {
             // Keep ribs and slots on one surface so they cannot clip through each other on slopes.
             strip(0, span, [[-.35,.016,.8],[-.32,.016,.9],[-.31,.013,1],[-.04,.013,1],[-.03,.016,1],[0,.016,.9]], 0x594f45)
           } else if (!haupt && !outer) {
@@ -486,6 +607,11 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
       diffuseColor.rgb *= 1. + .62*grit + .26*stain;
       diffuseColor.rgb *= mix(vec3(1.),vec3(.73,.70,.58),silt);
       if (vMapUv.x >= 0. && vMapUv.y < 0.) diffuseColor.rgb *= 1. - .32*shade;
+      if (vMapUv.y > 0. && length(kerbXZ) > 74.) {
+        float gap = abs(fract(abs(vMapUv.x)+.013*grit+.5)-.5);
+        diffuseColor.rgb *= 1. - .57*(1.-smoothstep(.006,.023+size*.3,gap))*min(1.,.025/size);
+        diffuseColor.rgb *= 1. - .32*silt*(1.-smoothstep(.0,.062,vMapUv.y));
+      }
       if (vMapUv.x < 0. && vMapUv.y < -.04 && vMapUv.y > -.31) {
         float slot = smoothstep(.17,.26,abs(fract(vMapUv.x*16.)-.5));
         diffuseColor.rgb *= mix(1.,.09,slot);

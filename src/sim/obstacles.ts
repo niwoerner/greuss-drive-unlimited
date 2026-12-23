@@ -108,6 +108,11 @@ export function obstacles(solids: Footprint[]) {
       const s = Math.sin(car.heading), c = Math.cos(car.heading)
       const forward = nx*s - nz*c, right = nx*c + nz*s
       const normal = Math.min(0, car.u*forward + car.v*right)
+      // Ignore pressure from a held accelerator and keep the strongest
+      // impulse across the two sweeps and adjacent corner contacts.
+      if (normal < -1 && (!car.impact || car.ticks - car.impact.tick > 12 || -normal > car.impact.speed)) {
+        car.impact = { tick: car.ticks, speed: -normal, forward, right }
+      }
       car.u -= normal*forward
       car.v -= normal*right
       car.r = 0
@@ -119,8 +124,8 @@ export function obstacles(solids: Footprint[]) {
   }
 
   // Pull the camera forward if a house would hide the car.
-  function chaseDistance(car: Car) {
-    const hit = sweep(car.x,car.z,car.heading,-7*Math.sin(car.heading),7*Math.cos(car.heading),.55,.4)
+  function chaseDistance(car: Car, heading = car.heading) {
+    const hit = sweep(car.x,car.z,heading,-7*Math.sin(heading),7*Math.cos(heading),.55,.4)
     return hit.time * 7
   }
   return { blocked, resolve, chaseDistance, get contacts() { return contacts } }
