@@ -1,0 +1,58 @@
+// Exercise preview-only controls and shaders, which are absent from fixed captures.
+// Run with bun tools/check-drive.ts (same GREUSS_CHROME as bun run evaluate).
+import { strict as assert } from 'node:assert'
+import { chromium } from 'playwright-core'
+import { createServer } from 'vite'
+import { chromePath, viewport } from './capture.ts'
+
+const server = await createServer({ logLevel: 'error', server: { host: '127.0.0.1', port: 0 } })
+await server.listen()
+try {
+  const browser = await chromium.launch({
+    executablePath: chromePath(),
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+  })
+  try {
+    const page = await browser.newPage({ viewport })
+    page.setDefaultTimeout(120000)
+    const errors: string[] = []
+    page.on('pageerror', e => errors.push(e.message))
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+    await page.goto(server.resolvedUrls!.local[0] + '?drive&map')
+    const map = page.locator('section canvas')
+    await map.waitFor()
+    const box = (await map.boundingBox())!
+    // Near the Hauptstraße evaluation camera on this 700 by 600 m slice.
+    await page.mouse.click(box.x + box.width * 324 / 700, box.y + box.height * 382 / 600)
+    await map.waitFor({ state: 'hidden' })
+    assert.equal(await page.locator('section div').textContent(), 'Hauptstraße')
+    await page.waitForSelector('body[data-ready="1"]')
+    const key = page.keyboard
+    const waitSpeed = (target: number) => page.waitForFunction(n => {
+      const kmh = parseInt(document.querySelector('strong')!.innerText)
+      return n ? kmh >= n : kmh === 0
+    }, target)
+    await key.press('t')
+    await page.getByText('19:30', { exact: true }).waitFor()
+    await key.down('w')
+    await key.down('d')
+    await waitSpeed(6)
+    await key.up('d')
+    await key.up('w')
+    await key.down('Space')
+    await waitSpeed(0)
+    await key.up('Space')
+    await key.press('c')
+    await key.down('s')
+    await waitSpeed(8)
+    await key.up('s')
+    await key.press('r')
+    await waitSpeed(0)
+    assert.deepEqual(errors, [])
+    console.log('Drive preview passed: map, daylight, throttle, steering input, brakes, camera, reverse and reset')
+  } finally {
+    await browser.close()
+  }
+} finally {
+  await server.close()
+}

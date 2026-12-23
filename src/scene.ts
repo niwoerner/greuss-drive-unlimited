@@ -4,11 +4,12 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
 import { churchGrounds } from './churchGrounds.ts'
+import { parkedCar } from './parked.ts'
 import { horizon } from './horizon.ts'
 import { applySkylight } from './skylight.ts'
 import { carObject } from './coupe.ts'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
-import { terrainMesh } from './world/terrainMesh.ts'
+import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
 import { paintStreets } from './streets.ts'
 import { vegetation } from './vegetation.ts'
 
@@ -274,7 +275,23 @@ export function buildScene(world: World) {
   scene.add(sun, sun.target)
   const { terrain, turf, mesh } = terrainObject(world.field, world.orthophoto)
   const footprint = new THREE.Vector4()
-  const kerbs = paintStreets(world, terrain.material, turf, footprint)
+  // Estimated parking on paved setbacks. Fit each rigid car to the four tyre
+  // heights on the visible mesh and share the same contact shading as the coupé.
+  const cars = [footprint]
+  for (const [x, z, degrees, paint] of [
+    [-28.60, 77.55, 72, 0x303b45], [78.90, 94.85, 257, 0xb9b7af]
+  ]) {
+    const parked = parkedCar(world.clouds, paint)
+    const heading = degrees * Math.PI / 180
+    const c = Math.cos(heading), s = Math.sin(heading)
+    const [fl, fr, rl, rr] = [[-.778,-1.3],[.778,-1.3],[-.778,1.3],[.778,1.3]].map(([u,v]) =>
+      meshHeight(mesh, world.field, x + u*c - v*s, z + u*s + v*c))
+    parked.position.set(x, (fl + fr + rl + rr) / 4 - .01, z)
+    parked.rotation.set(Math.atan((fl + fr - rl - rr) / 5.2), -heading, Math.atan((fr + rr - fl - rl) / 3.112), 'YXZ')
+    scene.add(parked)
+    cars.push(new THREE.Vector4(x, z, c, s))
+  }
+  const kerbs = paintStreets(world, terrain.material, turf, cars)
   applySkylight(world, terrain.material, kerbs.material)
   scene.add(kerbs)
   scene.add(hauptstrasseDetails(world.field))

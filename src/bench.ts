@@ -262,11 +262,11 @@ const api = {
 }
 Object.assign(window, { greuss: api })
 
-setView(params.get('view') ?? 'chase-kirchplatz')
-render()
-document.body.dataset.ready = '1'
-
-if (params.has('drive')) {
+if (!params.has('drive')) {
+  setView(params.get('view') ?? 'chase-kirchplatz')
+  render()
+  document.body.dataset.ready = '1'
+} else {
   const { drive } = await import('./drive.ts')
   const { createRide } = await import('./ride.ts')
   const ride = createRide()
@@ -298,5 +298,6 @@ if (params.has('drive')) {
       chase()
     }
     render()
+    if (!document.body.dataset.ready) document.body.dataset.ready = '1'
   })
 }

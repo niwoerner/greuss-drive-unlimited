@@ -2,6 +2,12 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: parked hatchbacks (`parked`)
+
+**Kept.** Comparing [Hauptstraße in Street View](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.8140909,9.7644925&heading=268) with our empty street suggested adding parked cars for scale. Used an original hatchback in two colours, with tyre heights from the mesh and projected contact shade. The sites are estimates chosen from OSM road widths, LoD2 clearances and our own planting. No Google imagery in the world. The nearer car is partly cropped by the Hauptstraße camera.
+
+Versus 61698d6, Hauptstraße changed 9.473% and Würzburger Straße 0.496%. Draws 36 → 37, triangles 738,905 → 741,369, bytes unchanged at 5,096,313. Informational SwiftShader p50 598 → 633.3 ms and p95 1020.6 → 774.3 ms. No gated regressions. The driving preview skips the initial unused chase render. `bun tools/check-drive.ts` passed including start from map.
+
 ## 2026-12-23: village depth and handling (`village-depth`)
 
 **Kept.** Generic elevations looked identical and the land stopped abruptly. The façade shader now recesses openings by view angle, varies shutters and blinds and shades gutters and doors. Added 15 garden beds and three courtyard trees. In the intermediate `facades` run, Würzburger Straße changed 15.720%, Birkenfelder descent 5.684%, and triangles rose 721,477 → 730,937. Then packed plant contact shading in the existing turf texture and added a continuous, estimated landscape outside the survey. The new background is scenery only.
