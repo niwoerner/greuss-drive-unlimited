@@ -92,17 +92,20 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     }
   }
 
-  function spray(base: Vector3, direction: Vector3, size: number, color: THREE.Color) {
+  function spray(base: Vector3, direction: Vector3, size: number, color: THREE.Color, crownNormal?: Vector3) {
     const start = leaves.length / 3
-    const side = new Vector3().crossVectors(direction, up).normalize().applyAxisAngle(direction, random() * Math.PI).multiplyScalar(size * 0.53)
+    const width = crownNormal ? Math.min(size * (0.32 + random() * 0.26), 0.56) : size * 0.53
+    const side = new Vector3().crossVectors(direction, up).normalize().applyAxisAngle(direction, random() * Math.PI).multiplyScalar(width)
     const end = base.clone().addScaledVector(direction, size)
     for (const p of [base, end]) {
       for (const sign of [-1, 1]) {
         p.clone().addScaledVector(side, sign).toArray(leaves, leaves.length)
         color.toArray(colors, colors.length)
-        direction.clone().addScaledVector(side, sign / size).addScaledVector(up, p === end ? 0.85 : 0.2).normalize().toArray(normals, normals.length)
+        const normal = direction.clone().addScaledVector(side, sign / size).addScaledVector(up, p === end ? 0.85 : 0.2).normalize()
+        if (crownNormal) normal.lerp(crownNormal, 0.72).normalize()
+        normal.toArray(normals, normals.length)
       }
-      color.multiplyScalar(1.78)
+      color.multiplyScalar(crownNormal ? 1.35 : 1.78)
     }
     uvs.push(0, 0, 1, 0, 0, 1, 1, 1)
     cards.push(start, start + 1, start + 2, start + 2, start + 1, start + 3)
@@ -198,30 +201,37 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       wall.setMatrixAt(index, block.matrix)
       wall.setColorAt(index++, new THREE.Color(color))
     }
-    // Layer a dark evergreen core, spreading shoots and small flowers above
-    // the trailing ground cover. Keep a low fringe along the pavement.
-    for (let i = 0; i < length * 30; i++) {
-      const t = random(), d = random()
-      const base = start.clone().addScaledVector(along, t * length).addScaledVector(inward, 0.2 + d * (depth - 0.28))
-      base.y += height - 0.09 + t * rise
-      const mound = 0.67 + 0.26 * Math.sin(t * length * 3) + 0.16 * Math.cos(t * length * 5)
-      const size = crown * mound * (0.85 + 0.45 * random())
-      const dir = new Vector3(random() - 0.5, 0.8, random() - 0.5).normalize()
-      const color = new THREE.Color(tint).lerp(new THREE.Color(0x91a34b), 0.36 * mound)
-      if (d < 0.27) {
-        spray(base, dir, 0.22 + random() * 0.3, color.multiplyScalar(1.3))
-      } else {
-        spray(base, dir, size, color.clone().multiplyScalar(0.48 + random() * 0.52))
-        if (i % 2 === 0) {
-          base.addScaledVector(dir, size * 0.66)
-          dir.y = 0.2
-          spray(base, dir.normalize(), size * 0.55, color.multiplyScalar(0.75 + random() * 0.75))
-          if (random() < 0.23) {
-            base.addScaledVector(dir, size * 0.38)
-            spray(base, up.clone().addScaledVector(dir, 0.35).normalize(), 0.16, new THREE.Color(0xde6895))
+    // Fan shoots out from individual shrubs. Light each rounded crown as
+    // a whole so neighbouring cards don't alternate between sun and shade.
+    for (let s = 0; s < length;) {
+      const span = Math.min(length - s, 0.68 + random() * 0.95)
+      const peak = crown * (0.52 + random() * 0.49)
+      const green = new THREE.Color(tint).lerp(new THREE.Color(0x96a856), 0.22 + random() * 0.35)
+      const flowering = random() < 0.58
+      for (let i = 0; i < span * 26; i++) {
+        const u = random() * 2 - 1, v = random() * 2 - 1
+        const fringe = i % 4 === 0
+        const t = (s + span * (0.5 + u * (fringe ? 0.48 : 0.32))) / length
+        const d = fringe ? 0.26 : 0.2 + (depth - 0.24) * (0.54 + v * 0.32)
+        const base = start.clone().addScaledVector(along, t * length).addScaledVector(inward, d)
+        base.y += height - 0.09 + t * rise
+        const outward = along.clone().multiplyScalar(u).addScaledVector(inward, fringe ? -1 : v)
+        const normal = outward.clone().setY(1.4).normalize()
+        const dir = outward.clone().multiplyScalar(fringe ? 0.54 : 0.26).setY(1).normalize()
+        const size = fringe ? 0.39 + random() * 0.36 : peak * (0.82 + random() * 0.36 - 0.21 * u * u)
+        const color = fringe ? new THREE.Color(0x778b43) : green.clone()
+        spray(base, dir, size, color.clone().multiplyScalar(0.68 + random() * 0.38), normal)
+        if (!fringe && i % 3 !== 0) {
+          base.addScaledVector(dir, size * 0.65)
+          const tip = outward.setY(0.18 + random() * 0.72).normalize()
+          spray(base, tip, size * 0.48, color, normal)
+          if (flowering && random() < 0.32) {
+            base.addScaledVector(tip, size * 0.31)
+            spray(base, dir, 0.1 + random() * 0.1, new THREE.Color(0xd76e89), normal)
           }
         }
       }
+      s += span
     }
   }
   seed = oldSeed

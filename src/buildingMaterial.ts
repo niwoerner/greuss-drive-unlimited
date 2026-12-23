@@ -189,7 +189,7 @@ vec3 finishSurface(vec3 paint) {
   vec2 renderUV = p / 1.8 + .035*vec2(wash,cloud);
   float sand = texture2D(stucco,renderUV).g - .42;
   relief = (texture2D(stuccoNormal,renderUV).rg * 2. - 1.) * .52;
-  float lime = .98 + .17*wash + .085*cloud + .09*runoff + 1.27*sand;
+  float lime = .98 + .17*wash + .085*cloud + 1.27*sand;
   if (vFacade.w < 0.0 && vFacade.w > -1.5) {
     // Kirchplatz 4-002: broken grey margins near the foot of the limewash.
     float splash = vSurface.z - 0.82*wash - 0.49*cloud - 0.16*runoff - 0.18*sand;
@@ -208,7 +208,10 @@ vec3 finishSurface(vec3 paint) {
   vec2 seam = abs(fract(block + 0.5) - 0.5) * vec2(0.72,0.27);
   float joint = boxMask(seam, vec2(0.36,0.006), aa) + boxMask(seam, vec2(0.006,0.135), aa);
   vec3 wall = mix(stone * (1.0 - 0.23*joint), paint, smoothstep(plinth-aa.y, plinth+aa.y, uv.y));
-  wall *= lime * (0.56 + 0.44 * smoothstep(0.0, 0.72, grade + 0.22*cloud + 0.15*wash));
+  // Splash follows the pavement. Rough patches retain more moisture after rain.
+  float damp = smoothstep(-.15,.42, wash + .55*cloud + .32*runoff - .45*sand);
+  float splash = damp * (1. - smoothstep(.04, .48 + .76*damp, grade));
+  wall *= lime * (1. - .32*exp(-max(grade,0.)*6.) - vec3(.21,.23,.26)*splash);
   if (vFacade.w < -1.5) {
     // One texel per opening, shared with the geometry. Keep the original
     // LoD2 shell intact for geography, picking and the closed shadow caster.
@@ -224,10 +227,14 @@ vec3 finishSurface(vec3 paint) {
     if (cut.z > 0.0) {
       vec2 shadow = abs(uv - cut.xy + vec2(0.035,0.065)) - cut.zw;
       wall *= 0.72 + 0.28*smoothstep(0.08,0.29,length(max(shadow,0.0)));
-      float streak = exp(-abs(d.x-0.07)*13.0) * exp(-max(d.y,0.0)*1.6);
-      if (uv.y < cut.y-cut.w) wall *= 1.0 - 0.19*streak;
+      // Water leaves the projecting sill at its ends, then fans out as it falls.
+      float drop = cut.y - cut.w - uv.y;
+      if (drop > 0.) {
+        float edge = abs(d.x - .11 + .045*cloud);
+        float streak = exp(-edge/(.045 + .075*drop) - 2.1*drop);
+        wall *= 1. - (.08 + .32*damp)*streak;
+      }
     }
-    wall *= 1.0 - 0.19*exp(-abs(grade-0.12)*3.0);
     float roof = eave;
     if (grid.w > 0.0) roof += grid.w * min(uv.x/grid.z,(width-uv.x)/(width-grid.z));
     return wall * (0.47 + 0.53*smoothstep(0.0,0.65,roof-uv.y));

@@ -2,6 +2,14 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: sunlight under the balcony (`courtyard-light`)
+
+**Kept.** The timber deck looked detached because only the building shell blocked the sun. In `overhangs`, letting trim that projects more than 20 cm cast shadows changed 1.553% of Hauptstraße and added 17,138 shadow triangles. The deck now shades the drive and the gate shades the pavement. Compared two sunlight strengths at 15:00 and kept 3.15 over 3.55 to preserve detail on the shaded church approach.
+
+Replaced uniform plaster streaks with runoff at sill ends and patchy splash near grade. Grouped garden shoots into individual crowns with softer leaf lighting (104 fewer triangles). Against `3269724`, the combined pass changed 3.451% of Hauptstraße, 2.094% of the church approach and 0.855% of Kirchplatz. All eight PNGs repeated exactly. Driving, geography, thresholds and world bytes (4,676,313) stayed unchanged.
+
+Draws rose from 34 to 36 and triangles from 683,410 to 700,444. SwiftShader p50 fell from 2,395.4 to 2,278.4 ms while p95 rose from 2,873.2 to 3,136.9 ms. No hardware measurement.
+
 ## 2026-12-23: Hauptstraße at eye level (`haupt-reality`)
 
 **Kept locally for review.** Repeated windows and bare road edges made individual houses hard to recognize. Used July 2022 Street View at [Hauptstraße 6](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.8140909,9.7644925&heading=268) and Hauptstraße 1 as visual references for twelve elevations and five planted frontages. Dimensions are estimates. The exact Kirchplatz and Birkenfelder descent cameras had no imagery.

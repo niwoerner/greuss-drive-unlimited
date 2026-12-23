@@ -25,6 +25,7 @@ export function kirchplatzTrim(
   const pos: number[] = [],
     colors: number[] = [],
     pane: number[] = [],
+    projecting: number[] = [],
     indices: number[] = []
   const color = new THREE.Color()
   const roads = world.roads.flatMap((r) => r.points).filter(([x, , z]) => x * x + z * z < 95 * 95)
@@ -60,7 +61,10 @@ export function kirchplatzTrim(
         colors.push(color.r * shade, color.g * shade, color.b * shade)
       }
       pane.push(0, 0, glass, 1, 0, glass, 1, 1, glass, 0, 1, glass)
-      indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
+      // Only eaves, balconies and other deep projections resolve beyond
+      // the sun map's filter radius. Keep recessed joinery out of that pass.
+      const batch = glass === 0 && Math.max(a[2], b[2], c[2], d[2]) > 0.2 ? projecting : indices
+      batch.push(k, k + 1, k + 2, k, k + 2, k + 3)
     }
     // Open-backed trim, from the wall or the bottom of the recess to its lip.
     const trim = (tint: number, x: number, y: number, w: number, h: number, back: number, out: number) => {
@@ -500,8 +504,9 @@ export function kirchplatzTrim(
   mesh.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   mesh.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   mesh.setAttribute('pane', new THREE.Float32BufferAttribute(pane, 3))
-  mesh.setIndex(indices)
+  mesh.setIndex(indices.concat(projecting))
   mesh.computeVertexNormals()
+  mesh.setDrawRange(0, indices.length)
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.72 })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.paneSky = { value: world.clouds }
@@ -565,5 +570,12 @@ export function kirchplatzTrim(
   const trim = new THREE.Mesh(mesh, material)
   trim.name = 'Kirchplatz inferred joinery'
   trim.receiveShadow = true
+  const overhangs = new THREE.BufferGeometry()
+  overhangs.attributes = mesh.attributes
+  overhangs.setIndex(mesh.index)
+  overhangs.setDrawRange(indices.length, projecting.length)
+  const extensions = new THREE.Mesh(overhangs, material)
+  extensions.castShadow = extensions.receiveShadow = true
+  trim.add(extensions)
   return { trim, openings }
 }

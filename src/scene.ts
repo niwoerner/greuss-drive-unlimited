@@ -199,8 +199,8 @@ function hauptstrasseDetails(field: Heightfield) {
 export function buildScene(world: World) {
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2(0xc9d9ee, 0.00072)
-  scene.add(new THREE.HemisphereLight(0xe3efff, 0xa4937b, 1.78))
-  const sun = new THREE.DirectionalLight(0xfff1db, 2.28)
+  scene.add(new THREE.HemisphereLight(0xd2e7ff, 0xb8a28f, 1.45))
+  const sun = new THREE.DirectionalLight(0xfff2de, 3.15)
   sun.userData.dir = new THREE.Vector3()
   world.clouds.colorSpace = THREE.SRGBColorSpace
   world.clouds.wrapS = THREE.RepeatWrapping
