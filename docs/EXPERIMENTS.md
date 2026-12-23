@@ -194,3 +194,9 @@ Hypothesis — straight trunks, flat sprays and foliage passing through walls br
 ## 2026-12-23 · village-light
 
 Hypothesis — shaded streets lose texture and houses read as empty at dusk. Adjust sky fill and colour response, add a solar disc and angle-dependent glazing. Give each room a stable light threshold, with blinds and window bars masking the emission. Inspected 14 angles and times including 21:30 on Würzburger Straße, where lit rooms became visible without illuminating whole walls. The 15:00 comparison flagged 0.209% on that street. Keep. Draws 45 → 45 and triangles 822,589 → 822,589. The room lights are inferred and do not cast light on the pavement.
+
+## 2026-12-23 · terrain-cull
+
+Hypothesis — reject invisible heightfield spans before submitting them to the GPU. Keep full geometry for reflection probes. All eight PNGs compared byte-identically, draws unchanged at 45, triangles 822,589 → 704,813. Keep. This measures submitted geometry only.
+
+Preview-only night pass — checked both camera modes and a nearby wall. The initial beam left a concentrated pool close to the car. Redistributed its projected intensity down the road and added the raised right shoulder, a shadow map and dim tail lights. Checked 21:30 and 22:00 again. Keep both new T presets. One projector approximates both lamps. The daylight benchmark does not include its nighttime shadow cost.

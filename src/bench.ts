@@ -4,6 +4,7 @@
 import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import viewpoints from '../evals/viewpoints.json'
+import { terrainVisibility } from './visibility.ts'
 import { buildScene, loadWorld, sunDirection } from './scene.ts'
 import { advance, createCar } from './sim/car.ts'
 import { lonLatToUtm, utmToGame } from './world/coords.ts'
@@ -14,6 +15,7 @@ const deg = Math.PI / 180
 
 const world = await loadWorld(`${import.meta.env.BASE_URL}${params.get('world') ?? 'world'}`)
 const { scene, sun, fill, backdrop, car: carMesh, footprint, mesh } = buildScene(world)
+const cullTerrain = terrainVisibility((scene.getObjectByName('terrain') as THREE.Mesh).geometry)
 // Resolve edges in linear light before mapping the scene to the display.
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
 renderer.setPixelRatio(1)
@@ -115,6 +117,7 @@ function render() {
       sun.shadow.autoUpdate = false
       sun.shadow.needsUpdate = true
       backdrop.visible = false
+      cullTerrain()
       probe.update(renderer, scene)
       backdrop.visible = true
       sun.shadow.autoUpdate = true
@@ -122,6 +125,7 @@ function render() {
     }
     footprint.set(car.x, car.z, Math.cos(car.heading), Math.sin(car.heading))
   }
+  cullTerrain(camera)
   renderer.setRenderTarget(frame)
   renderer.render(scene, camera)
   viewSun.copy(sun.userData.dir).transformDirection(camera.matrixWorldInverse)
@@ -279,6 +283,8 @@ if (!params.has('drive')) {
   const wheels = createWheelMotion(carMesh)
   const { createLamps } = await import('./lamps.ts')
   const lamps = createLamps(carMesh)
+  const { lowBeams } = await import('./headlights.ts')
+  const lights = lowBeams(scene, carMesh)
   if (hdr && !params.has('noTemporal')) {
     const { temporalResolve } = await import('./temporal.ts')
     temporal = temporalResolve(camera, finish)
@@ -293,7 +299,8 @@ if (!params.has('drive')) {
     placeCarMesh()
     const suspension = ride(car, carMesh, dt, motion)
     wheels(car, dt, suspension)
-    lamps(car, braking)
+    lights(sun.userData.dir.y)
+    lamps(car, braking, sun.userData.dir.y)
     // A stationary car may only draw once after a brake light transition.
     if (!car.ticks || Math.abs(car.u) < .1 || carMesh.visible === firstPerson) temporal?.reset()
     carMesh.visible = !firstPerson

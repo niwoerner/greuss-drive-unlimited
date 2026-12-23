@@ -18,7 +18,7 @@ export function createLamps(mesh: THREE.Group) {
         '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vLens * lampEmission;')
     }
     part.material.needsUpdate = true
-    return { mask, set: (on: boolean) => emission.value.copy(light).multiplyScalar(on ? 1 : 0) }
+    return { mask, set: (level: number) => emission.value.copy(light).multiplyScalar(level) }
   }
   const brake = circuit('lamp', new THREE.Vector3(3.2, .035, .012))
   brake.mask.fill(.32, brakeStart, guideStart)
@@ -27,8 +27,8 @@ export function createLamps(mesh: THREE.Group) {
   const reverse = circuit('metal', new THREE.Vector3(2.4, 2.6, 2.8))
   reverse.mask.fill(1, reverseStart, reverseEnd)
 
-  return (car: Car, braking: boolean) => {
-    brake.set(braking)
-    reverse.set(car.u < -.1)
+  return (car: Car, braking: boolean, elevation: number) => {
+    brake.set(braking ? 1 : .15 * (1 - THREE.MathUtils.smoothstep(elevation,-.02,.115)))
+    reverse.set(Number(car.u < -.1))
   }
 }

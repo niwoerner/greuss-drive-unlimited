@@ -13,7 +13,7 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
   const controls = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyR', 'KeyC', 'KeyT']
   const hud = document.createElement('div')
   hud.style.cssText = 'position:fixed;top:14px;left:14px;padding:8px 12px;border-radius:6px;color:white;background:#101820bd;font:13px system-ui'
-  const times = ['08:00', '15:00', '19:30', '20:45']
+  const times = ['08:00', '15:00', '19:30', '20:45', '21:30', '22:00']
   let time = new URLSearchParams(location.search).get('time') ?? '15:00'
   const clock = document.createElement('span')
   clock.textContent = time
