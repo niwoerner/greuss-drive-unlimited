@@ -15,12 +15,25 @@ bun run survey:capture --street Hauptstraße --limit 20
 bun run survey:capture --id DEBY_LOD2_433976-10
 bun run survey:capture --primary --all
 bun run survey:capture --all
+bun tools/survey/game-openings.ts
 bun tools/survey/dashboard-smoke.ts
 ```
 
 The CLI uses Chrome, optionally selected with GREUSS_CHROME. Use `--software` for SwiftShader. Captures use the existing benchmark API at 15:00, without the car. A horizontal field of view is converted to the corresponding vertical angle for a 960 × 720 frame. The camera sits 2.5 m above the game heightfield. WebP previews under `.cache/survey/captures/` are for visual review. Compression and the local GPU make these unsuitable for pixel regression tests.
 
 Rerunning skips existing frames matching the world hash, viewport, time and game camera. Use `--force` when renderer code changes without a new world hash. The dashboard reads the index on page load. Refresh after bulk capture. The smoke check verifies all eligible frame keys and dimensions, opens the local dashboard, exercises filtering, gallery, cached game images, local photo switching and mobile layout, and rejects non-local requests. It needs a complete local capture set and aerial tiles.
+
+## Comparing reference photographs and game views
+
+**Has photo evidence** filters buildings with a registered photograph or recording and selects an observed façade. A mapped OSM entrance alone does not count. **Game discrepancies** focuses on photographed walls with a manual review of the corresponding game capture. Each entry in `data/survey/comparisons.json` identifies the observed attribute, photo source, façade and confidence, together with the renderer revision and compiled world hash. The dashboard retrieves the dated observation and credit from those keys. These comparisons describe visual differences from the recorded evidence. Lighting, weather, camera angle, occlusion and renovations can change appearances. Missing comparisons do not imply agreement.
+
+**Measured openings** selects walls with calibrated photo boxes. Turquoise rectangles mark these estimates on the elevation and game image. Select **Game masks** to compare dashed pink model openings on either view. [Hauptstraße 3](http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_433898-1) is a useful check on window heights. Both overlays use metres from the start of the selected wall and height above its LoD2 ground. Neither overlay hides openings behind obstructions.
+
+`data/survey/game-openings.json` is a separate **synthetic diagnostic**. Its inferred rectangles are excluded from architectural evidence, modelling and quality scores. Regenerate with `bun tools/survey/game-openings.ts` against the local Vite server. This reads the renderer material on a temporary geometry, uses the actual joinery cut texture, and reconstructs nominal rectangles using the shader layout and recessed-opening grid. Mixed spans combine several systems. The extraction verifies the world and material source hash. Review the formulas and revision before regenerating against a changed renderer.
+
+A wall must be covered by renderer spans from the same LoD2 ID within 8 cm of its line, with no gaps larger than 8 cm. Unmatched spans, the separate church model, trim without cut masks, some small painted details and occlusion are outside this diagnostic. The masks represent the designed dimensions before clipping at the terrain, roof or edge of a cell. An empty set cannot establish a blank wall.
+
+**Opening offsets** selects walls where at least one measured centre is farther from every synthetic centre than its supplied uncertainty. This conservative comparison ignores type, size and correspondence. Several photographic boxes can share the same nearest mask. A small distance alone does not validate the layout. Use **Annotate** to open the editor for this wall or **3D shell** to inspect the LoD2 geometry and photographic estimates.
 
 ## Interpreting QA
 

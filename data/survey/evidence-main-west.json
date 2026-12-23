@@ -1,0 +1,74 @@
+{
+  "sources": {
+    "mly-main-3914430055339817": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=3914430055339817",
+      "date": "2017-08-20"
+    },
+    "mly-main-809787363306815": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=809787363306815",
+      "date": "2017-10-27"
+    },
+    "mly-main-318270953238145": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=318270953238145",
+      "date": "2017-10-27"
+    },
+    "mly-main-340992344340835": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=340992344340835",
+      "date": "2017-10-27"
+    },
+    "mly-main-1119985175142773": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=1119985175142773",
+      "date": "2017-10-27"
+    }
+  },
+  "observations": [
+    {"source":"mly-main-3914430055339817","facadeId":"DEBY_LOD2_428500-2","attribute":"facadeColour","value":"Pale green","confidence":"medium"},
+    {"source":"mly-main-3914430055339817","facadeId":"DEBY_LOD2_428500-2","attribute":"garden","value":"Dense shrubs behind a low stone retaining wall","confidence":"medium"},
+    {"source":"mly-main-3914430055339817","facadeId":"DEBY_LOD2_428500-2","attribute":"shutters","value":"White shutter on gable window","confidence":"medium"},
+    {"source":"mly-main-3914430055339817","facadeId":"DEBY_LOD2_428500-2","attribute":"roofMaterial","value":"Red-brown tiles","confidence":"medium"},
+    {"source":"mly-main-3914430055339817","facadeId":"DEBY_LOD2_428500-18","attribute":"facadeColour","value":"Pale green","confidence":"medium"},
+    {"source":"mly-main-3914430055339817","facadeId":"DEBY_LOD2_428500-18","attribute":"windowLayout","value":"At least three upper openings with brown surrounds","confidence":"medium"},
+    {"source":"mly-main-3914430055339817","facadeId":"DEBY_LOD2_428500-18","attribute":"gutters","value":"Dark pipe at inside corner","confidence":"medium"},
+    {"source":"mly-main-3914430055339817","facadeId":"DEBY_LOD2_428500-18","attribute":"chimneys","value":"Single visible chimney above ridge","confidence":"medium"},
+    {"source":"mly-main-809787363306815","facadeId":"DEBY_LOD2_428501-1","attribute":"roofFeatures","value":"Two skylights in street-facing roof slope","confidence":"medium"},
+    {"source":"mly-main-809787363306815","facadeId":"DEBY_LOD2_428501-1","attribute":"garageDoors","value":"Broad white door with glazed upper strip and adjacent narrower light door","confidence":"medium"},
+    {"source":"mly-main-809787363306815","facadeId":"DEBY_LOD2_428501-1","attribute":"roofMaterial","value":"Orange-red tiles","confidence":"medium"},
+    {"source":"mly-main-809787363306815","facadeId":"DEBY_LOD2_428501-1","attribute":"fences","value":"Galvanised wire mesh panels on a raised concrete base","confidence":"medium"},
+    {"source":"mly-main-318270953238145","facadeId":"DEBY_LOD2_428502-4","attribute":"facadeColour","value":"Pale yellow brick","confidence":"medium"},
+    {"source":"mly-main-318270953238145","facadeId":"DEBY_LOD2_428502-4","attribute":"finish","value":"Regular exposed masonry courses","confidence":"medium"},
+    {"source":"mly-main-318270953238145","facadeId":"DEBY_LOD2_428502-4","attribute":"windowLayout","value":"Two pairs of white windows below a small square attic opening","confidence":"medium"},
+    {"source":"mly-main-318270953238145","facadeId":"DEBY_LOD2_428502-4","attribute":"garden","value":"Shrubs outside lower windows","confidence":"medium"},
+    {"source":"mly-main-318270953238145","facadeId":"DEBY_LOD2_428502-4","attribute":"roofMaterial","value":"Red-orange tiles","confidence":"medium"},
+    {"source":"mly-main-809787363306815","facadeId":"DEBY_LOD2_428502-10","attribute":"windowLayout","value":"Two rows of narrow windows, at least three above","confidence":"medium"},
+    {"source":"mly-main-809787363306815","facadeId":"DEBY_LOD2_428502-10","attribute":"finish","value":"Pale exposed brickwork","confidence":"medium"},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"facadeColour","value":"White","confidence":"medium"},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"windowLayout","value":"Three windows each on two floors","confidence":"medium"},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"roofFeatures","value":"Three small pitched dormers with tan frames and dark cladding","confidence":"medium"},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"chimneys","value":"Single prominent grey chimney near left end","confidence":"medium"},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"roofMaterial","value":"Dark red pitched roof","confidence":"medium"},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"trim","value":"Dark window frames","confidence":"medium"},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[913,291,14.241,8.013],[1165,286,0,7.999],[1166,410,0,-0.11],[913,402,14.241,0.358]],"corners":[[950,298],[973,298],[973,322],[950,322]],"uncertaintyM":1.2},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[913,291,14.241,8.013],[1165,286,0,7.999],[1166,410,0,-0.11],[913,402,14.241,0.358]],"corners":[[1009,296],[1031,296],[1031,321],[1009,321]],"uncertaintyM":1.2},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[913,291,14.241,8.013],[1165,286,0,7.999],[1166,410,0,-0.11],[913,402,14.241,0.358]],"corners":[[1073,296],[1096,296],[1096,318],[1073,318]],"uncertaintyM":1.2},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[913,291,14.241,8.013],[1165,286,0,7.999],[1166,410,0,-0.11],[913,402,14.241,0.358]],"corners":[[952,347],[973,347],[973,370],[952,370]],"uncertaintyM":1.2},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[913,291,14.241,8.013],[1165,286,0,7.999],[1166,410,0,-0.11],[913,402,14.241,0.358]],"corners":[[1010,346],[1033,346],[1033,369],[1010,369]],"uncertaintyM":1.2},
+    {"source":"mly-main-340992344340835","facadeId":"DEBY_LOD2_428503-2","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[913,291,14.241,8.013],[1165,286,0,7.999],[1166,410,0,-0.11],[913,402,14.241,0.358]],"corners":[[1073,346],[1097,346],[1097,368],[1073,368]],"uncertaintyM":1.2},
+    {"source":"mly-main-1119985175142773","facadeId":"DEBY_LOD2_428761-1","attribute":"finish","value":"Weathered vertical board doors and exposed block at left","confidence":"low"},
+    {"source":"mly-main-1119985175142773","facadeId":"DEBY_LOD2_428761-1","attribute":"roofMaterial","value":"Weathered orange tiles","confidence":"low"}
+  ]
+}

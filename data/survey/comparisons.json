@@ -213,13 +213,6 @@
       "confidence": "low"
     },
     {
-      "facadeId": "DEBY_LOD2_428502-10",
-      "source": "mly-main-1954614114687209",
-      "attribute": "roofFeatures",
-      "game": "The visible road-facing pitch has continuous red tiles without a skylight.",
-      "confidence": "low"
-    },
-    {
       "facadeId": "DEBY_LOD2_434393-9",
       "source": "mly-main-942906399827389",
       "attribute": "doors",

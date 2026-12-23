@@ -1,4 +1,6 @@
 import { openingAttributes, type Observation } from './architecture-photo'
+import type { Comparison, Review } from './model'
+import { nearestMask, type GameWall, type GameLayout } from './qa-layout'
 import type { Evidence } from './architecture-photo.ts'
 import type { RoofCheck } from './roof-check'
 import type { Architecture } from './architecture.ts'
@@ -10,8 +12,6 @@ import { aerial, elevation, loadGame, outline, openingOverlay, render, type Open
 
 type Building = SurveyBuilding & { architecture: Architecture, qa: SurveyQA, roofCheck?: RoofCheck }
 type Report = ReturnType<typeof qaReport>
-type Review = { facadeId: string, source: string, attribute: string, game: string, confidence: 'medium' | 'low' }
-type Comparisons = { rendererRevision: string, worldHash: string, comparisons: Review[] }
 const sources = Object.assign({}, ...Object.values(
   import.meta.glob<Evidence>('/data/survey/evidence*.json', {eager: true, import: 'default'})
 ).map(group => group.sources)) as Evidence['sources']
@@ -65,7 +65,7 @@ function credit(id: string) {
   return el
 }
 
-function showRecords(b: Building, f: Front, missing: Missing[], reviews: Review[], revision: string) {
+function showRecords(b: Building, f: Front, missing: Missing[], reviews: Comparison[], revision: string, wall?: GameWall) {
   const { lod2, roofColour, observations, osm } = b.architecture
   const { quality, importance, groundGapM, roadInsideM, osmCoverage, flags } = b.qa
   const { functionClass, roofShape, eavesY, planes } = lod2.value
@@ -95,6 +95,11 @@ function showRecords(b: Building, f: Front, missing: Missing[], reviews: Review[
       : typeof o.value === 'string' ? o.value : JSON.stringify(o.value)
     const p = node('p')
     p.append(node('b', o.attribute + ' · ' + o.confidence), node('br'), value, node('br'), credit(o.source))
+    if (wall && isOpening(o)) {
+      const d = nearestMask(o.value, wall)
+      if (d !== null) p.append(node('br'), node('b', 'Nearest game centre ' + metres(d) +
+        (d > o.value.uncertaintyM ? ' · exceeds uncertainty' : ' · within uncertainty')))
+    }
     $('evidence').append(p)
   }
   const panel = $('discrepancies')
@@ -113,6 +118,7 @@ function showRecords(b: Building, f: Front, missing: Missing[], reviews: Review[
     panel.append(article)
   }
   data('checks', [
+    ...(wall ? [['Synthetic game openings', wall.openings.length + ' · ' + wall.source] as [string, string]] : []),
     ['Visual importance', importance + ' / 100'], ['Evidence quality', quality + ' / 100'],
     ['Median |DOM20 − roof|', b.roofCheck?.value ? metres(b.roofCheck.value.medianAbsoluteM) : 'Insufficient samples'],
     ['Raised areas to review', b.roofCheck?.value ? String(b.roofCheck.value.raisedRegions.length) : 'Unknown'],
@@ -138,25 +144,32 @@ function showRecords(b: Building, f: Front, missing: Missing[], reviews: Review[
     $('flags').append(p)
   }
   if (!flags.length && !missing.length) $('flags').textContent = 'No automated flags.'
-  $('source').textContent = JSON.stringify({building: b, facade: f, nearbyCandidates: missing, rendererRevision: revision, reviews}, null, 2)
+  $('source').textContent = JSON.stringify({building: b, facade: f, nearbyCandidates: missing, rendererRevision: revision, syntheticGameLayout: wall, reviews}, null, 2)
 }
 
 async function start() {
-  const [buildings, facades, report, comparisons, cache] = await Promise.all([
+  const [buildings, facades, report, comparisons, layout, cache] = await Promise.all([
     json<Building[]>('data/survey/buildings.json'), json<Front[]>('data/survey/facades.json'),
-    json<Report>('data/survey/qa.json'), json<Comparisons>('data/survey/comparisons.json'),
+    json<Report>('data/survey/qa.json'), json<Review>('data/survey/comparisons.json'),
+    json<GameLayout>('data/survey/game-openings.json'),
     json<CaptureIndex>(cachePath + '/index.json').catch(() => undefined)
   ])
   const fronts = new Map(facades.map(f => [f.id, f]))
   const byId = new Map(buildings.map(b => [b.id, b]))
   const captured = new Set(facades.filter(f => cache && matches(cache, report.worldHash) && cache.frames[f.id] === frameKey(f)).map(f => f.id))
   const capturedIds = new Set(facades.filter(f => captured.has(f.id)).map(f => f.buildingId))
-  const photos = new Set<string>(), measured = new Set<string>()
+  const gameWalls = layout.worldHash === report.worldHash && layout.rendererRevision === comparisons.rendererRevision
+    ? layout.facades : {}
+  const photos = new Set<string>(), measured = new Set<string>(), misaligned = new Set<string>()
   for (const b of buildings) for (const o of b.architecture.observations) {
     if (Object.hasOwn(sources, o.source)) photos.add(o.facadeId)
-    if (isOpening(o)) measured.add(o.facadeId)
+    if (isOpening(o)) {
+      measured.add(o.facadeId)
+      const wall = gameWalls[o.facadeId]
+      if (wall && (nearestMask(o.value, wall) ?? 0) > o.value.uncertaintyM) misaligned.add(o.facadeId)
+    }
   }
-  const findings = new Map<string, Review[]>()
+  const findings = new Map<string, Comparison[]>()
   if (comparisons.worldHash === report.worldHash) {
     for (const r of comparisons.comparisons) findings.set(r.facadeId, [...(findings.get(r.facadeId) ?? []), r])
   }
@@ -187,7 +200,7 @@ async function start() {
   let index = 0, page = 0
   const pageSize = 25
   const overlay = $<HTMLInputElement>('overlay'), photo = $<HTMLInputElement>('photo')
-  const openings = $<HTMLInputElement>('openings')
+  const openings = $<HTMLInputElement>('openings'), masks = $<HTMLInputElement>('masks')
   let imageUrl = '', diagram = false
   const searchText = new Map(buildings.map(b => [b.id, normalize([b.id, ...b.architecture.lod2.value.addresses,
     mainStreet(b), ...b.facadeIds.flatMap(id => [id, fronts.get(id)!.street])].join(' '))]))
@@ -240,6 +253,7 @@ async function start() {
       case 'photo': return b.facadeIds.some(id => photos.has(id))
       case 'unverified': return !b.facadeIds.some(id => photos.has(id))
       case 'openings': return b.facadeIds.some(id => measured.has(id))
+      case 'misaligned': return b.facadeIds.some(id => misaligned.has(id))
       case 'comparison': return b.facadeIds.some(id => findings.has(id))
       case 'conflict': return b.qa.flags.some(f => f.endsWith('-disagreement'))
       case 'missing': return missing.has(b.id)
@@ -281,8 +295,18 @@ async function start() {
     host.replaceChildren()
     const building = byId.get(f.buildingId)!
     const boxes = building.architecture.observations.filter(o => o.facadeId === f.id).filter(isOpening).map(o => o.value)
-    openings.parentElement!.hidden = true
+    const synthetic = gameWalls[f.id]?.openings
+    openings.parentElement!.hidden = masks.parentElement!.hidden = true
     function addBoxes(flat?: ReturnType<typeof elevation>) {
+      if (synthetic?.length) {
+        masks.parentElement!.hidden = false
+        $('maskCount').textContent = synthetic.length + (synthetic.length === 1 ? ' game mask' : ' game masks')
+        const canvas = node('canvas')
+        canvas.id = 'synthetic'
+        canvas.hidden = !masks.checked
+        openingOverlay(canvas, f, building.ground, synthetic, flat, true)
+        host.append(canvas)
+      }
       if (!boxes.length) return
       openings.parentElement!.hidden = false
       $('openingCount').textContent = boxes.length + (boxes.length === 1 ? ' opening' : ' openings')
@@ -365,6 +389,10 @@ async function start() {
     button('photoPick').textContent = 'Show aerial'
   }
   button('mode').onclick = () => { diagram = !diagram; showGame(current) }
+  masks.onchange = () => {
+    const canvas = document.getElementById('synthetic')
+    if (canvas) canvas.hidden = !masks.checked
+  }
   openings.onchange = () => {
     const canvas = document.getElementById('measured')
     if (canvas) canvas.hidden = !openings.checked
@@ -384,6 +412,7 @@ async function start() {
         case 'photo': return photos.has(v.id)
         case 'comparison': return findings.has(v.id)
         case 'openings': return measured.has(v.id)
+        case 'misaligned': return misaligned.has(v.id)
         case 'cached': return captured.has(v.id)
         case 'pending': return !captured.has(v.id)
         default: return true
@@ -426,7 +455,7 @@ async function start() {
     showPage()
     showGame(f)
     showAerial(f)
-    showRecords(b, f, missing.get(id) ?? [], findings.get(f.id) ?? [], comparisons.rendererRevision)
+    showRecords(b, f, missing.get(id) ?? [], findings.get(f.id) ?? [], comparisons.rendererRevision, gameWalls[f.id])
   }
 
   function refresh(hash = '') {

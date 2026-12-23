@@ -1,0 +1,68 @@
+{
+  "sources": {
+    "mly-main-130984092407252": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=130984092407252",
+      "date": "2017-08-20"
+    },
+    "mly-main-2007156502756615": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=2007156502756615",
+      "date": "2017-08-20"
+    },
+    "mly-main-285453056544978": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=285453056544978",
+      "date": "2017-10-27"
+    },
+    "mly-main-1570634936466498": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=1570634936466498",
+      "date": "2017-10-27"
+    },
+    "mly-main-480299953187473": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=480299953187473",
+      "date": "2017-08-20"
+    }
+  },
+  "observations": [
+    {"source":"mly-main-130984092407252","facadeId":"DEBY_LOD2_433924-0","attribute":"facadeColour","value":"Muted green","confidence":"medium"},
+    {"source":"mly-main-130984092407252","facadeId":"DEBY_LOD2_433924-0","attribute":"trim","value":"Dark brown window surrounds","confidence":"medium"},
+    {"source":"mly-main-130984092407252","facadeId":"DEBY_LOD2_433924-0","attribute":"garden","value":"Tall climbers and flowering shrubs around direction signs","confidence":"medium"},
+    {"source":"mly-main-2007156502756615","facadeId":"DEBY_LOD2_433924-0","attribute":"fences","value":"Tall white double gate with curved upper frame and open bars beside house","confidence":"medium"},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"windowLayout","value":"Upper row has a single window on left and a pair on right. Two lower windows visible on right plus a low basement vent. Small central window under half hip.","confidence":"medium"},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"shutters","value":"Brown slatted shutters on attic window","confidence":"medium"},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"finish","value":"Olive green render over weathered stone base","confidence":"medium"},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"gutters","value":"Downpipe at right with bent offset below eave","confidence":"medium"},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"trim","value":"Dark horizontal band at gable base","confidence":"medium"},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"roofMaterial","value":"Orange-red tiles","confidence":"medium"},
+    {"source":"mly-main-1570634936466498","facadeId":"DEBY_LOD2_433924-0","attribute":"chimneys","value":"Single visible stack behind the left slope of the half hip","confidence":"medium"},
+    {"source":"mly-main-1570634936466498","facadeId":"DEBY_LOD2_433924-0","attribute":"gable","value":"Clipped gable with small paired central window","confidence":"medium"},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[410,165,9.898,6.661],[827,159,0,6.632],[830,406,0,0.428],[412,406,9.898,1.188]],"corners":[[484,179],[519,179],[519,231],[484,231]],"uncertaintyM":0.75},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[410,165,9.898,6.661],[827,159,0,6.632],[830,406,0,0.428],[412,406,9.898,1.188]],"corners":[[666,174],[701,174],[701,228],[666,228]],"uncertaintyM":0.75},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[410,165,9.898,6.661],[827,159,0,6.632],[830,406,0,0.428],[412,406,9.898,1.188]],"corners":[[722,174],[754,174],[754,225],[722,225]],"uncertaintyM":0.75},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[410,165,9.898,6.661],[827,159,0,6.632],[830,406,0,0.428],[412,406,9.898,1.188]],"corners":[[672,284],[706,284],[706,335],[672,335]],"uncertaintyM":0.75},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[410,165,9.898,6.661],[827,159,0,6.632],[830,406,0,0.428],[412,406,9.898,1.188]],"corners":[[727,283],[757,283],[757,333],[727,333]],"uncertaintyM":0.75},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[410,165,9.898,6.661],[827,159,0,6.632],[830,406,0,0.428],[412,406,9.898,1.188]],"corners":[[600,95],[643,95],[643,120],[600,120]],"uncertaintyM":0.75},
+    {"source":"mly-main-285453056544978","facadeId":"DEBY_LOD2_433924-0","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[410,165,9.898,6.661],[827,159,0,6.632],[830,406,0,0.428],[412,406,9.898,1.188]],"corners":[[708,387],[740,387],[740,401],[708,401]],"uncertaintyM":0.75},
+    {"source":"mly-main-1570634936466498","facadeId":"DEBY_LOD2_433911-6","attribute":"facadeColour","value":"Pale blue-white above light grey plinth","confidence":"medium"},
+    {"source":"mly-main-1570634936466498","facadeId":"DEBY_LOD2_433911-6","attribute":"trim","value":"Pinkish tan surrounds and dark window frames","confidence":"medium"},
+    {"source":"mly-main-1570634936466498","facadeId":"DEBY_LOD2_433911-6","attribute":"windowLayout","value":"Two pairs of tall windows and part of another group. At least four basement vents.","confidence":"medium"},
+    {"source":"mly-main-1570634936466498","facadeId":"DEBY_LOD2_433911-6","attribute":"roofFeatures","value":"Broad dark dormer above eaves","confidence":"medium"},
+    {"source":"mly-main-1570634936466498","facadeId":"DEBY_LOD2_433911-6","attribute":"gutters","value":"Dark gutter and cranked pipe at corner","confidence":"medium"},
+    {"source":"mly-main-1570634936466498","facadeId":"DEBY_LOD2_433911-6","attribute":"garden","value":"Flowering shrubs in narrow bed by pavement","confidence":"medium"},
+    {"source":"mly-main-480299953187473","facadeId":"DEBY_LOD2_434210-8","attribute":"finish","value":"Exposed light grey block courses","confidence":"low"},
+    {"source":"mly-main-480299953187473","facadeId":"DEBY_LOD2_434210-8","attribute":"gutters","value":"Dark downpipe at left corner","confidence":"low"}
+  ]
+}

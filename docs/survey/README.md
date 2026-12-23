@@ -45,6 +45,7 @@ Run `bun run survey:smoke` with Vite running after generating previews to exerci
 
 | File under data/survey | How to use it |
 | --- | --- |
+| coverage.json | Photo coverage by official address street, attribute counts and an ordered needsPhoto list. The grouped numbers include all building parts with an address on that street. An object counts once even with two addresses. The first official street determines the group. Game views count eligible cameras. |
 | buildings.json | Look up a LoD2 ID, including original game footprint, ground and peak. The boolean inWorld distinguishes compiled geometry. addressStreet describes the first official address, street the primary camera road. architecture.lod2.value.addresses includes all official addresses for that object. |
 | facades.json | Join facadeIds in score order. Each record describes an observable wall run or a marked fallback. An ID ends with the original first footprint edge index. A link is a request for nearby imagery. A panorama may be absent, out of date or snapped to a different position. |
 | roads.json | Extended OSM road runs near municipal buildings. The map uses this layer. In-world camera placement uses the compiled road runs. Width is often a class default. |
@@ -55,6 +56,8 @@ Run `bun run survey:smoke` with Vite running after generating previews to exerci
 All positions use the repository's [game coordinates](../DATA.md). For wall station uM in metres, interpolate start to end with t = uM / widthM. The bottom terrainY comes from bilinear DGM1 and the upper envelope topY comes from projected LoD2 wall boundaries. Both are game y values. Keep a null top where the original boundary fails to cover the station. Negative exposed height can indicate a buried structure or differing surveys. Never silently flatten a slope, fill a data gap or move a building to fit a picture.
 
 LoD2 is a generalized shell. Roof-colour estimates include illumination, trees and solar equipment and do not establish roof material. Official function classes describe whole buildings. A garage classification does not locate a door. The absence of an observation always means unknown. Neither a blocked camera nor a successful screenshot proves anything about openings.
+
+For photo or review changes alone, run `bun run survey:refresh` to validate and regenerate the observations, quality scores, actions and coverage against the committed geometry. This needs no raster downloads. Use the full build after any geographic, architecture extraction or source changes.
 
 ## Audit
 

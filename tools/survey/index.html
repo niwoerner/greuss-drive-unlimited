@@ -36,6 +36,7 @@
           <option value="photo">Has photo evidence</option>
           <option value="comparison">Game discrepancies</option>
           <option value="openings">Measured openings</option>
+          <option value="misaligned">Opening offsets</option>
           <option value="unverified">Needs photo evidence</option>
           <option value="conflict">Architecture conflicts</option>
           <option value="missing">Near OSM candidates</option>
@@ -69,6 +70,7 @@
           <figcaption class="row">
             <span id="gameNote"></span>
             <label><input id="overlay" type="checkbox" checked> Wall outline</label>
+            <label hidden><input id="masks" type="checkbox"><span id="maskCount"></span></label>
             <label hidden><input id="openings" type="checkbox" checked><span id="openingCount"></span></label>
           </figcaption>
         </figure>
@@ -102,6 +104,7 @@
         <summary>How to read this survey</summary>
         <p>Importance combines street priority with the apparent size and visibility of the wall. Quality scores available evidence and source agreement. Scores are review aids, not accuracy percentages.</p>
         <p>Orange marks the selected edge in the aerial. Cyan rings mark local height excess above a modelled roof. Trees can cause these signals. Dashed pink outlines are OSM candidates with little or no LoD2 overlap. The game outline follows the measured wall profile even when an obstacle hides the building.</p>
+        <p>Dashed pink rectangles show synthetic game openings before clipping and occlusion. Estimates exclude the separate church model, unmapped wall spans and some painted details. Opening offsets measure the distance to the nearest modelled centre, regardless of type. One game centre may be nearest to several photographed openings.</p>
         <p>Turquoise rectangles mark estimated openings from calibrated photographs. They do not account for occlusion. The dimensions and uncertainty are listed in Reconstruction.</p>
         <p>Game discrepancies compare one renderer revision against observations in the dated references. Different dates, camera angles, lighting and occlusion can affect the comparison.</p>
         <p>Street View opens externally and may snap to another position. A link does not confirm panorama coverage. Use only owned or licensed, privacy-cleared images for local comparison. The photo stays in memory and clears on selection change.</p>

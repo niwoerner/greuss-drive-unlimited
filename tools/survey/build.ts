@@ -1,5 +1,8 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import { extractArchitecture } from './architecture'
+import { coverage, type Entry } from './coverage'
+import type { Facade } from './geo'
+import type { Station } from './profile'
+import { attachObservations, extractArchitecture } from './architecture'
 import { sightlines } from './geo-visibility'
 import { surfaceSampler } from './surface'
 import { repairSurfaces, updatePlanes } from './repair'
@@ -7,7 +10,7 @@ import { checkRoof } from './roof-check'
 import { modelling, type Review } from './model'
 import { frontages } from './frontages'
 import { extendedRoads, municipality, terrainSampler } from './municipality'
-import { scoreBuildings, qaReport } from './qa'
+import { scoreBuildings, qaReport, evidenceQuality } from './qa'
 import { dop, gml, osmPath, verifySources } from './sources'
 
 function save(name: string, value: unknown) {
@@ -59,7 +62,31 @@ export async function buildSurvey() {
   save('roads', roads)
   save('qa', report)
   save('modelling', instructions)
+  save('coverage', coverage(buildings, facades, review))
   console.log(report.counts, report.alignment, report.flags)
 }
 
-if (import.meta.main) await buildSurvey()
+// Evidence-only refresh from committed survey geometry. No network, source
+// rasters or game compilation required. Re-extract instead if a pin changes.
+function refresh() {
+  const read = (file: string) => JSON.parse(readFileSync('data/survey/' + file + '.json', 'utf8'))
+  const buildings: Entry[] = read('buildings')
+  const facades: (Facade & { profile: Station[] })[] = read('facades')
+  const review: Review = read('comparisons')
+  if (review.worldHash !== read('qa').worldHash) throw Error('Review comparisons against the current world')
+  const details = Object.fromEntries(buildings.map(b => [b.id, b.architecture]))
+  for (const b of buildings) b.architecture.observations = []
+  attachObservations(details, buildings, facades)
+  for (const b of buildings) b.qa.quality = evidenceQuality(b, b.qa)
+  const instructions = modelling(buildings, facades, review)
+  const counts = coverage(buildings, facades, review)
+  save('buildings', buildings)
+  save('modelling', instructions)
+  save('coverage', counts)
+  console.log(counts.all, counts.priority)
+}
+
+if (import.meta.main) {
+  if (Bun.argv.includes('--evidence-only')) refresh()
+  else await buildSurvey()
+}
