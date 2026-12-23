@@ -110,11 +110,16 @@ function leaves(rand: () => number) {
       const tuft = .69 + .26*Math.sin(centre*.041+row) + .17*Math.cos(centre*.019)
       const size = 24+rand()*130*tuft, dry = rand() < .27
       for (let j = 0; j < 19; j++) {
-        const x = centre + rand()*40-20, h = size*(.22+.78*rand())
+        const x = centre + rand()*40-20, h = size*(.25+.75*rand())
         const lean = (rand()-.5)*h*.95
         const hue = dry ? 49 : 62 + 20*rand()
         const light = (dry ? 39 : 27) + rand()*20 + .047*h
-        ctx.fillStyle = `hsl(${hue} 34% ${light}%)`
+        // Dark sheaths, warm sunlit tips and a narrow fold on longer blades.
+        const blade = ctx.createLinearGradient(0,base,0,base-h)
+        blade.addColorStop(0,'#2d351e')
+        blade.addColorStop(.58,`hsl(${hue} 34% ${light}%)`)
+        blade.addColorStop(1,`hsl(${hue-12} 42% ${light+12}%)`)
+        ctx.fillStyle = blade
         ctx.beginPath()
         ctx.moveTo(x-3,base)
         ctx.quadraticCurveTo(x + lean*.2 - 3, base - h*.68, x+lean, base-h)
@@ -236,7 +241,7 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
   }
   for (const run of runs) {
     const flowers = rand() < .19
-    const height = .149 + rand()*.155
+    const height = .18 + rand()*.17
     tint.setRGB(.77+.49*rand(),.88+.23*rand(),.79+.41*rand())
     for (let i = 0; i < run.length-1;) {
       const j = nextSection(run,i,run.length-1,6,.037)
@@ -330,6 +335,45 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
       start = end+1
     }
   }
+  // Tufts against residential walls. Keep both fans inside the strip
+  // checked for clear pavement, paths, driveway entries and roof edges.
+  // Prefer one accent per short garden, with room for its tips either side.
+  const candidates = []
+  const { x0, z0, cols } = world.field.info
+  const saved = seed
+  for (const run of runs) {
+    let best
+    for (let i=1; i<run.length-1; i++) {
+      const p = run[i]
+      const k = 4*(Math.round((p.z-z0)*2)*cols*2 + Math.round((p.x-x0)*2))
+      const wall = distances[k+1]/16
+      if (wall>6 || !p.bed || p.hedge && run[i-1].hedge && run[i+1].hedge) continue
+      const score = Math.abs(3.1-wall) + rand()*1.7
+      if (!best || best.score>score) best = {p,score}
+    }
+    if (best) candidates.push(best)
+  }
+  for (const {p} of candidates.sort((a,b)=>a.score-b.score).slice(0,94)) {
+    const radius = .21+.17*rand(), length = .35+.31*rand()
+    const angle = Math.atan2(p.nz,p.nx)+.54+rand()*.45
+    const base = p.hedge ? .14 : .43
+    const flower = rand()<.57
+    tint.setRGB(.86+.36*rand(),.91+.2*rand(),.91+.3*rand())
+    for (let j=0; j<2; j++) {
+      const a = angle+j*1.52, u = rand(), row = flower && !j ? 224 : 0
+      for (const sign of [-1,1]) {
+        const dx = Math.cos(a)*sign, dz = Math.sin(a)*sign
+        const x = p.x+p.nx*base, z = p.z+p.nz*base
+        const footX = x+dx*radius*.49, footZ = z+dz*radius*.49
+        const y = meshHeight(ground,world.field,footX,footZ)
+        const s = u+sign*.21
+        vertex(footX,y-.05,footZ,dx,.8,dz,s,205+row,.32)
+        vertex(x+dx*radius,y+length*(.66+.44*rand()),z+dz*radius,dx,1.3,dz,s,14+row,1.28)
+      }
+      quad()
+    }
+  }
+  seed = saved
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
   geo.setAttribute('color',new THREE.Float32BufferAttribute(color,3))
@@ -341,6 +385,11 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
   })
   mat.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader
+      .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
+        'vec3 irradiance = dotNL * directLight.color;', `
+        float light = dot(geometryNormal,directLight.direction);
+        vec3 wrapped = vec3(max(0.,(light+.23)/1.23));
+        vec3 irradiance = (wrapped+vec3(.31,.28,.13)*max(0.,-light))*directLight.color;`))
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
       .replace('#include <alphatest_fragment>', `
         vec3 axis = normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));

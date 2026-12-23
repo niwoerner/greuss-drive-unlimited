@@ -336,6 +336,11 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   float fine = 1. - smoothstep(.015,.085,max(aa.x,aa.y));
   float accent = fract(id*.392742);
   float setback = smoothstep(85.,140.,abs(vProfile.w));
+  // Limewash and joinery belong to the whole building, including its
+  // recessed window backs. Keep the two palettes independent.
+  float stain = fract(id*.28371);
+  wood = stain < .23 ? vec3(.076,.125,.099) : stain < .45 ? vec3(.093,.134,.167)
+       : stain < .65 ? vec3(.221,.097,.058) : stain < .81 ? vec3(.188,.054,.035) : vec3(.094,.071,.05);
   bool pitched = vProfile.x > 0.;
   float rise = pitched
     ? vProfile.y * min(uv.x/vProfile.x,(width-uv.x)/(width-vProfile.x))
@@ -344,9 +349,33 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   // Mineral pigments and tiled or rendered plinths vary by house. Keep
   // masonry courses horizontal on slopes, even when the pavement climbs.
   if (vProfile.w != 0.) {
-    vec3 pigment = accent < .20 ? vec3(1.,.79,.65) : accent < .41 ? vec3(.80,.91,.84)
-                 : accent < .58 ? vec3(1.02,.92,.72) : accent < .75 ? vec3(.825,.87,.94) : vec3(.92);
-    wall = paint * weather * mix(vec3(1.),pigment,.35+.65*setback);
+    vec3 pigment = accent < .17 ? vec3(.94,.656,.523) : accent < .34 ? vec3(.657,.769,.657)
+                 : accent < .53 ? vec3(.988,.845,.558) : accent < .69 ? vec3(.653,.773,.875)
+                 : accent < .8 ? vec3(.83,.676,.614) : vec3(.958,.935,.871);
+    vec3 render = mix(paint,pigment,.50+.32*setback);
+    wall = render * weather;
+    // Flush painted corner strips or alternate sandstone blocks. Slightly
+    // displaced lower shadows pick out each course without extra geometry.
+    float corner = min(uv.x,width-uv.x);
+    if (width > 3. && eave > 3.3 && period < .48) {
+      float course = floor(uv.y/.325);
+      float blocks = step(.35,period);
+      float thickness = .222 + blocks*(.109+.116*mod(course,2.));
+      float joint = abs(fract(uv.y/.325+.5)-.5)*.325;
+      float pointing = blocks*(1.-smoothstep(.004,.004+aa.y,joint))*fine;
+      float strip = 1.-smoothstep(thickness-aa.x,thickness+aa.x,corner);
+      vec3 trim = mix(vec3(.94,.89,.788),vec3(.615,.469,.358),blocks);
+      trim *= weather*(1.+blocks*.10*grain(vec2(course,id))-.43*pointing);
+      wall = mix(wall,trim,strip);
+      wall *= 1.-.2*exp(-abs(corner-thickness)*57.)*fine;
+    }
+    // A restrained string course between storeys on older plaster fronts.
+    if (eave > 5.2 && style < .4 && width > 4.) {
+      float y = uv.y-min(3.4,eave/floor((eave+.48)/2.8));
+      float band = 1.-smoothstep(.072-aa.y,.072+aa.y,abs(y));
+      wall = mix(wall,vec3(.81,.733,.629)*weather,band);
+      wall *= 1.-.33*exp(-abs(y+.082)*21.)*fine;
+    }
     float baseLine = plinth+.14*period;
     if (abs(vSurface.z)>.065) baseLine += floor(vSurface.z*(uv.x-width*.5)/.242+.5)*.242;
     float baseEdge = uv.y-baseLine;
@@ -362,6 +391,9 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     float lip = 1.-smoothstep(.012-aa.y,.012+aa.y,abs(baseEdge+.012));
     wall *= 1.-.41*exp(-abs(baseEdge+.032)*28.)*fine;
     wall = mix(wall,stone*weather*(1.16+.2*cloud),lip*fine);
+    // Water gathers under the gutter and drags grit along the render.
+    float trail = smoothstep(.10,.39,runoff+.24*wash);
+    wall *= 1.-(.08+.27*trail)*exp(-1.6*max(0.,roofLine))*wear;
 
     if (pitched && vProfile.y > 1.15 && (period < .35 || style > .74)) {
       // Narrow, partially faded timber boarding with a tucked metal apron.
@@ -472,8 +504,30 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
       gate *= 1.+.118*fine*cos(h*106.)+.08*runoff;
       gate *= .76+.24*smoothstep(.04,.33,grade);
     }
+    // Pressed panels and bevels follow the sectional door courses.
+    if (accent >= .38 && h > .07 && edge < -.065) {
+      float bay = min(1.46,span*.5-.27)*.5;
+      vec2 cell = vec2(mod(u,bay)-bay*.5,mod(h,.36)-.18);
+      vec2 halfPanel = vec2(bay*.5-.068,.119);
+      float recess = boxMask(cell,halfPanel,aa);
+      // A folded edge catches daylight across the bottom of each field.
+      float ridge = boxMask(cell+vec2(.0,.017),halfPanel+.009,aa);
+      float bevel = boxMask(cell-vec2(.009,-.018),halfPanel-.014,aa);
+      gate *= 1.+.21*ridge-.65*recess+.36*bevel;
+      if (period <= .24 && h > .64 && h < .82) {
+        float vent = boxMask(vec2(cell.x,h-.73),vec2(.101,.044),aa);
+        gate *= 1.-vent*(.63+.22*cos(h*177.)*fine);
+      }
+    }
     float handle = boxMask(vec2(u,h-1.42),vec2(.13,.04),aa);
     gate = mix(gate,vec3(.034,.031,.027),handle);
+    float lever = boxMask(vec2(u+.043,h-1.42),vec2(.079,.014),aa);
+    gate = mix(gate,vec3(.393,.384,.359),lever);
+    float channel = boxMask(vec2(side+.036,0.),vec2(.017,1.),aa);
+    gate = mix(gate,vec3(.145,.141,.129),channel);
+    gate *= .65+.35*smoothstep(.04,.31,grade+.07*wash);
+    gate *= 1.-.15*exp(-abs(side+.178)*10.)*damp;
+    relief *= smoothstep(-.04,.04,edge);
     if (h < 0. && h > -.147 && side < .09)
       wall = mix(wall,vec3(.125,.122,.106),.44);
     wall *= .35+.65*smoothstep(.03,.16,edge);
@@ -516,7 +570,18 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     float shutter = boxMask(leaf,extent,aa);
     float slats = boxMask(leaf,extent-.054,aa)*smoothstep(.024,.024+aa.y,abs(q.y));
     wall *= 1.-.33*boxMask(leaf+vec2(.04,.05),extent+.018,aa);
-    wall = mix(wall,wood*(1.+.23*runoff+slats*(.24*fine*sin(q.y*90.)-.28)),shutter);
+    // Sloping louvres, painted stile edges and paired wrought iron straps.
+    float slat = fract(q.y/.068);
+    float shadow = smoothstep(.48,.98,slat)*(1.-smoothstep(.012,.036,aa.y));
+    vec3 shutterPaint = wood*(1.+.25*runoff+.11*cloud);
+    shutterPaint *= 1.+slats*(fine*(.13-.66*shadow)-.17);
+    vec2 gap = extent-abs(leaf);
+    float rim = min(gap.x,gap.y);
+    shutterPaint *= .64+.36*smoothstep(0.,.022,rim);
+    vec2 hinge = vec2(leaf.x+extent.x-.057,abs(q.y)-extent.y+.124);
+    float strap = max(boxMask(hinge,vec2(.072,.016),aa),boxMask(hinge+vec2(.049,0.),vec2(.019,.051),aa));
+    shutterPaint = mix(shutterPaint,vec3(.025,.022,.018),strap*fine);
+    wall = mix(wall,shutterPaint,shutter);
   }
 
   // Project the back of a shallow recess into the opening. Clip at the
@@ -538,7 +603,15 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   if (door && vGrid.z > 0.) {
     wall *= 1.-.38*boxMask(q-vec2(.03,.94),vec2(.78,.45),aa+.15);
   }
-  wall = mix(wall,surround,boxMask(q,size+.118,aa));
+  // A shallow stepped moulding catches a highlight above a darker drip.
+  // Keep the bevel aligned to the physical reveals on street-facing walls.
+  float rimDistance = max(-margin.x,-margin.y);
+  float outer = 1.-smoothstep(.108,.108+max(aa.x,aa.y),rimDistance);
+  float bevel = smoothstep(.06,.099,rimDistance)*fine;
+  vec3 trim = mix(surround,vec3(.82,.77,.686)*weather,.28+.28*accent);
+  trim *= 1.+.09*cloud+bevel*(.1+.23*sign(q.y)*step(margin.y,margin.x));
+  trim *= 1.-.29*exp(-36.*abs(rimDistance-.052))*fine;
+  wall = mix(wall,trim,outer);
   wall = mix(wall,stone*(.44-.22*q.y),boxMask(q,size+.028,aa));
   relief *= 1.-opening;
   float frame = opening * boxMask(inset,size,aa);
@@ -557,6 +630,9 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
       oak = mix(oak,vec3(.086,.126,.159),boxMask(side,vec2(.11,.732),aa));
       oak = mix(oak,vec3(.54,.51,.47),boxMask(inset-vec2(.39,.17),vec2(.021,.33),aa));
     }
+    // Bottom kick plate and a small lock cylinder below the handle.
+    oak = mix(oak,vec3(.223,.199,.161),boxMask(inset+vec2(0.,.81),vec2(.512,.046),aa));
+    oak *= 1.-.65*boxMask(inset-vec2(.392,-.023),vec2(.027,.043),aa);
     float jamb = boxMask(inset,size-.069,aa);
     oak = mix(wood*.33,oak,jamb);
     float letter = boxMask(q-vec2(.91,.19),vec2(.145,.195),aa);
@@ -646,7 +722,16 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   float shadeLight = mix(.68*interior+glow*visible,.23+.095*fold,curtain)*(.7+.3*shade);
   glazing = pane*frame*(reflected + lamp * (attic ? 0. : lit)*shadeLight*transmission);
   vec3 sash = period < .28 ? wood : vec3(.62,.59,.53);
-  wall = mix(wall,mix(sash*(1.-.68*seal),glass,pane)*shade,frame);
+  // Inside edge of a deep reveal: the head shades the upper pane and the
+  // centre stile casts a slim offset shadow across the glass.
+  vec2 jamb = size-abs(inset);
+  float sillShade = 1.-smoothstep(.029,.17,jamb.y);
+  float vertical = 1.-smoothstep(.025,.105,jamb.x);
+  float head = exp(-8.*max(0.,size.y-inset.y-.05));
+  glass *= 1.-.36*head-.12*vertical;
+  if (!attic && period > .17) glass *= 1.-.3*exp(-28.*abs(inset.x-.048))*fine;
+  sash *= 1.-.45*seal-.16*vertical-.17*sillShade;
+  wall = mix(wall,mix(sash,glass,pane)*shade,frame);
 
   float below = -q.y-size.y;
   float drip = exp(-12.*abs(abs(q.x)-size.x-.09+.025*cloud)-2.5*max(0.,below));
