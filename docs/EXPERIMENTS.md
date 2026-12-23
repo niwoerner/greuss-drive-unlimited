@@ -310,3 +310,7 @@ Use local aerial roof chroma to infer tile finish on 677 building shells. Median
 ## 2026-12-23 · survey inventory
 
 Hypothesis — the compiled slice leaves a substantial part of Greußenheim unrepresented. Filter the ten LoD2 tiles in the official municipal Metalink by Gemeindeschluessel 09679141. Survey coverage increases from 977 to 1,744 structures, including 526 addressed buildings. The original 977 shells retain their IDs, footprints and heights. The extended DGM1 reader reproduces 420,000 of 420,000 pixel centres exactly, including both sides of the tile seam. Three survey tests passed. Keep the independent inventory and wall section sampler. The game world stays unchanged.
+
+## 2026-12-23 · survey frontages
+
+Hypothesis — matching each wall in its original metre frame enables direct geographic checks and evidence-based details without changing gameplay. Added 5,058 camera links from zero, 2,568 corresponding local game captures, 1,606 aerial roof-colour samples and an initial 56 attributed observations on 16 façades. All 1,744 structures have an ID-keyed action list. Maximum position round trip 0.001 m, maximum grid bearing error 0.005°. Keep 98 blocked camera fallbacks and 245 clipped views explicitly identifiable. The 25 weakly supported OSM footprints require review. The inventory evaluation passed with zero changed pixels on all eight views, unchanged 52 draws and 770,226 triangles. Informational SwiftShader median increased 1,055.2 → 1,988.6 ms during concurrent work. No benchmark or renderer edits. 15 survey tests passed.

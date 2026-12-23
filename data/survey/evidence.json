@@ -1,0 +1,86 @@
+{
+  "sources": {
+    "commons-2015-k4-002": {
+      "kind": "commons",
+      "author": "Tilman2007",
+      "license": "CC BY-SA 3.0",
+      "date": "2015-04-18",
+      "url": "https://commons.wikimedia.org/wiki/File:Greu%C3%9Fenheim,_Kirchplatz_4-002.jpg"
+    },
+    "commons-2022-0029": {
+      "kind": "commons",
+      "author": "Tilman2007",
+      "license": "CC BY-SA 4.0",
+      "date": "2022-01-06",
+      "url": "https://commons.wikimedia.org/wiki/File:D-6-79-141-3,_Kath._Pfarrkirche_St._Bartholom%C3%A4us_Greu%C3%9Fenheim_20220106_0029.jpg"
+    },
+    "commons-2022-0031": {
+      "kind": "commons",
+      "author": "Tilman2007",
+      "license": "CC BY-SA 4.0",
+      "date": "2022-01-06",
+      "url": "https://commons.wikimedia.org/wiki/File:D-6-79-141-3,_Kath._Pfarrkirche_St._Bartholom%C3%A4us_Greu%C3%9Fenheim_20220106_0031.jpg"
+    },
+    "commons-2022-0037": {
+      "kind": "commons",
+      "author": "Tilman2007",
+      "license": "CC BY-SA 4.0",
+      "date": "2022-01-06",
+      "url": "https://commons.wikimedia.org/wiki/File:D-6-79-141-4_Greu%C3%9Fenheim_20220106_0037.jpg"
+    },
+    "commons-2022-0038": {
+      "kind": "commons",
+      "author": "Tilman2007",
+      "license": "CC BY-SA 4.0",
+      "date": "2022-01-06",
+      "url": "https://commons.wikimedia.org/wiki/File:D-6-79-141-4_Greu%C3%9Fenheim_20220106_0038.jpg"
+    },
+    "commons-2022-0026": {
+      "kind": "commons",
+      "author": "Tilman2007",
+      "license": "CC BY-SA 4.0",
+      "date": "2022-01-06",
+      "url": "https://commons.wikimedia.org/wiki/File:D-6-79-141-1_Greu%C3%9Fenheim_20220106_0026.jpg"
+    },
+    "commons-2022-0043": {
+      "kind": "commons",
+      "author": "Tilman2007",
+      "license": "CC BY-SA 4.0",
+      "date": "2022-01-06",
+      "url": "https://commons.wikimedia.org/wiki/File:D-6-79-141-8_Greu%C3%9Fenheim_20220106_0043.jpg"
+    }
+  },
+  "observations": [
+    {"source":"commons-2015-k4-002","facadeId":"DEBY_LOD2_433949-22","attribute":"windowLayout","value":"Two tall rectangular windows flank a small arched niche. One circular opening above.","confidence":"medium"},
+    {"source":"commons-2015-k4-002","facadeId":"DEBY_LOD2_433949-22","attribute":"trim","value":"Red-brown surrounds and a horizontal band over a pale plinth.","confidence":"medium"},
+    {"source":"commons-2022-0029","facadeId":"DEBY_LOD2_433949-20","attribute":"facadeColour","value":"Pale cream","confidence":"medium"},
+    {"source":"commons-2022-0029","facadeId":"DEBY_LOD2_433949-20","attribute":"windowLayout","value":"Four tall rectangular windows visible. The westernmost sits directly above the entrance.","confidence":"medium"},
+    {"source":"commons-2022-0029","facadeId":"DEBY_LOD2_433949-20","attribute":"doors","value":"Dark panelled entrance below the westernmost window.","confidence":"medium"},
+    {"source":"commons-2022-0029","facadeId":"DEBY_LOD2_433949-20","attribute":"gutters","value":"Eaves gutter with downpipe at the west corner.","confidence":"medium"},
+    {"source":"commons-2022-0029","facadeId":"DEBY_LOD2_433949-20","attribute":"roofFeatures","value":"Two triangular louvred roof openings, small skylights and a snow guard along the eaves.","confidence":"medium"},
+    {"source":"commons-2022-0029","facadeId":"DEBY_LOD2_433949-20","attribute":"roofMaterial","value":"Dark small overlapping tiles with a slate-like appearance.","confidence":"medium"},
+    {"source":"commons-2022-0031","facadeId":"DEBY_LOD2_433949-18","attribute":"windowLayout","value":"Paired louvres under one pointed arch above a small horizontal oval opening.","confidence":"medium"},
+    {"source":"commons-2022-0031","facadeId":"DEBY_LOD2_433949-18","attribute":"trim","value":"Red-brown surrounds and horizontal bands.","confidence":"medium"},
+    {"source":"commons-2022-0031","facadeId":"DEBY_LOD2_433949-18","attribute":"roofFeatures","value":"Tall dark pointed spire with finial.","confidence":"medium"},
+    {"source":"commons-2022-0037","facadeId":"DEBY_LOD2_433948-0","attribute":"facadeColour","value":"Light yellow","confidence":"medium"},
+    {"source":"commons-2022-0037","facadeId":"DEBY_LOD2_433948-0","attribute":"trim","value":"Red-brown window surrounds, horizontal sill band and stronger yellow corner strip.","confidence":"medium"},
+    {"source":"commons-2022-0037","facadeId":"DEBY_LOD2_433948-0","attribute":"windowLayout","value":"Single, double and single window groups visible on the upper floor. Similar spacing below.","confidence":"medium"},
+    {"source":"commons-2022-0037","facadeId":"DEBY_LOD2_433948-0","attribute":"gutters","value":"Downpipe at the south corner.","confidence":"medium"},
+    {"source":"commons-2022-0038","facadeId":"DEBY_LOD2_433909-32","attribute":"gable","value":"Stepped gable with a finial and circular opening near the apex.","confidence":"medium"},
+    {"source":"commons-2022-0038","facadeId":"DEBY_LOD2_433909-32","attribute":"facadeColour","value":"Off-white","confidence":"medium"},
+    {"source":"commons-2022-0038","facadeId":"DEBY_LOD2_433909-32","attribute":"trim","value":"Red-brown stepped parapet, window surrounds and horizontal bands.","confidence":"medium"},
+    {"source":"commons-2022-0038","facadeId":"DEBY_LOD2_433909-32","attribute":"windowLayout","value":"Two rectangular upper windows visible below the circular opening. Lower wall partly occluded.","confidence":"medium"},
+    {"source":"commons-2022-0026","facadeId":"DEBY_LOD2_433898-1","attribute":"facadeColour","value":"Warm light beige above a grey plinth.","confidence":"low"},
+    {"source":"commons-2022-0026","facadeId":"DEBY_LOD2_433898-1","attribute":"finish","value":"Textured render","confidence":"low"},
+    {"source":"commons-2022-0026","facadeId":"DEBY_LOD2_433898-1","attribute":"trim","value":"Red-brown surrounds with white frames.","confidence":"low"},
+    {"source":"commons-2022-0026","facadeId":"DEBY_LOD2_433898-1","attribute":"shutters","value":"Exterior roller shutters visible.","confidence":"low"},
+    {"source":"commons-2022-0026","facadeId":"DEBY_LOD2_433898-1","attribute":"garden","value":"Low shrubs by wayside shrine.","confidence":"low"},
+    {"source":"commons-2022-0043","facadeId":"DEBY_LOD2_434062-4","attribute":"facadeColour","value":"Off-white upper wall above a light grey plinth.","confidence":"low"},
+    {"source":"commons-2022-0043","facadeId":"DEBY_LOD2_434062-4","attribute":"gutters","value":"Metal downpipe at the corner.","confidence":"low"},
+    {"source":"commons-2022-0043","facadeId":"DEBY_LOD2_434062-4","attribute":"garden","value":"Planted bed with a deciduous tree beside the parking area.","confidence":"low"},
+    {"source":"commons-2015-k4-002","facadeId":"DEBY_LOD2_433949-22","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[430,300,12.578,9.735],[627,121,0,9.767],[643,615,0,-0.306],[418,574,12.578,0.449]],"corners":[[461,295],[486,274],[483,432],[458,442]],"uncertaintyM":0.6},
+    {"source":"commons-2015-k4-002","facadeId":"DEBY_LOD2_433949-22","attribute":"window","value":{"shape":"rectangular"},"confidence":"low","controls":[[430,300,12.578,9.735],[627,121,0,9.767],[643,615,0,-0.306],[418,574,12.578,0.449]],"corners":[[527,238],[561,210],[561,393],[526,409]],"uncertaintyM":0.6},
+    {"source":"commons-2015-k4-002","facadeId":"DEBY_LOD2_433949-22","attribute":"niche","value":{"shape":"arched"},"confidence":"low","controls":[[430,300,12.578,9.735],[627,121,0,9.767],[643,615,0,-0.306],[418,574,12.578,0.449]],"corners":[[493,302],[517,300],[505,263],[505,343]],"uncertaintyM":0.6},
+    {"source":"commons-2015-k4-002","facadeId":"DEBY_LOD2_433949-22","attribute":"window","value":{"shape":"circular"},"confidence":"low","controls":[[430,300,12.578,9.735],[627,121,0,9.767],[643,615,0,-0.306],[418,574,12.578,0.449]],"corners":[[506,146],[506,211],[492,178],[521,178]],"uncertaintyM":0.6}
+  ]
+}

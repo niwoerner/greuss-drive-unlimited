@@ -1,0 +1,826 @@
+{
+  "worldHash": "dac424a7718bae606fca489ed894e590d34cafe36cfc82a4214e332ba9093df5",
+  "counts": {
+    "buildings": 1744,
+    "inWorld": 977,
+    "facades": 5058,
+    "eligible": 2568,
+    "clipped": 245,
+    "clippedPrimary": 124,
+    "missingCandidates": 25
+  },
+  "alignment": {
+    "maxCameraErrorM": 0.001,
+    "maxHeadingErrorDeg": 0.005
+  },
+  "flags": {
+    "low-osm-overlap": 267,
+    "buried-base": 461,
+    "blocked-view": 98,
+    "no-osm-overlap": 314,
+    "height-disagreement": 4,
+    "road-intersection": 6,
+    "roof-shape-disagreement": 61
+  },
+  "missing": [
+    {
+      "wayId": 425343945,
+      "building": "yes",
+      "areaM2": 324.806,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_434016",
+      "footprint": [
+        [
+          144.502,
+          116.869
+        ],
+        [
+          158.013,
+          148.431
+        ],
+        [
+          164.663,
+          145.828
+        ],
+        [
+          155.743,
+          112.951
+        ]
+      ],
+      "surface": {
+        "samples": 1711,
+        "unknown": 0,
+        "medianHeightM": 0.054,
+        "aboveTwoMFraction": 0
+      }
+    },
+    {
+      "wayId": 127002533,
+      "building": "house",
+      "areaM2": 271.357,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_21551186",
+      "footprint": [
+        [
+          -1662.054,
+          -2915.798
+        ],
+        [
+          -1641.628,
+          -2936.504
+        ],
+        [
+          -1634.97,
+          -2929.976
+        ],
+        [
+          -1655.395,
+          -2909.259
+        ]
+      ],
+      "surface": {
+        "samples": 1435,
+        "unknown": 0,
+        "medianHeightM": 6.459,
+        "aboveTwoMFraction": 1
+      }
+    },
+    {
+      "wayId": 922039778,
+      "building": "kindergarten",
+      "areaM2": 258.804,
+      "lod2Coverage": 0.093,
+      "nearestId": "DEBY_LOD2_108526138",
+      "footprint": [
+        [
+          -41.819,
+          -112.484
+        ],
+        [
+          -9.856,
+          -119.826
+        ],
+        [
+          -10.273,
+          -122.613
+        ],
+        [
+          -44.358,
+          -125.156
+        ]
+      ],
+      "surface": {
+        "samples": 1314,
+        "unknown": 0,
+        "medianHeightM": 0.857,
+        "aboveTwoMFraction": 0.231
+      }
+    },
+    {
+      "wayId": 127009006,
+      "building": "house",
+      "areaM2": 251.989,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_21551188",
+      "footprint": [
+        [
+          -1631.567,
+          -2956.718
+        ],
+        [
+          -1619.744,
+          -2968.921
+        ],
+        [
+          -1609.065,
+          -2958.642
+        ],
+        [
+          -1620.888,
+          -2946.427
+        ]
+      ],
+      "surface": {
+        "samples": 1345,
+        "unknown": 0,
+        "medianHeightM": 4.958,
+        "aboveTwoMFraction": 1
+      }
+    },
+    {
+      "wayId": 908346380,
+      "building": "yes",
+      "areaM2": 233.465,
+      "lod2Coverage": 0.002,
+      "nearestId": "DEBY_LOD2_428883",
+      "footprint": [
+        [
+          -1071.512,
+          135.859
+        ],
+        [
+          -1080.854,
+          142.046
+        ],
+        [
+          -1092.41,
+          124.715
+        ],
+        [
+          -1083.075,
+          118.518
+        ]
+      ],
+      "surface": {
+        "samples": 1225,
+        "unknown": 0,
+        "medianHeightM": 0.033,
+        "aboveTwoMFraction": 0.011
+      }
+    },
+    {
+      "wayId": 680590392,
+      "building": "house",
+      "areaM2": 187.106,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_433808",
+      "footprint": [
+        [
+          27.694,
+          241.295
+        ],
+        [
+          22.705,
+          224.789
+        ],
+        [
+          33.287,
+          221.801
+        ],
+        [
+          38.08,
+          238.109
+        ]
+      ],
+      "surface": {
+        "samples": 968,
+        "unknown": 0,
+        "medianHeightM": 0.388,
+        "aboveTwoMFraction": 0
+      }
+    },
+    {
+      "wayId": 910595162,
+      "building": "house",
+      "areaM2": 158.005,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_428752",
+      "footprint": [
+        [
+          -332.532,
+          41.801
+        ],
+        [
+          -331.42,
+          52.831
+        ],
+        [
+          -317.232,
+          51.398
+        ],
+        [
+          -318.344,
+          40.379
+        ]
+      ],
+      "surface": {
+        "samples": 808,
+        "unknown": 0,
+        "medianHeightM": 2.691,
+        "aboveTwoMFraction": 0.8
+      }
+    },
+    {
+      "wayId": 910595151,
+      "building": "house",
+      "areaM2": 95.865,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_428752",
+      "footprint": [
+        [
+          -315.488,
+          48.066
+        ],
+        [
+          -305.807,
+          47.068
+        ],
+        [
+          -306.827,
+          37.271
+        ],
+        [
+          -316.509,
+          38.27
+        ]
+      ],
+      "surface": {
+        "samples": 462,
+        "unknown": 0,
+        "medianHeightM": 4.323,
+        "aboveTwoMFraction": 1
+      }
+    },
+    {
+      "wayId": 909555715,
+      "building": "yes",
+      "areaM2": 57.115,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_108433444",
+      "footprint": [
+        [
+          333.151,
+          145.948
+        ],
+        [
+          336.938,
+          150.423
+        ],
+        [
+          344.393,
+          144.153
+        ],
+        [
+          340.598,
+          139.678
+        ]
+      ],
+      "surface": {
+        "samples": 248,
+        "unknown": 0,
+        "medianHeightM": 2.435,
+        "aboveTwoMFraction": 0.968
+      }
+    },
+    {
+      "wayId": 583174584,
+      "building": "hut",
+      "areaM2": 53.447,
+      "lod2Coverage": 0.002,
+      "nearestId": "DEBY_LOD2_441745",
+      "footprint": [
+        [
+          1328.589,
+          -380.274
+        ],
+        [
+          1338.332,
+          -380.132
+        ],
+        [
+          1338.252,
+          -374.649
+        ],
+        [
+          1328.503,
+          -374.792
+        ]
+      ],
+      "surface": {
+        "samples": 235,
+        "unknown": 0,
+        "medianHeightM": 0.358,
+        "aboveTwoMFraction": 0.132
+      }
+    },
+    {
+      "wayId": 912716243,
+      "building": "yes",
+      "areaM2": 41.019,
+      "lod2Coverage": 0.018,
+      "nearestId": "DEBY_LOD2_434368",
+      "footprint": [
+        [
+          -102.218,
+          -34.736
+        ],
+        [
+          -100.575,
+          -30.172
+        ],
+        [
+          -92.61,
+          -33.044
+        ],
+        [
+          -94.254,
+          -37.597
+        ]
+      ],
+      "surface": {
+        "samples": 167,
+        "unknown": 0,
+        "medianHeightM": 2.864,
+        "aboveTwoMFraction": 1
+      }
+    },
+    {
+      "wayId": 917106383,
+      "building": "yes",
+      "areaM2": 28.729,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_433743",
+      "footprint": [
+        [
+          -45.719,
+          264.526
+        ],
+        [
+          -43.406,
+          272.619
+        ],
+        [
+          -46.685,
+          273.553
+        ],
+        [
+          -49.005,
+          265.46
+        ]
+      ],
+      "surface": {
+        "samples": 101,
+        "unknown": 0,
+        "medianHeightM": 0.818,
+        "aboveTwoMFraction": 0
+      }
+    },
+    {
+      "wayId": 912727949,
+      "building": "yes",
+      "areaM2": 27.791,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_107690617",
+      "footprint": [
+        [
+          -704.244,
+          167.288
+        ],
+        [
+          -709.014,
+          167.325
+        ],
+        [
+          -709.058,
+          161.499
+        ],
+        [
+          -704.288,
+          161.462
+        ]
+      ],
+      "surface": {
+        "samples": 106,
+        "unknown": 0,
+        "medianHeightM": 0.992,
+        "aboveTwoMFraction": 0.16
+      }
+    },
+    {
+      "wayId": 579886896,
+      "building": "yes",
+      "areaM2": 25.702,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_107690589",
+      "footprint": [
+        [
+          -573.141,
+          -251.677
+        ],
+        [
+          -571.314,
+          -245.324
+        ],
+        [
+          -567.577,
+          -246.396
+        ],
+        [
+          -569.403,
+          -252.749
+        ]
+      ],
+      "surface": {
+        "samples": 91,
+        "unknown": 0,
+        "medianHeightM": 1.643,
+        "aboveTwoMFraction": 0.187
+      }
+    },
+    {
+      "wayId": 917106389,
+      "building": "yes",
+      "areaM2": 23.901,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_428817",
+      "footprint": [
+        [
+          -521.154,
+          58.843
+        ],
+        [
+          -514.69,
+          58.366
+        ],
+        [
+          -514.416,
+          62.044
+        ],
+        [
+          -520.879,
+          62.521
+        ]
+      ],
+      "surface": {
+        "samples": 82,
+        "unknown": 0,
+        "medianHeightM": 1.422,
+        "aboveTwoMFraction": 0.207
+      }
+    },
+    {
+      "wayId": 917106382,
+      "building": "yes",
+      "areaM2": 21.605,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_433802",
+      "footprint": [
+        [
+          -40.705,
+          251.655
+        ],
+        [
+          -39.784,
+          254.569
+        ],
+        [
+          -33.042,
+          252.455
+        ],
+        [
+          -33.956,
+          249.54
+        ]
+      ],
+      "surface": {
+        "samples": 66,
+        "unknown": 0,
+        "medianHeightM": 2.248,
+        "aboveTwoMFraction": 0.742
+      }
+    },
+    {
+      "wayId": 917106365,
+      "building": "yes",
+      "areaM2": 20.498,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_434468",
+      "footprint": [
+        [
+          140.424,
+          -104.649
+        ],
+        [
+          138.514,
+          -101.383
+        ],
+        [
+          143.204,
+          -98.662
+        ],
+        [
+          145.114,
+          -101.917
+        ]
+      ],
+      "surface": {
+        "samples": 68,
+        "unknown": 0,
+        "medianHeightM": 1.599,
+        "aboveTwoMFraction": 0
+      }
+    },
+    {
+      "wayId": 917106378,
+      "building": "yes",
+      "areaM2": 18.925,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_433833",
+      "footprint": [
+        [
+          -43.123,
+          412.005
+        ],
+        [
+          -42.607,
+          414.624
+        ],
+        [
+          -35.648,
+          413.263
+        ],
+        [
+          -36.164,
+          410.644
+        ]
+      ],
+      "surface": {
+        "samples": 52,
+        "unknown": 0,
+        "medianHeightM": 2.302,
+        "aboveTwoMFraction": 0.904
+      }
+    },
+    {
+      "wayId": 914657489,
+      "building": "yes",
+      "areaM2": 18.076,
+      "lod2Coverage": 0.024,
+      "nearestId": "DEBY_LOD2_433866",
+      "footprint": [
+        [
+          139.007,
+          539.417
+        ],
+        [
+          138.189,
+          534.622
+        ],
+        [
+          134.532,
+          535.237
+        ],
+        [
+          135.344,
+          540.044
+        ]
+      ],
+      "surface": {
+        "samples": 58,
+        "unknown": 0,
+        "medianHeightM": 0.302,
+        "aboveTwoMFraction": 0
+      }
+    },
+    {
+      "wayId": 912915137,
+      "building": "yes",
+      "areaM2": 17.903,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_434153",
+      "footprint": [
+        [
+          -3.18,
+          95.249
+        ],
+        [
+          -11.166,
+          92.451
+        ],
+        [
+          -11.736,
+          93.079
+        ],
+        [
+          -5.367,
+          98.107
+        ]
+      ],
+      "surface": {
+        "samples": 43,
+        "unknown": 0,
+        "medianHeightM": 2.313,
+        "aboveTwoMFraction": 0.721
+      }
+    },
+    {
+      "wayId": 915493592,
+      "building": "yes",
+      "areaM2": 17.056,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_434033",
+      "footprint": [
+        [
+          215.941,
+          -39.163
+        ],
+        [
+          214.705,
+          -36.926
+        ],
+        [
+          219.299,
+          -34.394
+        ],
+        [
+          221.786,
+          -38.889
+        ],
+        [
+          220.556,
+          -39.566
+        ],
+        [
+          219.305,
+          -37.318
+        ]
+      ],
+      "surface": {
+        "samples": 38,
+        "unknown": 0,
+        "medianHeightM": 1.937,
+        "aboveTwoMFraction": 0.447
+      }
+    },
+    {
+      "wayId": 917106356,
+      "building": "yes",
+      "areaM2": 12.282,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_433930",
+      "footprint": [
+        [
+          135.09,
+          52.052
+        ],
+        [
+          133.505,
+          51.857
+        ],
+        [
+          132.249,
+          52.837
+        ],
+        [
+          132.056,
+          54.418
+        ],
+        [
+          133.041,
+          55.675
+        ],
+        [
+          134.625,
+          55.87
+        ],
+        [
+          135.882,
+          54.89
+        ],
+        [
+          136.074,
+          53.309
+        ]
+      ],
+      "surface": {
+        "samples": 38,
+        "unknown": 0,
+        "medianHeightM": 0.535,
+        "aboveTwoMFraction": 0
+      }
+    },
+    {
+      "wayId": 917106346,
+      "building": "yes",
+      "areaM2": 11.677,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_428878",
+      "footprint": [
+        [
+          -867.144,
+          205.585
+        ],
+        [
+          -867.264,
+          202.884
+        ],
+        [
+          -862.949,
+          202.696
+        ],
+        [
+          -862.829,
+          205.397
+        ]
+      ],
+      "surface": {
+        "samples": 32,
+        "unknown": 0,
+        "medianHeightM": 2.278,
+        "aboveTwoMFraction": 0.844
+      }
+    },
+    {
+      "wayId": 909589515,
+      "building": "yes",
+      "areaM2": 10.524,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_108202183",
+      "footprint": [
+        [
+          -473.36,
+          51.544
+        ],
+        [
+          -473.312,
+          54.157
+        ],
+        [
+          -469.276,
+          54.082
+        ],
+        [
+          -469.324,
+          51.481
+        ]
+      ],
+      "surface": {
+        "samples": 27,
+        "unknown": 0,
+        "medianHeightM": 1.958,
+        "aboveTwoMFraction": 0.444
+      }
+    },
+    {
+      "wayId": 917106355,
+      "building": "yes",
+      "areaM2": 9.669,
+      "lod2Coverage": 0,
+      "nearestId": "DEBY_LOD2_434229",
+      "footprint": [
+        [
+          141.581,
+          56.433
+        ],
+        [
+          141.209,
+          53.034
+        ],
+        [
+          138.399,
+          53.352
+        ],
+        [
+          138.771,
+          56.751
+        ]
+      ],
+      "surface": {
+        "samples": 25,
+        "unknown": 0,
+        "medianHeightM": 2.229,
+        "aboveTwoMFraction": 0.56
+      }
+    }
+  ]
+}
