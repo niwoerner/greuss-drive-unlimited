@@ -92,8 +92,16 @@ try {
     await page.evaluate(() => (window as any).greuss.teleport({x:22,z:-34,heading:252}))
     await page.waitForFunction(() => (window as any).greuss.driveState().heading > 4)
     if (process.env.GREUSS_SHOTS) await page.screenshot({path: process.env.GREUSS_SHOTS + '/evening.png'})
+    const startX = await page.evaluate(() => (window as any).greuss.driveState().cameraX)
+    await page.mouse.move(viewport.width / 2, viewport.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(viewport.width / 4, viewport.height / 2)
+    await page.mouse.up()
+    await page.waitForFunction(x => Math.abs((window as any).greuss.driveState().cameraX - x) > 1, startX)
+    await page.mouse.dblclick(viewport.width / 2, viewport.height / 2)
+    await page.waitForFunction(x => Math.abs((window as any).greuss.driveState().cameraX - x) < .01, startX)
     assert.deepEqual(errors, [])
-    console.log('Drive preview passed: HUD, audio switch, low beams, map, daylight, throttle, steering input, brakes, camera, reverse, reset and impacts in both views')
+    console.log('Drive preview passed: HUD, audio switch, low beams, map, daylight, throttle, steering input, brakes, camera, orbit, reverse, reset and impacts in both views')
   } finally {
     await browser.close()
   }

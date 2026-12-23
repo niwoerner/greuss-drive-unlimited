@@ -234,3 +234,7 @@ Use the same root positions, shelter dimensions and bench transforms for obstacl
 Hypothesis — empty wheel wells, isolated mirrors and flat lenses are particularly visible at close range. Detailed the original coupé, wheel arches, tyre tread, brake discs, cabin silhouette, mirrors, projector lenses and plates. Checked seven stills, a dusk run and 180 wheel poses. 51 draws, 753,046 → 762,862 triangles. Chase changes 0.275%. Keep.
 
 The chase camera can now orbit and zoom. At walls the look target moves in with the shortened arm. Checked parked rear, side, front, close and elevated angles in Chrome. Double-click produced a byte-identical return image.
+
+## 2026-12-23 · staged-reflections
+
+Hypothesis — refreshing all six reflection faces in one moving frame creates a rendering spike. For the rolling chase view, draw one pair at a time with face-specific terrain visibility and update the filtered reflection after the last pair. Keep full captures for fresh starts, daylight changes and benchmark views. Two 30-frame Chrome drives from Kirchplatz at 720×405 reached 38 km/h. Peak submitted triangles after the first two frames fell 5,032,192 → 1,928,108 and peak draws 243 → 150. Slightly different input timing means this is an indicative comparison. All eight fixed PNGs identical. Fixed draws 51, triangles 762,862. Keep.

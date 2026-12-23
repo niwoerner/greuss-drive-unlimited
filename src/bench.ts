@@ -104,6 +104,10 @@ const finish = new FullScreenQuad(new THREE.ShaderMaterial({
 // Include the resolve pass in the same frame counters as the world and its shadows.
 let temporal: ReturnType<typeof import('./temporal.ts').temporalResolve> | undefined
 renderer.info.autoReset = false
+// Six directions are expensive on a moving chase camera. Stage a pair
+// per frame and refresh the polished paint only after all faces are ready.
+// Still views, respawns and time changes always get an immediate full cube.
+let nextFace = 0
 function render() {
   renderer.info.reset()
   footprint.set(0, 0, 0, 0)
@@ -111,14 +115,31 @@ function render() {
     // Like Fuji Drift, sample the surroundings without the vehicle. Reuse
     // the probe over short driving distances, never across distinct stills.
     const distance = Math.hypot(probe.position.x - car.x, probe.position.z - car.z)
-    if (distance > (car.ticks ? 4 : 0)) {
-      probe.position.set(car.x, carMesh.position.y + 1.15, car.z)
+    const rolling = !!spawn && car.ticks > 0 && distance < 15 && Math.abs(car.u) > .5
+    const finishCube = !rolling && nextFace !== 0
+    if (!rolling) nextFace = 0
+    if (finishCube || nextFace || distance > (car.ticks ? 4 : 0)) {
+      if (!nextFace) probe.position.set(car.x, carMesh.position.y + 1.15, car.z)
       carMesh.visible = false
       sun.shadow.autoUpdate = false
       sun.shadow.needsUpdate = true
       backdrop.visible = false
-      cullTerrain()
-      probe.update(renderer, scene)
+      if (rolling) {
+        probe.updateMatrixWorld()
+        for (let i=0; i<2; i++) {
+          const face = probe.children[nextFace] as THREE.PerspectiveCamera
+          cullTerrain(face)
+          renderer.setRenderTarget(surroundings, nextFace++)
+          renderer.render(scene, face)
+        }
+        if (nextFace === 6) {
+          surroundings.texture.needsPMREMUpdate = true
+          nextFace = 0
+        }
+      } else {
+        cullTerrain()
+        probe.update(renderer, scene)
+      }
       backdrop.visible = true
       sun.shadow.autoUpdate = true
       carMesh.visible = true
