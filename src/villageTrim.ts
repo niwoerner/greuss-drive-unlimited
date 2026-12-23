@@ -120,6 +120,7 @@ export function villageTrim(geo: THREE.BufferGeometry, world: World, fronts: Fro
   // Keep a single main entrance per outlying house. Prefer the side
   // nearest a street with enough clear headroom at the selected threshold.
   const entries = new Map<number, { i: number; score: number; u: number; threshold: number }>()
+  const hooded = new Set<number>()
   const existing = new Set<number>()
   for (const { i, end, left } of fronts) {
     const id = face.getW(i),
@@ -159,6 +160,7 @@ export function villageTrim(geo: THREE.BufferGeometry, world: World, fronts: Fro
     if (obstructed(0.94, 0.83, y + 1.6)) continue
     for (let j = i; j < end; j++) profile.setW(j, -profile.getW(j))
     if (indices.length / 3 + 12 > 5360) continue
+    hooded.add(i)
     block(id % 2 ? 0x684431 : 0x666560, -0.9, 0.9, 2.25, 2.37, -0.04, 0.73)
   }
   const served = new Set<number>()
@@ -331,6 +333,93 @@ export function villageTrim(geo: THREE.BufferGeometry, world: World, fronts: Fro
           quad(0x423e34,[v,l,0],[v,l,depth],[v,t,depth],[v,t,0])
         }
       }
+    }
+  }
+  // Stone surrounds on flush street entrances and low garage bays. Match the
+  // wall shader's seed and slope. Recesses, canopies and balcony walls have
+  // their own joinery. Keep these faces out of the new batch of vertices.
+  const frameLimit = indices.length / 3 + 3600
+  const stones = [0xb69b87, 0xaaa090, 0xb9b4a9, 0xbb9880, 0xa59c92, 0xbab0a0]
+  for (const { i, end, left, base } of fronts) {
+    if (grid.getZ(i) || hooded.has(i) || profile.getZ(i) || Math.abs(normal.getY(i)) > .002) continue
+    const width = face.getX(i), height = face.getY(i), id = face.getW(i)
+    if (height < 2.15 || width < 2.1) continue
+    const grade = surface.getZ(i)
+    const style = Math.fround(id * Math.fround(.618034)) % 1
+    const period = Math.fround(id * Math.fround(.75487767)) % 1
+    const garage = height < 3.25 && width > 3.1 && Math.abs(grade) < .12 && period < .69
+    const bays = Math.max(1, Math.floor(garage ? width / 3.6 : width / (2.55 + .85 * style) + .45))
+    if (!garage && (bays < 2 || profile.getW(i) < 0)) continue
+    const bay = width / bays, half = garage ? Math.min(1.46, bay * .5 - .27) : .59
+    const storey = Math.min(3.4, height / THREE.MathUtils.clamp(Math.floor((height + .48) / 2.8), 1, 3))
+    nx = normal.getX(i)
+    nz = normal.getZ(i)
+    const wall: THREE.Triangle[] = []
+    for (let k = i; k < end; k += 3) {
+      const t = new THREE.Triangle()
+      t.a.fromBufferAttribute(pos, k)
+      t.b.fromBufferAttribute(pos, k + 1)
+      t.c.fromBufferAttribute(pos, k + 2)
+      wall.push(t)
+    }
+    for (let col = 0; col < bays; col++) {
+      if (!garage && col !== Math.floor(style * bays)) continue
+      const u = (col + .5) * bay, threshold = grade * (u - width * .5)
+      if (!garage && (Math.abs(threshold) >= .48 || threshold + 2.34 >= storey)) continue
+      x = pos.getX(left) + nz * u
+      z = pos.getZ(left) - nx * u
+      y = base + threshold
+      const head = garage ? Math.min(2.36, height - .21 - threshold) : 2.18
+      // Check the approach, including the side street at a junction.
+      let street = false
+      const nearby: typeof lanes = []
+      for (const lane of lanes) {
+        const dx = lane.x - x, dz = lane.z - z
+        if (Math.abs(dx) > 18 || Math.abs(dz) > 18) continue
+        const out = dx * nx + dz * nz
+        if (out > 1 && out < 16 && Math.abs(dx * nz - dz * nx) < Math.max(1.3, half + 1)) street = true
+        if (Math.abs(dx) < lane.radius + 2 && Math.abs(dz) < lane.radius + 2) nearby.push(lane)
+      }
+      if (!street || indices.length / 3 + 18 > frameLimit) continue
+      const fits = [-1, -.5, 0, .5, 1].every(s => {
+        const sx = x + (half + .13) * s * nz, sz = z - (half + .13) * s * nx
+        const rise = world.field.sample(sx + .14 * nx, sz + .14 * nz) - y
+        if (Math.abs(rise) >= .24) return false
+        for (const h of [Math.max(.18, rise + .12), head * .55, head + .138]) {
+          const point = new THREE.Vector3(sx, y + h, sz)
+          if (!wall.some(t => t.containsPoint(point))) return false
+        }
+        for (const lane of nearby) {
+          const dx = sx + .14 * nx - lane.ax, dz = sz + .14 * nz - lane.az
+          const t = THREE.MathUtils.clamp((dx * lane.dx + dz * lane.dz) / lane.lengthSq, 0, 1)
+          if (Math.hypot(dx - t * lane.dx, dz - t * lane.dz) < Math.sqrt(lane.marginSq) + .07) return false
+        }
+        return true
+      })
+      if (!fits || obstructed(half + .13, .16, y + 1.6)) continue
+
+      // Related stone within a building, small differences between pieces.
+      // Darken the feet of the jambs where splashback stains the stone.
+      const tone = stones[Math.floor(period * stones.length)]
+      const tint = (factor: number) => color.setHex(tone).multiplyScalar(factor).getHex()
+      const light = .94 + .12 * ((id * .392742 + col * .618034) % 1)
+      const depth = garage ? .125 : .105, cap = garage ? .127 : .11
+      const outer = half + (garage ? .105 : .095)
+      for (const sign of [-1, 1]) {
+        const a = sign * half, b = sign * outer
+        const foot = world.field.sample(x + nz * b + nx * depth, z - nx * b + nz * depth) - y - .18
+        const start = colors.length
+        quad(tint(light + sign * .04), [a,foot,depth], [b,foot,depth], [b,head,depth], [a,head,depth])
+        quad(tint(.63), [a,foot,-.01], [a,foot,depth], [a,head,depth], [a,head,-.01])
+        quad(tint(light * .9), [b,foot,-.01], [b,foot,depth], [b,head+cap,depth], [b,head+cap,-.01])
+        for (let k = start; k < colors.length; k += 12) {
+          for (let j = k; j < k + 6; j++) colors[j] *= .66
+        }
+      }
+      const top = head + cap
+      quad(tint(light * 1.08), [-outer,head,depth], [outer,head,depth], [outer,top,depth], [-outer,top,depth])
+      quad(tint(.57), [-half,head,-.01], [half,head,-.01], [half,head,depth], [-half,head,depth])
+      quad(tint(1.18), [-outer,top,-.01], [outer,top,-.01], [outer,top,depth], [-outer,top,depth])
     }
   }
   const mesh = new THREE.BufferGeometry()

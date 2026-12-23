@@ -245,7 +245,7 @@ function leaves(rand: () => number) {
   return map
 }
 
-export function verges(world: World, ground: ReturnType<typeof terrainMesh>, distances: Uint8Array, frontage: Uint8Array) {
+export function verges(world: World, ground: ReturnType<typeof terrainMesh>, distances: Uint8Array, frontage: Uint8Array, contact: Uint8Array) {
   const runs = borders(world, ground, distances, frontage)
   let seed = 937
   const rand = () => (seed = seed*16807%2147483647)/2147483647
@@ -430,6 +430,20 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
     [182,-7],[126,-111.5],[75.5,-135],[59.5,181.5]
   ]
   function perennial(x: number, z: number, radius: number, count: number) {
+    // Project the same crown onto the half-metre contact grid. Only
+    // change the lighting texture, never the driving or clearance fields.
+    const u = (x-x0)*2, v = (z-z0)*2
+    const spread = .55+.72*radius
+    for (let j=Math.max(0,Math.ceil(v-2)); j<=v+2 && j<world.field.info.rows*2; j++) {
+      for (let i=Math.max(0,Math.ceil(u-2)); i<=u+2 && i<cols*2; i++) {
+        const k = 4*(j*2*cols+i)
+        if (distances[k]<118 || distances[k+2]<94 || distances[k+3]<94 || frontage[k/2+1]>44) continue
+        if ([-1,0,1].some(c => [-1,0,1].some(r => frontage[k/2+1+2*c+4*cols*r]>119))) continue
+        const d = .5*Math.hypot(u-i,v-j)
+        const shade = 1-THREE.MathUtils.smoothstep(d,.12,spread)
+        contact[k+3] = Math.max(contact[k+3],Math.round(255*shade))
+      }
+    }
     const start = rand()*Math.PI*2, type = Math.floor(rand()*4)
     const height = radius*(1.12+.54*rand())
     for (let i=0; i<count; i++) {

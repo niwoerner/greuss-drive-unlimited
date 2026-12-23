@@ -669,6 +669,40 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
   const { x0, z0, cols, rows } = field.info
   const positions: number[] = [], colors: number[] = [], indices: number[] = [], uv: number[] = []
   const color = new THREE.Color(), iron = 0x64594e
+  // Independently offsetting successive OSM ways opens a wedge on the
+  // outside of a bend and overlaps the two stones on the inside. Intersect
+  // the parallel kerb lines only across gentle continuations.
+  // For a small width change on an otherwise straight road, keep
+  // the shared kerb on the wider end cap and taper over one segment.
+  const joins = new Map<number[], { normal: THREE.Vector2, radius: number, low: boolean }>()
+  const ends = new Map<string, { point: number[], normal: THREE.Vector2, sign: number, width: number, highway: string }[]>()
+  for (const { points, width, highway } of roads) {
+    if (!['residential','living_street','secondary'].includes(highway)) continue
+    for (const sign of [1,-1]) {
+      const point = sign > 0 ? points[0] : points[points.length-1]
+      const next = sign > 0 ? points[1] : points[points.length-2]
+      if (insets.get(point)) continue
+      const key = [point[0],point[2]].join(',')
+      const group = ends.get(key) ?? []
+      const normal = new THREE.Vector2(point[2]-next[2],next[0]-point[0])
+      // Limit setback to half a segment at the maximum join angle.
+      if (normal.length() < (width + .5)*.23) continue
+      normal.normalize()
+      for (const other of group) {
+        const dot = normal.dot(other.normal)
+        if (dot > -.9 || joins.has(other.point)) continue
+        if (width !== other.width && (dot > -.99 || Math.abs(width-other.width) > .5)) continue
+        const radius = Math.max(width,other.width)/2
+        const low = width !== other.width && (highway === 'living_street' || other.highway === 'living_street')
+        const miter = normal.clone().sub(other.normal).multiplyScalar(1/(1-dot))
+        joins.set(point,{ normal: miter.clone().multiplyScalar(sign), radius, low })
+        joins.set(other.point,{ normal: miter.multiplyScalar(-other.sign), radius, low })
+        break
+      }
+      group.push({point,normal,sign,width,highway})
+      ends.set(key,group)
+    }
+  }
   // Keep the ironwork and its rim clear of joining carriageways. Test
   // the other way itself, since the union texture loses road identity.
   const drives = roads.filter(r => ['residential','secondary','living_street','service','unclassified'].includes(r.highway))
@@ -708,13 +742,20 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
         const a = p[Math.max(0, i - 2)], b = p[Math.min(p.length - 1, i + 1)]
         const na = new THREE.Vector2(a[2] - bz, bx - a[0]).normalize().multiplyScalar(side)
         const nb = new THREE.Vector2(az - b[2], b[0] - ax).normalize().multiplyScalar(side)
-        const ra = road.width / 2 - (side > 0 ? insets.get(p[i - 1]) ?? 0 : 0)
-        const rb = road.width / 2 - (side > 0 ? insets.get(p[i]) ?? 0 : 0)
+        const startJoin = joins.get(p[i-1]), endJoin = joins.get(p[i])
+        if (startJoin) na.copy(startJoin.normal).multiplyScalar(side)
+        if (endJoin) nb.copy(endJoin.normal).multiplyScalar(side)
+        const ra = (startJoin?.radius ?? road.width / 2) - (side > 0 ? insets.get(p[i - 1]) ?? 0 : 0)
+        const rb = (endJoin?.radius ?? road.width / 2) - (side > 0 ? insets.get(p[i]) ?? 0 : 0)
         for (let j = 0; j < n; j++) {
           const span = length / n
           nextDrain -= span
           // Test the outer lip against the same union as the shader. Leave side roads open.
-          const clear = [-1, 0, .5, 1, 2].map(part => {
+          // At a bend, probing a whole segment past the joint can
+          // incorrectly drop one end. Test half a stone beyond instead.
+          const before = startJoin && j === 0 ? -.5 : -1
+          const after = endJoin && j === n-1 ? 1.5 : 2
+          const clear = [before, 0, .5, 1, after].map(part => {
             const t = (j + part) / n
             const lip = ra + (rb - ra) * t + .48
             const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * lip
@@ -750,7 +791,10 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
               const v = az + (bz-az)*t + (na.y+(nb.y-na.y)*t)*radiusAtEnd
               const mask = frontage[2*(Math.round((v-z0)*2)*cols*2 + Math.round((u-x0)*2))+1] ?? 0
               const dropped = outer ? 1 - .72*THREE.MathUtils.smoothstep(mask,80,200) : 1
-              const ramp = dropped * (clear[0] ? 1 : s / span) * (clear[4] ? 1 : 1 - s / span)
+              // Match the lower living-street profile at the shared node.
+              const blend = (startJoin?.low ? 1-t : 0) + (endJoin?.low ? t : 0)
+              const scale = 1 - blend * Math.max(0,1-.046/rise)
+              const ramp = dropped * scale * (clear[0] ? 1 : s / span) * (clear[4] ? 1 : 1 - s / span)
               for (const [offset, lift, tone] of profile) {
                 const radius = ra + (rb - ra) * t + offset
                 const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * radius
@@ -878,7 +922,7 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
   const edges = new THREE.Mesh(geo, mat)
   edges.receiveShadow = true
   edges.name = 'kerbs and drainage'
-  edges.add(verges(world, ground, data, frontage))
+  edges.add(verges(world, ground, data, frontage, footways.image.data as Uint8Array))
   return edges
 }
 
@@ -887,6 +931,9 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
 const wallShade = /* glsl */ `
   float gapToWall = max(0.,(front.b*255.-128.)/64.);
   float localShade = front.a * (1.-smoothstep(.0,2.1,gapToWall));
+  // Dense low foliage occludes the sky even away from a wall. Most
+  // exposed masonry has less than half its local hemisphere blocked.
+  localShade = max(localShade, .72 * smoothstep(.5,1.,front.a));
   float seamShade = exp(-gapToWall*7.5);
   reflectedLight.indirectDiffuse *= (1.-.75*localShade)*(1.-.68*seamShade);
   reflectedLight.directDiffuse *= 1.-.52*seamShade;
