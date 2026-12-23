@@ -302,7 +302,7 @@ export function buildScene(world: World) {
     scene.add(parked)
     cars.push(new THREE.Vector4(x, z, c, s))
   }
-  const kerbs = paintStreets(world, terrain.material, turf, cars)
+  const { kerbs, surface } = paintStreets(world, terrain.material, turf, cars)
   applySkylight(world, terrain.material, kerbs.material)
   scene.add(kerbs)
   scene.add(hauptstrasseDetails(world.field))
@@ -311,5 +311,5 @@ export function buildScene(world: World) {
   scene.add(backdrop, eaves(world), groves(world), drainage(world), vines(world))
   const car = carObject()
   scene.add(car)
-  return { scene, sun, fill, backdrop, car, footprint, mesh }
+  return { scene, surface, sun, fill, backdrop, car, footprint, mesh }
 }

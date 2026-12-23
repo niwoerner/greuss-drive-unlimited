@@ -9,9 +9,13 @@ Start Vite, then open the [driving preview](http://127.0.0.1:5173/?drive), [even
 | WASD or arrows | Accelerate, steer, brake and reverse |
 | Space | Brake |
 | C | Toggle driver height and chase view |
-| T | Cycle morning, afternoon and two evening presets |
+| T | Cycle 08:00, 15:00, 19:30, 20:45, 21:30 and 22:00 |
 | M | Pause and choose a road. Shift-click to start facing the other way. M or Esc resumes. |
 | R | Reset to the selected starting point |
+| G | Toggle generated engine, tyre and impact sounds (off at launch) |
+| H | Hide or restore the driving controls, minimap and instruments |
+
+Short steering taps make small corrections. Hold a key to build steering lock, including before moving off. Grip varies with the four tyre positions on asphalt, paving, paths and soft ground. Dry grip values and the gear display are approximations. The arrow on the small map points ahead. The large map stays north-up. [Low beams and room lights](http://127.0.0.1:5173/?drive&chase&time=21:30) come on automatically at dusk.
 
 Leaving the measured slice resets the car. Building footprints and parked cars stop or deflect the car. The map skips obstructed starts. Kerbs, trees and small props remain passable. Use `?drive&noTemporal` to skip the driving-only temporal filter. After pulling compiler changes, rerun `bun run compile` before launching the preview.
 

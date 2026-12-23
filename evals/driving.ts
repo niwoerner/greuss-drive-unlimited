@@ -124,6 +124,16 @@ export function runDriving(params: CarParams = defaultParams, worldDir?: string)
     m['drive.coast_birkenfelder_10s_kmh'] = { value: r3(car.u * kmh), unit: 'km/h', better: 'none', tolerance: 2, note: 'gravity only, straight steer' }
     m['drive.coast_birkenfelder_drop_m'] = { value: r3(world.field.sample(-2.9, -247.7) - car.y), unit: 'm', better: 'none', tolerance: 0.5 }
   }
+  // Level-ground surface comparison. Coefficients are dry game estimates.
+  for (const [label, grip] of [['asphalt',1],['setts',.89],['soft',.57]] as const) {
+    const car = createCar(flat,0,0,0)
+    car.u = 50 / kmh
+    while (car.u > .1 && car.t < 10) stepCar(car, { steer: 0, brake: 1, throttle: 0 }, flat, params, () => grip)
+    m['drive.brake_50_' + label + '_m'] = {
+      value: r3(-car.z), unit: 'm', better: 'none', tolerance: .4
+    }
+  }
+
   // Identical digital inputs at 80 km/h distinguish lane corrections from turns.
   for (const ticks of [10, 36]) {
     const car = createCar(flat, 0, 0, 0)

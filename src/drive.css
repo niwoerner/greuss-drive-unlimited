@@ -1,0 +1,15 @@
+.drive-hud { color: #fff; pointer-events: none; font: 13px system-ui, sans-serif; font-variant-numeric: tabular-nums }
+.drive-hud .guide { position: fixed; top: 14px; left: 16px; right: 16px; width: fit-content; padding: 8px 12px; border-radius: 6px; background: #101820bf }
+.drive-hud canvas { position: fixed; bottom: 40px; left: 24px; width: clamp(90px,18vmin,170px); aspect-ratio: 1; border-radius: 50%; border: 2px solid #fff9; box-shadow: 0 2px 14px #0005 }
+.drive-hud .cluster { position: fixed; bottom: 44px; right: 24px; padding: 12px 16px 10px; background: linear-gradient(110deg,#0e181fbd,#0e181f83); border-radius: 8px }
+.drive-hud .rev { background: #ffffff3d; height: 3px }
+.drive-hud .rev div { height: 100%; transform-origin: left center }
+.drive-hud .dials { display: flex; align-items: center; gap: 8px; line-height: 1; padding-top: 6px }
+.drive-hud b { font-size: 19px; color: #f9c565; width: 1.25em; text-align: center; border: 1px solid; padding: 2px; border-radius: 4px }
+.drive-hud strong { font-size: clamp(28px,5vmin,52px); min-width: 1.95em; text-align: right; letter-spacing: -.04em }
+.drive-hud small { font-size: 13px; font-weight: 600 }
+@media (max-width: 560px), (max-height: 410px) {
+  .drive-hud .guide { font-size: 11px; top: 5px; left: 5px }
+  .drive-hud canvas { left: 8px; bottom: 52px }
+  .drive-hud .cluster { right: 8px; bottom: 52px; padding: 6px 9px }
+}

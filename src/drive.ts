@@ -3,23 +3,23 @@ import { advance, createCar, steerWheels, step, type Car } from './sim/car.ts'
 import type { World } from './scene.ts'
 import type { Obstacles } from './sim/obstacles.ts'
 import { impactMotion, type Motion } from './impact.ts'
+import type { RoadSurface } from './sim/roadSurface.ts'
+import { instruments, previewSound } from './motor.ts'
+import './drive.css'
+import { driveHud } from './driveHud.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, solids: Obstacles, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion) => void) {
+export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion) => void) {
   const { field } = world
+  const engine = instruments()
+  const sound = previewSound()
   const motion = impactMotion()
   const start = { ...car }
   const keys = new Set<string>()
-  const controls = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyR', 'KeyC', 'KeyT']
-  const hud = document.createElement('div')
-  hud.style.cssText = 'position:fixed;top:14px;left:14px;padding:8px 12px;border-radius:6px;color:white;background:#101820bd;font:13px system-ui'
+  const controls = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyR', 'KeyC', 'KeyT', 'KeyG', 'KeyH']
   const times = ['08:00', '15:00', '19:30', '20:45', '21:30', '22:00']
   let time = new URLSearchParams(location.search).get('time') ?? '15:00'
-  const clock = document.createElement('span')
-  clock.textContent = time
-  const speed = document.createElement('strong')
-  hud.append(speed, '  ·  WASD / ↑←↓→   ·   Space brake   ·   C camera   ·   R reset   ·   M map   ·   T ', clock)
-  document.body.append(hud)
+  const { panel: hud, clock, audio, update } = driveHud(world, time)
 
   let firstPerson = !new URLSearchParams(location.search).has('chase')
   let carry = 0
@@ -41,11 +41,13 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
     spawn(x, z, heading)
     toggleMap()
   })
+  let paused = false
   function toggleMap() {
     keys.clear()
     dirty = true
     previous = 0
     map.panel.hidden = !map.panel.hidden
+    sound.suspend(!map.panel.hidden || paused)
     if (!map.panel.hidden) map.draw()
   }
   if (new URLSearchParams(location.search).has('map')) toggleMap()
@@ -55,7 +57,9 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
     if (!map.panel.hidden || !controls.includes(e.code)) return
     e.preventDefault()
     dirty = true
-    if (e.code === 'KeyR') reset()
+    if (e.code === 'KeyG') audio.textContent = sound.toggle() ? 'G sound on' : 'G sound off'
+    else if (e.code === 'KeyH') hud.hidden = !hud.hidden
+    else if (e.code === 'KeyR') reset()
     else if (e.code === 'KeyC') firstPerson = !firstPerson
     else if (e.code === 'KeyT') {
       time = times[(times.indexOf(time) + 1) % times.length]
@@ -66,13 +70,14 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
   window.addEventListener('keyup', e => {
     if (keys.delete(e.code)) dirty = true
   })
-  let paused = false
   window.addEventListener('focus', () => {
     paused = false
+    sound.suspend(!map.panel.hidden)
     previous = 0
   })
   window.addEventListener('blur', () => {
     paused = true
+    sound.suspend(true)
     keys.clear()
     dirty = true
     previous = 0
@@ -91,7 +96,7 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
     if (accelerating || Math.hypot(car.u, car.v) > 0.1) {
       dirty = true
       const throttle = braking ? 0 : forward ? 1 : reverse && car.u > -4.9 ? -1 / 3 : 0
-      carry = advance(car, { steer, digital: true, throttle, brake: Number(braking || car.u < -5) }, dt, carry, field, undefined, solids)
+      carry = advance(car, { steer, digital: true, throttle, brake: Number(braking || car.u < -5) }, dt, carry, field, undefined, solids, surface)
     } else {
       if (car.u || car.v) dirty = true
       car.u = car.v = car.r = car.ax = 0
@@ -108,7 +113,9 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
     if (car.x < x0 || car.x >= x0 + cols || car.z < z0 || car.z >= z0 + rows) reset()
     const impact = motion(car, dt)
     if (dirty || impact.active) {
-      speed.textContent = Math.round(Math.hypot(car.u, car.v) * 3.6) + ' km/h'
+      const readout = engine(car, accelerating && !braking, dt)
+      sound.update(car, readout, firstPerson)
+      update(car,readout)
       draw(firstPerson, dt, braking, impact)
       dirty = impact.active
     }

@@ -212,3 +212,9 @@ Hypothesis — blurry mortar and flat opaque windows lose depth at driver height
 ## 2026-12-23 · parked-reflections
 
 Hypothesis — black window slabs and flat tyres stand out at driver height. Reshape the hatchbacks, fit tread to the mesh and generate a local azimuthal wall reflection per parking space. Checked 14 extra angles, fit inside both existing collision boxes, and reviewed the eight captures. Hauptstraße changes 3.804%, Würzburger Straße 0.242%. Keep at 47 draws, 726,434 → 730,322 triangles in chase. Reflections approximate roof and glazing.
+
+## 2026-12-23 · road-feedback
+
+Hypothesis — a car that brakes identically on every surface gives little feedback about leaving the road. Sample the street masks under all four tyres, interpolate grip and increase rolling resistance off road. New dry flat braking scenarios from 50 km/h stop at 9.935 m on asphalt, 10.732 m on setts and 15.857 m on soft ground. These coefficients are estimates. Existing route and benchmark fixtures retain their uniform surfaces for comparison.
+
+Added a rotating minimap and optional synthesized motor, road and impact sound. G enables sound. H hides the instruments. The offline Chrome render peaked at 0.341 on a hard impact and 0.096 under acceleration. Inferred RPM and gear changes are presentation only. Chrome passed the new HUD and audio toggles, dusk, wall impacts and controls. 15 tests pass. Eight PNGs byte-identical, draws 47 and triangles 730,322 unchanged. Keep.

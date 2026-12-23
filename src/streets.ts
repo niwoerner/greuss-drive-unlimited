@@ -1,3 +1,4 @@
+import { roadSurface } from './sim/roadSurface.ts'
 import * as THREE from 'three'
 import type { World } from './scene.ts'
 import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
@@ -489,7 +490,8 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       }
     `)
   }
-  return streetEdges(world, data, noise, insets, frontage)
+  return { kerbs: streetEdges(world, data, noise, insets, frontage),
+    surface: roadSurface(world.field.info, data, frontage) }
 }
 
 function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>, frontage: Uint8Array) {

@@ -2,6 +2,7 @@
 // no randomness, fixed 120 Hz step. Ideas borrowed from Fuji Drift's driving.ts (MIT, pinned in
 // references/refs.json): fixed step, tanh tires inside a friction circle, filtered load transfer,
 // speed-dependent steering lock and a kinematic blend near rest. The code here is our own.
+import { tyreGrip, type RoadSurface } from './roadSurface.ts'
 import type { Obstacles } from './obstacles.ts'
 import type { Heightfield } from '../world/heightfield.ts'
 
@@ -35,7 +36,7 @@ export const idle: Input = { steer: 0, throttle: 0, brake: 0 }
 // Heading turns clockwise from north (-z). Forward = (sin h, -cos h); right = (cos h, sin h).
 // u: forward speed, v: rightward speed (m/s); r: yaw rate, clockwise positive (rad/s).
 export function createCar(field: Heightfield, x: number, z: number, heading: number) {
-  return { x, z, y: field.sample(x, z), heading, u: 0, v: 0, r: 0, delta: 0, rack: 0, ax: 0, t: 0, ticks: 0,
+  return { x, z, y: field.sample(x, z), heading, u: 0, v: 0, r: 0, delta: 0, rack: 0, grip: 1, ax: 0, t: 0, ticks: 0,
     impact: null as null | { tick: number, speed: number, forward: number, right: number } }
 }
 export type Car = ReturnType<typeof createCar>
@@ -59,8 +60,11 @@ export function steerWheels(car: Car, input: Input, p: CarParams = defaultParams
   car.delta += clamp(target - car.delta, -p.steerRate * step, p.steerRate * step)
 }
 
-export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams = defaultParams) {
+export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams = defaultParams, surface?: RoadSurface) {
   const L = p.cgToFront + p.cgToRear
+  car.grip = surface ? tyreGrip(car, surface, p.cgToFront, p.cgToRear) : 1
+  const mu = p.mu * car.grip
+  const rolling = p.rolling + .105 * (1-car.grip)**1.5
   const fx = Math.sin(car.heading), fz = -Math.cos(car.heading)
   const rx = Math.cos(car.heading), rz = Math.sin(car.heading)
 
@@ -85,9 +89,9 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const dir = car.u > 0.05 ? 1 : car.u < -0.05 ? -1 : 0
   // Reserve lateral grip when cornering under power or braking. Use the
   // requested curvature to taper longitudinal force before slip builds.
-  const demand = Math.min(1, Math.abs(car.delta)*speed*speed/(p.mu*g*L + 1e-6))
-  const grip = p.mu * loadR * (1 - .63*demand*demand)
-  const brakeF = dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, p.mu * loadF * (1 - .33*demand*demand))
+  const demand = Math.min(1, Math.abs(car.delta)*speed*speed/(mu*g*L + 1e-6))
+  const grip = mu * loadR * (1 - .63*demand*demand)
+  const brakeF = dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, mu * loadF * (1 - .33*demand*demand))
   const brakeR = dir * Math.min(brake * p.maxBrakeForce * (1 - p.brakeFront), grip)
   const fxF = -brakeF
   const fxR = clamp(driveR - brakeR, -grip, grip)
@@ -97,13 +101,13 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const speedU = Math.max(1, Math.abs(car.u))
   const slipF = (car.u < 0 ? -car.delta : car.delta) - Math.atan2(car.v + p.cgToFront * car.r, speedU)
   const slipR = -Math.atan2(car.v - p.cgToRear * car.r, speedU)
-  const capF = Math.sqrt(Math.max(0, (p.mu * loadF) ** 2 - fxF * fxF))
-  const capR = Math.sqrt(Math.max(0, (p.mu * loadR) ** 2 - fxR * fxR))
+  const capF = Math.sqrt(Math.max(0, (mu * loadF) ** 2 - fxF * fxF))
+  const capR = Math.sqrt(Math.max(0, (mu * loadR) ** 2 - fxR * fxR))
   const fyF = capF * Math.tanh(p.stiffnessFront * slipF)
   const fyR = capR * Math.tanh(p.stiffnessRear * slipR)
 
   const cos = Math.cos(car.delta), sin = Math.sin(car.delta)
-  const resist = 0.5 * 1.2 * p.dragArea * car.u * Math.abs(car.u) + (dir * p.rolling * p.mass * g)
+  const resist = 0.5 * 1.2 * p.dragArea * car.u * Math.abs(car.u) + (dir * rolling * p.mass * g)
   const dynamic = clamp((Math.abs(car.u) - 1.5) / 2.5, 0, 1)
   // Near rest the slip denominator is clamped. Its artificial steering drag can
   // overpower reverse gear. Blend lateral coupling and drag together.
@@ -112,7 +116,7 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const accelV = (fxF * sin + fyF * cos + fyR) / p.mass + slopeR
   // Simplified stability assist. A bounded opposing yaw moment damps a
   // spin once yaw exceeds the lateral grip budget, especially on the brakes.
-  const yawLimit = p.mu*g * (.93 - .30*brake) / Math.max(2, speed)
+  const yawLimit = mu*g * (.93 - .30*brake) / Math.max(2, speed)
   const excess = car.r - clamp(car.r,-yawLimit,yawLimit)
   const correction = clamp(excess * 13, -1.7, 1.7)
   const accelR = (p.cgToFront * (fyF * cos + fxF * sin) - p.cgToRear * fyR) / p.yawInertia - correction
@@ -139,11 +143,11 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
 }
 
 // Advance by a variable frame time in fixed steps. Returns leftover time to carry to the next frame.
-export function advance(car: Car, input: Input, frameDt: number, carry: number, field: Heightfield, p?: CarParams, solids?: Obstacles) {
+export function advance(car: Car, input: Input, frameDt: number, carry: number, field: Heightfield, p?: CarParams, solids?: Obstacles, surface?: RoadSurface) {
   let t = carry + frameDt
   while (t >= step - 1e-12) {
     const { x, z, heading } = car
-    stepCar(car, input, field, p)
+    stepCar(car, input, field, p, surface)
     solids?.resolve(car, field, x, z, heading)
     t -= step
   }

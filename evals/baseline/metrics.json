@@ -7,7 +7,7 @@
       "width": 960,
       "height": 540
     },
-    "commit": "db3908b",
+    "commit": "5d10a60",
     "dirty": true
   },
   "metrics": {
@@ -177,6 +177,24 @@
       "better": "none",
       "tolerance": 0.5
     },
+    "drive.brake_50_asphalt_m": {
+      "value": 9.935,
+      "unit": "m",
+      "better": "none",
+      "tolerance": 0.4
+    },
+    "drive.brake_50_setts_m": {
+      "value": 10.732,
+      "unit": "m",
+      "better": "none",
+      "tolerance": 0.4
+    },
+    "drive.brake_50_soft_m": {
+      "value": 15.857,
+      "unit": "m",
+      "better": "none",
+      "tolerance": 0.4
+    },
     "drive.keyboard_tap_m": {
       "value": 0.058,
       "unit": "m",
@@ -307,7 +325,7 @@
       }
     },
     "perf.frame_ms_p50": {
-      "value": 796.2,
+      "value": 834.9,
       "unit": "ms",
       "better": "lower",
       "tolerance": 10,
@@ -315,7 +333,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p95": {
-      "value": 1453.9,
+      "value": 1576.3,
       "unit": "ms",
       "better": "lower",
       "tolerance": 15,
@@ -323,7 +341,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p99": {
-      "value": 1523.3,
+      "value": 1929.7,
       "unit": "ms",
       "better": "lower",
       "tolerance": 20,
@@ -331,7 +349,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.load_ms": {
-      "value": 23691.679,
+      "value": 23999.553,
       "unit": "ms",
       "better": "lower",
       "tolerance": 2000,
