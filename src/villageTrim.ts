@@ -30,7 +30,8 @@ export function villageTrim(geo: THREE.BufferGeometry, world: World, fronts: Fro
       vertices.push(x + nz * u + nx * out, y + h, z - nx * u + nz * out)
       colors.push(color.r, color.g, color.b)
     }
-    boards.push(0, 0, slats, 0, slats, 1, 0, 1)
+    if (slats === -2) boards.push(0,2,1,2,1,3,0,3)
+    else boards.push(0, 0, slats, 0, slats, 1, 0, 1)
     indices.push(k, k + 1, k + 2, k, k + 2, k + 3)
   }
   function block(tint: number, l: number, r: number, b: number, t: number, back: number, out: number) {
@@ -224,6 +225,114 @@ export function villageTrim(geo: THREE.BufferGeometry, world: World, fronts: Fro
       block(0x473329, u * 0.64 - 0.074, u * 0.64 + 0.074, h - 0.34, h - 0.2, -0.028, depth * 0.94)
     }
   }
+  // Match the material's sash grid. Add projecting stone drips where the
+  // window is simulated, and timber shutters on both flat and recessed walls.
+  const limit = indices.length / 3 + 8480
+  const surface = geo.getAttribute('surface')
+  const lanes = world.roads.filter(r => !['path','footway','track','steps','cycleway'].includes(r.highway)).flatMap(road =>
+    road.points.slice(1).map(([bx,,bz], k) => {
+      const [ax,,az] = road.points[k], dx = bx-ax, dz = bz-az
+      const lengthSq = Math.max(.00001,dx*dx+dz*dz)
+      return {ax,az,dx,dz,lengthSq,x:(ax+bx)/2,z:(az+bz)/2,
+        radius:Math.sqrt(lengthSq)*.5+road.width*.5+.35, marginSq:(road.width*.5+.012)**2}
+    }))
+  const candidates = []
+  for (const { i, end, left, base } of fronts) {
+    const w = face.getX(i), h = face.getY(i), id = face.getW(i)
+    if (w < 3 || w > 19 || h < 3.3 || h > 9.7 || grid.getW(i) === -3 || Math.abs(surface.getZ(i)) > .18) continue
+    const ax = normal.getX(i), az = normal.getZ(i)
+    const mx = pos.getX(left) + az*w/2, mz = pos.getZ(left) - ax*w/2
+    let setback = 13
+    for (const point of roads) {
+      const dx = point[0]-mx, dz = point[2]-mz
+      if (Math.abs(dx)>17 || Math.abs(dz)>17) continue
+      const out = dx*ax + dz*az
+      if (out > 2.7 && out < setback && Math.abs(dx*az - dz*ax) < w*.36) setback = out
+    }
+    const style = id*.618034 % 1, period = id*.75487767 % 1
+    const bays = grid.getZ(i) || Math.max(1, Math.floor(w/(2.55+.85*style)+.45))
+    const bay = w/bays, half = Math.min(.46+.22*period,bay*.32)
+    const shutters = style < .44 && bay > 4*half+.4
+    if (setback < 13 && (shutters || !grid.getZ(i)))
+      candidates.push({i,end,left,base,id,h,w,style,bay,bays,half,shutters,score:setback-(shutters?2:0)})
+  }
+  for (const {i,end,left,base,id,h,w,style,bay,bays,half,shutters} of candidates.sort((a,b)=>a.score-b.score)) {
+    nx = normal.getX(i)
+    nz = normal.getZ(i)
+    x = pos.getX(left)
+    z = pos.getZ(left)
+    y = base
+    const floors = THREE.MathUtils.clamp(Math.floor((h+.48)/2.8),1,3)
+    const storey = Math.min(3.4,h/floors)
+    const stain = id*.28371%1
+    const paint = stain < .23 ? 0x4e6358 : stain < .45 ? 0x566774 : stain < .65 ? 0x825844 : stain < .81 ? 0x793f35 : 0x56493f
+    if (indices.length/3 + floors*bays*((shutters ? 12 : 0)+(grid.getZ(i) ? 0 : 10)) > limit) continue
+    // LoD2 may describe a narrow return or a gable fragment, not a full
+    // rectangle. Only attach trim where there is wall behind the whole bay.
+    if (Math.abs(normal.getY(i)) > .002) continue
+    const wall: THREE.Triangle[] = []
+    for (let k=i; k<end; k+=3) {
+      const tri = new THREE.Triangle()
+      tri.a.fromBufferAttribute(pos,k)
+      tri.b.fromBufferAttribute(pos,k+1)
+      tri.c.fromBufferAttribute(pos,k+2)
+      wall.push(tri)
+    }
+    const backed = (u: number, height: number) => {
+      const p = new THREE.Vector3(x+nz*u, y+height, z-nx*u)
+      return wall.some(t => t.containsPoint(p))
+    }
+    // Use segment distances, including at bends between survey nodes.
+    // Reject distant streets once per wall before checking individual bays.
+    const nearby = lanes.filter(lane => {
+      const bound = w*.5 + lane.radius
+      return Math.abs(lane.x - (x+nz*w*.5)) < bound && Math.abs(lane.z - (z-nx*w*.5)) < bound
+    })
+    function clear(u: number) {
+      const sx = x+nz*u+nx*.163, sz = z-nx*u+nz*.163
+      for (const lane of nearby) {
+        const dx = sx-lane.ax, dz = sz-lane.az
+        const t = THREE.MathUtils.clamp((dx*lane.dx + dz*lane.dz) / lane.lengthSq,0,1)
+        if ((dx-t*lane.dx)**2 + (dz-t*lane.dz)**2 < lane.marginSq) return false
+      }
+      return true
+    }
+    for (let row=0; row<floors; row++) for (let col=0; col<bays; col++) {
+      const u = (col+.5)*bay, threshold = surface.getZ(i)*(u-w/2)
+      const entry = grid.getZ(i) ? grid.getW(i) : profile.getW(i)>=0 && bays>=2 && Math.abs(threshold)<.48 && threshold+2.34<storey ? Math.floor(style*bays) : -1
+      if ((!row && col===entry) || (row===1 && profile.getZ(i)>0)) continue
+      const centre = row*storey + Math.min(1.61,storey*.54)
+      const lo = centre-.54-.19*style, hi = 2*centre-lo
+      const span = shutters ? 2*half+.14 : half+.14
+      const supported = [u-span,u,u+span].every(v => {
+        if (!backed(v,lo-.127) || !backed(v,centre) || !backed(v,hi+.08)) return false
+        return y+lo-.127 > world.field.sample(x+nz*v+.163*nx,z-nx*v+.163*nz)+.065
+      })
+      // Closely spaced samples cover the width of the trim, leaving a margin for
+      // the space between samples and the varying depth of the shutter.
+      if (!supported) continue
+      let fits = true
+      for (let k=-10; k<=10; k++) if (!clear(u+span*k/10)) fits = false
+      if (!fits) continue
+      if (!grid.getZ(i)) {
+        const a=u-half-.14, b=u+half+.14, lip=lo-.028, bottom=lo-.127, d=.163
+        quad(0xd6cfc0,[a,lo,-.01],[a,lip,d],[b,lip,d],[b,lo,-.01])
+        quad(style<.34?0xb78a73:0xbdb6a8,[a,bottom,d],[b,bottom,d],[b,lip,d],[a,lip,d])
+        quad(0x887968,[a,bottom,-.01],[b,bottom,-.01],[b,bottom,d],[a,bottom,d])
+        for (const s of [a,b]) quad(0xa49483,[s,bottom,-.01],[s,bottom,d],[s,lip,d],[s,lo,-.01])
+      }
+      if (!shutters) continue
+      for (const sign of [-1,1]) {
+        const a=u+sign*(half+.14), b=a+sign*half, t=hi+.08, l=lo-.08
+        const d=.083+.035*(id%3)
+        quad(paint,[a,l,.058],[b,l,d],[b,t,d],[a,t,.058],-2)
+        for (const v of [a,b]) {
+          const depth = v===a?.058:d
+          quad(0x423e34,[v,l,0],[v,l,depth],[v,t,depth],[v,t,0])
+        }
+      }
+    }
+  }
   const mesh = new THREE.BufferGeometry()
   mesh.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
   mesh.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
@@ -241,7 +350,16 @@ export function villageTrim(geo: THREE.BufferGeometry, world: World, fronts: Fro
         `
       #include <color_fragment>
       float detail = 1.-smoothstep(.15,.55,fwidth(board.x));
-      if (board.x < 0.) {
+      if (board.y >= 2.) {
+        vec2 q = vec2(board.x, board.y-2.);
+        vec2 edge = min(q,1.-q);
+        float panel = step(.092,edge.x)*step(.046,edge.y)*step(.021,abs(q.y-.5));
+        float fine = 1.-smoothstep(.012,.049,fwidth(q.y));
+        float tilt = fract(q.y*22.);
+        float strap = step(abs(edge.y-.088),.012)*step(q.x,.36);
+        diffuseColor.rgb *= (.64+.36*smoothstep(0.,.035,edge.x))*(1.-panel*(.20+fine*(.49*tilt-.245)));
+        diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.023),strap*fine);
+      } else if (board.x < 0.) {
         vec2 st = vec2(-board.x,board.y);
         vec2 p = st*vec2(36.,10.);
         vec2 cell = floor(p);

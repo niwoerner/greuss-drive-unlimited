@@ -668,7 +668,29 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
   const ground = terrainMesh(field)
   const { x0, z0, cols, rows } = field.info
   const positions: number[] = [], colors: number[] = [], indices: number[] = [], uv: number[] = []
-  const color = new THREE.Color()
+  const color = new THREE.Color(), iron = 0x64594e
+  // Keep the ironwork and its rim clear of joining carriageways. Test
+  // the other way itself, since the union texture loses road identity.
+  const drives = roads.filter(r => ['residential','secondary','living_street','service','unclassified'].includes(r.highway))
+    .map(({ id, width, points }) => {
+      const xs = points.map(p => p[0]), zs = points.map(p => p[2])
+      const clearance = width / 2 + .44
+      return { id, points, clearance, left: Math.min(...xs)-clearance, right: Math.max(...xs)+clearance,
+        top: Math.min(...zs)-clearance, bottom: Math.max(...zs)+clearance }
+    })
+  function junction(id: number, x: number, z: number) {
+    for (const road of drives) {
+      if (road.id === id || x < road.left || x > road.right || z < road.top || z > road.bottom) continue
+      const { clearance, points } = road
+      for (let k = 1; k < points.length; k++) {
+        const [ax,,az] = points[k - 1], [bx,,bz] = points[k]
+        const dx = bx-ax, dz = bz-az
+        const t = THREE.MathUtils.clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz || 1),0,1)
+        if ((x-ax-dx*t)**2 + (z-az-dz*t)**2 < clearance**2) return true
+      }
+    }
+    return false
+  }
   for (const road of roads) {
     if (!['residential', 'living_street', 'secondary'].includes(road.highway)) continue
     const p = road.points
@@ -698,11 +720,22 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
             const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * lip
             const z = az + (bz - az) * t + (na.y + (nb.y - na.y) * t) * lip
             const k = 4 * (Math.round((z - z0) * 2) * cols * 2 + Math.round((x - x0) * 2))
+            // The nominal road extends through several farmhouses. Use
+            // the signed wall distance already in the frontage texture
+            // to keep each raised kerb out of the surveyed footprint.
+            const wall = footways.image.data?.[k + 2]
+            if (wall === undefined || wall < 140) return false
             return (!simple || data[k + 1] > 8) && data[k] >= 82 && (outer || data[k + 1] <= 192) && data[k + 3] >= 85
           })
           if (!clear[1] || !clear[2] || !clear[3]) continue
-          const drain = nextDrain <= 0 && span > .65
-          if (drain) nextDrain = 24
+          let drain = nextDrain <= 0 && span > .65
+          if (drain) {
+            const t = (j+.5)/n, r = ra + (rb-ra)*t - .175
+            const x = ax + (bx-ax)*t + (na.x+(nb.x-na.x)*t)*r
+            const z = az + (bz-az)*t + (na.y+(nb.y-na.y)*t)*r
+            if (junction(road.id,x,z)) drain = false
+            else nextDrain = 24
+          }
           const variation = Math.sin(i * 67 + side * 37 + j * 7.8)
           const rise = (haupt || road.highway === 'living_street' ? .046 : .102) + .004 * variation
           // Each section follows the actual rendered triangle, including crossfall.
@@ -725,7 +758,7 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
                 positions.push(x, meshHeight(ground, field, x, z) + (offset > 0 ? lift * ramp : lift), z)
                 color.setHex(finish).multiplyScalar(tone * (1 + .13 * variation))
                 colors.push(color.r, color.g, color.b)
-                uv.push(drain ? -s : s, offset) // negative along-strip UV marks a drain bay
+                uv.push(finish === iron ? -(s-from) : s, offset)
               }
             }
             for (let k = 1; k < profile.length; k++) {
@@ -743,14 +776,37 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
             [0, -.015, .22], [.008, rise - .018, .56], [.027, rise, 1.15],
             [.158, rise, 1], [.18, rise - .012, .7], [.19, -.01, .38]
           ], haupt ? 0x858279 : 0x99968c)
-          if (drain && simple) {
-            strip(.08, Math.min(.69, span), [[-.34,.017,.74],[-.015,.017,.82]], 0x504438)
-          } else if (drain) {
-            // Keep ribs and slots on one surface so they cannot clip through each other on slopes.
-            strip(0, span, [[-.35,.016,.8],[-.32,.016,.9],[-.31,.013,1],[-.04,.013,1],[-.03,.016,1],[0,.016,.9]], 0x594f45)
-          } else if (!haupt && !outer) {
-            // Two courses of darker granite form the shallow drainage channel.
-            strip(0, span, [
+          // A single cast-iron frame has a fixed length even on long
+          // segments. Negative U marks the grate only. Adjacent granite
+          // continues up to the two ends of the frame on the inner streets.
+          const start = (span - .54) / 2
+          if (drain) {
+            const base = indices.length, vertex = positions.length
+            strip(start, start + .54, simple
+              ? [[-.35,.015,.88],[0,.015,.95]]
+              : [[-.35,.014,1],[-.175,.009,.84],[0,.014,1]], iron)
+            // Reject a bay on a sharp break in grade. Check the edges
+            // and diagonals of the ironwork against the actual road surface.
+            for (let k = base; k < indices.length; k++) {
+              const u = 3*indices[k], v = 3*indices[k%3 === 2 ? k-2 : k+1]
+              const mid = (axis: number) => (positions[u+axis]+positions[v+axis])*.5
+              const lift = mid(1) - meshHeight(ground, field, mid(0), mid(2))
+              if (lift < .005 || lift > .028) {
+                indices.length = base
+                positions.length = colors.length = vertex
+                uv.length = vertex/3*2
+                drain = false
+                nextDrain = 0
+                break
+              }
+            }
+          }
+          if (!haupt && !outer) {
+            if (drain) {
+              const collar = [[-.33,.009,.81],[0,.009,.63]]
+              strip(0, start, collar, 0x989284)
+              strip(start + .54, span, collar, 0x989284)
+            } else strip(0, span, [
               [-.33,.005,.65],[-.18,.012,.91],[-.17,.004,.44],[-.16,.012,.85],[0,.006,.52]
             ], 0x989284)
           }
@@ -772,6 +828,7 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
     shader.vertexShader = 'varying vec2 kerbXZ;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nkerbXZ = position.xz;')
     shader.fragmentShader = 'uniform sampler2D footways; uniform vec4 streetGrid; varying vec2 kerbXZ;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
+      vec2 ddx = dFdx(kerbXZ)/2.56, ddy = dFdy(kerbXZ)/2.56;
       float size = length(fwidth(vMapUv));
       float grit = texture2D(map,kerbXZ/7.).r - .5;
       float stain = texture2D(map,kerbXZ/210.).r - .5;
@@ -786,9 +843,31 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
         diffuseColor.rgb *= 1. - .57*(1.-smoothstep(.006,.023+size*.3,gap))*min(1.,.025/size);
         diffuseColor.rgb *= 1. - .32*silt*(1.-smoothstep(.0,.062,vMapUv.y));
       }
-      if (vMapUv.x < 0. && vMapUv.y < -.04 && vMapUv.y > -.31) {
-        float slot = smoothstep(.17,.26,abs(fract(vMapUv.x*16.)-.5));
-        diffuseColor.rgb *= mix(1.,.09,slot);
+      if (vMapUv.x < 0.) {
+        // Two banks of rounded slots separated by a strengthening rib.
+        // Fade to the average open fraction once the bars become subpixel.
+        vec2 q = abs(vMapUv + vec2(.27,.175));
+        float pixel = max(.001,size*.42);
+        float edge = min(.27-q.x,.175-q.y);
+        float cell = abs(mod(q.x,.046)-.023);
+        float hole = length(vec2(cell,max(0.,abs(q.y-.073)-.045))) - .012;
+        float slot = 1.-smoothstep(-pixel,pixel,hole);
+        float clear = 1.-smoothstep(.006,.036,pixel);
+        float inner = 1.-smoothstep(.225-pixel,.225+pixel,q.x);
+        float gap = 1.-smoothstep(.002,.006+pixel,abs(edge-.026));
+        float lip = 1.-smoothstep(.001,.006+pixel,abs(edge-.018));
+        float rim = 1.-smoothstep(.001,.004+pixel,abs(hole-.003));
+        float opening = mix(.36,slot,clear)*inner;
+        float metal = 1.12 + .45*grit + .23*stain;
+        metal *= 1. + clear*(.61*lip+.44*rim*inner-.8*gap);
+        metal *= .46+.54*smoothstep(.0,.009,edge);
+        diffuseColor.rgb *= metal*(1.-.94*opening);
+      } else if (vMapUv.y > 0.) {
+        // Chips in the concrete and darker weathering below the rolled lip.
+        vec4 gritChip = textureGrad(map,vec2(kerbXZ.x/2.56,.5*fract(kerbXZ.y/1.28)),ddx,ddy);
+        float exposed = smoothstep(.015,.043,vMapUv.y);
+        float pores = (gritChip.g-.146)*.42 + (gritChip.r-.5)*.24;
+        diffuseColor.rgb *= .78 + .22*exposed + pores;
       }
     `).replace('#include <aomap_fragment>', `
       #include <aomap_fragment>

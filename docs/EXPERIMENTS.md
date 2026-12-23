@@ -328,3 +328,9 @@ Chrome 159.0.8154.113, 60 Hz updates. First impact sample jump 0.232 → 0.020, 
 ## 2026-12-23 · survey inventory
 
 Hypothesis — the compiled slice leaves a substantial part of Greußenheim unrepresented. Filter the ten LoD2 tiles in the official municipal Metalink by Gemeindeschluessel 09679141. Survey coverage increases from 977 to 1,744 structures, including 526 addressed buildings. The original 977 shells retain their IDs, footprints and heights. The extended DGM1 reader reproduces 420,000 of 420,000 pixel centres exactly, including both sides of the tile seam. Three survey tests passed. Keep the independent inventory and wall section sampler. The game world stays unchanged.
+
+## 2026-12-23 · village-street-detail
+
+Check whether shallow geometry gives depth to residential façades, roadside planting and kerbs. Added 551 stone sills and 247 paired shutters across 174 fronts on 142 buildings. Sampled 582 bays against walls, grades, doors and nominal road envelopes. No unsupported or conflicting samples remained. These fittings are estimates.
+
+The kerb mesh now has 369 fixed-size grates. Skipping obstructed sections and checking intersecting roads eliminated 23 projected grate overlaps with walls and six remaining junction conflicts in the guarded trial. Added 81 plant clumps, reducing uncovered greenery in the eastern sample from 216.25 to 149.25 m². An existing hedge hides one of four test beds from the road. Reviewed five close pairs and all eight benchmark captures, six above review threshold. Keep. Chase 52 → 52 draws and 770,226 → 775,648 triangles. SwiftShader median 2,502 → 1,685 ms amid competing renders, hardware unmeasured.

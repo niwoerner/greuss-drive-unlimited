@@ -101,8 +101,57 @@ function borders(world: World, ground: ReturnType<typeof terrainMesh>, distances
 // Two verge profiles and a clipped hedge side share one repeating atlas.
 function leaves(rand: () => number) {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 1024
+  canvas.width = 1024
+  canvas.height = 1280
   const ctx = canvas.getContext('2d',{ willReadFrequently:true })!
+  let flowerSeed = 3921
+  const flowerRand = () => (flowerSeed = flowerSeed*16807%2147483647)/2147483647
+  // Four loose perennial habits. The transparent outer shoots keep
+  // gaps between the stems even when multiple fans overlap.
+  for (let type=0; type<4; type++) {
+    const base=128+type*256
+    for (let j=0; j<38; j++) {
+      const lean=flowerRand()*2-1, h=(98+flowerRand()*129)*(1-.32*lean*lean)
+      const x=base+lean*98, y=252-h
+      const root=base+lean*47
+      ctx.strokeStyle='#525d2e'
+      ctx.lineWidth=2.2
+      ctx.beginPath()
+      ctx.moveTo(root,253)
+      ctx.quadraticCurveTo(root, y+25, x,y)
+      ctx.stroke()
+      const hue=[87,107,74,95][type]+flowerRand()*12
+      const flowering=j%4===0
+      for (let i=0;i<14;i++) {
+        const t=flowerRand()*(flowering ? .74 : 1)
+        const u=root+(x-root)*t*t, v=252-h*t
+        const a=(i%2 ? 1 : -1)*(.35+flowerRand()*.84)-Math.PI/2
+        const length=(13+flowerRand()*17)*(1-.47*t)
+        const light=17+15*t+flowerRand()*16
+        ctx.save()
+        ctx.translate(u,v)
+        ctx.rotate(a)
+        for(const half of [-1,1]) {
+          ctx.fillStyle=`hsl(${hue} 33% ${light+half*5}%)`
+          ctx.beginPath()
+          ctx.moveTo(0,0)
+          ctx.quadraticCurveTo(length*.57,half*length*(type===1 ? .26 : .48),length,0)
+          ctx.fill()
+        }
+        ctx.restore()
+      }
+      if (!flowering) continue
+      const petals=['#b199ca','#e8dada','#e7b655','#b36073'][type]
+      for(let k=0;k<15;k++) {
+        const a=k*2.4, r=Math.sqrt(k)
+        ctx.fillStyle=k%3 ? petals : '#90665c'
+        ctx.beginPath()
+        ctx.ellipse(x+Math.cos(a)*r*(type===0?1:3),y+(type===0?k*2:Math.sin(a)*r*2),3.7,2.7,a,0,Math.PI*2)
+        ctx.fill()
+      }
+    }
+  }
+  ctx.translate(0,256)
   for (const row of [0,1]) {
     const base = 205 + row*224
     for (let i = 0; i < 104; i++) {
@@ -206,7 +255,7 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
     pos.push(x,y,z)
     const length = Math.hypot(nx,ny,nz)
     normal.push(nx/length,ny/length,nz/length)
-    uv.push(u,1-row/1024)
+    uv.push(u,(1024-row)/1280)
     color.push(tint.r*light,tint.g*light,tint.b*light)
   }
   function quad() {
@@ -373,6 +422,84 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
       quad()
     }
   }
+  // Centres of small green patches in the aerial survey. Each has a
+  // clear 1 m square beyond the verge, away from walks and driveways.
+  const beds = [
+    [24.5,269],[225,25],[120,-95.5],[205,-132.5],[144,-5],[136.5,-93],
+    [261.5,-61.5],[45.5,217],[179.5,-11],[98,-152],[284,-58],[142.5,-59],
+    [182,-7],[126,-111.5],[75.5,-135],[59.5,181.5]
+  ]
+  function perennial(x: number, z: number, radius: number, count: number) {
+    const start = rand()*Math.PI*2, type = Math.floor(rand()*4)
+    const height = radius*(1.12+.54*rand())
+    for (let i=0; i<count; i++) {
+      const angle = start+i*2.4, dx = Math.cos(angle), dz = Math.sin(angle)
+      const reach = i===0 ? 0 : radius*(.35+.38*rand())
+      const rise = (height-.65*reach)*(.83+.27*rand())
+      const width = radius*(.4+.22*rand())
+      tint.setRGB(.86+.26*rand(),.88+.23*rand(),.8+.32*rand())
+      for (const sign of [-1,1]) {
+        const u = (type+.5+sign*.49)/4
+        const a = x+dx*reach*.17-sign*dz*width*.77
+        const b = z+dz*reach*.17+sign*dx*width*.77
+        const y = meshHeight(ground,world.field,a,b)
+        vertex(a,y-.102,b,dx,.28,dz,u,-4,.37)
+        vertex(x+dx*reach-sign*dz*width,y+rise*(.92+.16*rand()),z+dz*reach+sign*dx*width,
+          dx-sign*dz*.4,.92,dz+sign*dx*.4,u,-248,1.26)
+      }
+      quad()
+    }
+  }
+  // Follow the nearby garden wall, spilling a few lower plants toward
+  // its base. Avoid pushing even the small clumps into access passages.
+  const {z0: north, x0: west, rows} = world.field.info
+  const maskAt = (x: number,z: number) => {
+    const row = Math.round((z-north)*2), col = Math.round((x-west)*2)
+    if (row<0 || row>=rows*2 || col<0 || col>=cols*2) return -1
+    return 4*(row*cols*2+col)
+  }
+  for (const [x,z] of beds) {
+    let toward = 0, nearest = Infinity
+    for (let i=0; i<16; i++) {
+      const t = i*Math.PI/8
+      const k = maskAt(x+1.5*Math.cos(t),z+1.5*Math.sin(t))
+      if (k>=0 && distances[k+1]<nearest) {
+        nearest = distances[k+1]
+        toward = t
+      }
+    }
+    const dx=Math.cos(toward), dz=Math.sin(toward)
+    perennial(x,z,.42+.14*rand(),5)
+    for (const side of [-1,1,0]) {
+      const along = side*(.55+.24*rand())
+      const inward = side ? rand()*.44-.12 : .52+.2*rand()
+      const a = x+dx*inward-dz*along, b = z+dz*inward+dx*along
+      const k=maskAt(a,b)
+      if (k<0 || distances[k]<120 || distances[k+1]<19 || distances[k+2]<100 ||
+          distances[k+3]<100 || frontage[k/2+1]>20) continue
+      if ([-1,0,1].some(c => [-1,0,1].some(r => frontage[k/2+1+2*c+4*cols*r]>44))) continue
+      perennial(a,b,side ? .29+.13*rand() : .21+.12*rand(),side ? 3 : 2)
+    }
+  }
+
+  // Prefer spaced, leafy openings away from the long trimmed hedges.
+  const openings = []
+  for (const run of runs) {
+    for (let i=1; i<run.length-1; i++) {
+      const p=run[i]
+      if (!p.bed || p.hedge || !run[i-1].bed || !run[i+1].bed) continue
+      const k=4*(Math.round((p.z-z0)*2)*cols*2+Math.round((p.x-x0)*2))
+      const wall=distances[k+1]/16
+      if (wall<8) openings.push({p,score:wall+rand()*2})
+    }
+  }
+  for (const {p} of openings.sort((a,b)=>a.score-b.score)) {
+    if (beds.length>=40) break
+    const x=p.x+p.nx*.59, z=p.z+p.nz*.59
+    if (beds.some(([a,b])=>Math.hypot(x-a,z-b)<4)) continue
+    perennial(x,z,.32+.1*rand(),4)
+    beds.push([x,z])
+  }
   seed = saved
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
@@ -394,7 +521,7 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
       .replace('#include <alphatest_fragment>', `
         vec3 axis = normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
         float facing = abs(dot(normalize(vViewPosition),axis));
-        if (vMapUv.y > .56) diffuseColor.a *= smoothstep(.02,.31,facing);
+        if (vMapUv.y > .448) diffuseColor.a *= smoothstep(.02,.31,facing);
         #include <alphatest_fragment>
       `)
       .replace('#include <map_fragment>', `
@@ -404,15 +531,15 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
         // leaf scale through irregular pockets of older, cooler growth.
         // Keep the cutout unchanged so its shadow still matches the tips.
         vec2 du = dFdx(vMapUv), dv = dFdy(vMapUv);
-        if (vMapUv.y < .56) {
-          float u = vMapUv.x, h = vMapUv.y;
+        if (vMapUv.y < .448) {
+          float u = vMapUv.x, h = vMapUv.y*1.25;
           // The tint ratio is constant along each run, even at the dark base.
           float phase = 7.*vColor.r/max(.001,vColor.g);
           float drift = sin(3.47*u+phase+2.6*h);
           float flush = .5+.27*drift+.23*sin(8.63*u-4.1*h-2.*phase);
           vec2 offset = vec2(1.24*u+.086*drift+phase,.27+.745*(h-.29)+.025*drift);
           vec2 scale = vec2(1.24,.745);
-          vec3 spray = textureGrad(map,offset,du*scale,dv*scale).rgb;
+          vec3 spray = textureGrad(map,offset*vec2(1.,.8),du*scale,dv*scale).rgb;
           // Reduce washout at equal weights by restoring some contrast
           // around the atlas midtone. A single scale keeps its own detail.
           float blend = smoothstep(.16,.76,flush);
