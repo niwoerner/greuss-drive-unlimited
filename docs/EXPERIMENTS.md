@@ -324,3 +324,7 @@ Run `bun tools/check-audio.ts --original` for 3e6062b and `bun tools/check-audio
 Chrome 159.0.8154.113, 60 Hz updates. First impact sample jump 0.232 → 0.020, maximum adjacent jump 0.232 → 0.136, peak 0.503 → 0.477. Sample jumps are a click proxy. Neither version clipped at 30, 60 or 120 Hz. Worst one-second RMS difference from 60 Hz increased from 0.064 to 0.142 dB, below the 1 dB check. Repeated 60 Hz exports differed by at most one 16-bit step each.
 
 52 tests and typecheck passed. The full preview lost its shared server, then timed out on an unidentified waitForFunction on a dedicated server. A focused Chrome run passed HUD visibility, two G on/off cycles and acceleration with audio enabled. Both full evaluations passed with eight identical views, 52 calls and 770,226 triangles. SwiftShader median 1,315 → 1,542 ms with the preview running concurrently during the second benchmark. No hardware performance conclusion or baseline change.
+
+## 2026-12-23 · survey inventory
+
+Hypothesis — the compiled slice leaves a substantial part of Greußenheim unrepresented. Filter the ten LoD2 tiles in the official municipal Metalink by Gemeindeschluessel 09679141. Survey coverage increases from 977 to 1,744 structures, including 526 addressed buildings. The original 977 shells retain their IDs, footprints and heights. The extended DGM1 reader reproduces 420,000 of 420,000 pixel centres exactly, including both sides of the tile seam. Three survey tests passed. Keep the independent inventory and wall section sampler. The game world stays unchanged.
