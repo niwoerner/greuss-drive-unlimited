@@ -153,11 +153,12 @@ function canopy(random: () => number) {
   return map
 }
 
-export function groves(world: World): THREE.Object3D {
+export function groves(world: World, roots: number[][]): THREE.Object3D {
   let seed = 3517
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
   const positions: number[] = [], normals: number[] = [], colors: number[] = [], uv: number[] = [], indices: number[] = []
   for (const { x, y, z, radius, warmth, shade } of sites(world, random)) {
+    roots.push([x,z,radius])
     const phase = random() * Math.PI, profile = Math.floor(random() * 3)
     const height = radius * ([2.1, 2.6, 1.75][profile] + .91 * random())
     // Preserve local differences in the photographed greens while allowing

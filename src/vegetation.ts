@@ -653,5 +653,5 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   }))
   tufts.receiveShadow = true
   group.add(tufts)
-  return { group, turf }
+  return { group, turf, roots }
 }

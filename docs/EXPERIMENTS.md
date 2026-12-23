@@ -222,3 +222,9 @@ Added a rotating minimap and optional synthesized motor, road and impact sound. 
 ## 2026-12-23 · village-stops
 
 Hypothesis — roadside reference points make intersections legible at speed. Place four stop poles, shelters and bins, a postbox, benches and traffic signs from OSM controls, moved clear of traffic. Add inferred street names and bent-neck lamps. The bus stop apron is decorative. Minimum sampled clearance to road/path edge 0.238 m, to buildings and parked cars 0.578 m. Reviewed extra street corners and all eight captures. Kirchplatz changes 0.538%. Keep at 47 → 49 draws, 730,322 → 742,102 triangles.
+
+## 2026-12-23 · planted-verges
+
+Hypothesis — empty setbacks beyond Kirchplatz need garden boundaries. Add 249 interrupted runs of hedge, grass and flowers using colour, slope, roof occupancy, path and access constraints. 140,112 sampled points clear buildings by at least 1.18 m, asphalt 1.51 m, footpaths 0.54 m. Twelve outer views repeated byte-identically. The fixed views see little of this work, with 0.071% aerial change. Keep at 49 → 51 draws and 742,102 → 753,046 triangles after reviewing outer roads.
+
+Use the same root positions, shelter dimensions and bench transforms for obstacles. Narrow trunks and low seats leave the chase arm alone. The 33 m/s head-on trunk test stops at −2.66 m, camera arm stays at 7 m. 16 tests pass.

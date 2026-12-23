@@ -1,5 +1,6 @@
 // Fixed street furniture. Coordinates are local metres, angles are the direction
 // the visible face points, clockwise from north. See the OSM controls below.
+import { benches, shelters } from './world/solids.ts'
 import * as THREE from 'three'
 import type { World } from './scene.ts'
 import { meshHeight, type terrainMesh } from './world/terrainMesh.ts'
@@ -342,14 +343,14 @@ export function streetFurniture({ field }: World, terrain: ReturnType<typeof ter
     for (let i = 0; i < 4; i++) box(i % 2 ? 0x855338 : 0x77452c, 0, 0.46, v + 0.12 * i - 0.18, 1.87, 0.045, 0.105)
     for (const h of [0.68, 0.85]) box(0x805034, 0, h, v - 0.163, 1.87, 0.14, 0.04, 'oak1')
   }
-  for (const [a, b, h] of [[277.22, 148.86, 29], [135.82, 222.2, 325]]) { // 461961737 and 441309576
+  for (const [a, b, h] of benches) { // 461961737 and 441309576
     site(a, b, h)
     for (const u of [-0.71, 0.71]) box(0x8c867c, u, -0.164, 0, 0.23, 0.52, 0.47)
     bench()
   }
   // The mapped platforms have shelter=yes. Keep the rear slats and overhang
   // on the setback side of each stop, clear of the actual through lane.
-  for (const [a, b, h] of [[17.12, 43.76, 156], [-22.98, -113.45, 165]]) {
+  for (const [a, b, h] of shelters) {
     site(a, b, h)
     y += 0.175
     box(0x968b7e, 0, -0.23, 0, 3.18, 0.46, 1.54)

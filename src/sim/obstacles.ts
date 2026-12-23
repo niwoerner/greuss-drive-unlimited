@@ -4,7 +4,7 @@ import type { Heightfield } from '../world/heightfield.ts'
 // Driver and obstacle geometry are in metres in the game XZ plane. The box
 // encloses the 4.28 m coupé, including mirrors and a few cm of clearance.
 export const halfWidth = 1.04, halfLength = 2.18
-type Footprint = { footprint: number[][] }
+type Footprint = { footprint: number[][], low?: boolean }
 type Hit = { time: number, nx: number, nz: number }
 const cell = 12
 
@@ -43,7 +43,9 @@ export function obstacles(solids: Footprint[]) {
   // Index whole rings, including their interiors for spawn checks. A query
   // starts within 8 m of every possible hit (7 m chase arm or one 120 Hz step).
   const grid = new Map<string, number[][][]>()
-  for (const { footprint } of solids) {
+  const low = new Set<number[][]>()
+  for (const { footprint, low: ignoreCamera } of solids) {
+    if (ignoreCamera) low.add(footprint)
     const xs = footprint.map(p => p[0]), zs = footprint.map(p => p[1])
     const x1 = Math.floor((Math.max(...xs)+8)/cell), z1 = Math.floor((Math.max(...zs)+8)/cell)
     for (let x = Math.floor((Math.min(...xs)-8)/cell); x <= x1; x++) {
@@ -56,13 +58,14 @@ export function obstacles(solids: Footprint[]) {
     }
   }
 
-  function sweep(x: number, z: number, heading: number, dx = 0, dz = 0, w = halfWidth, l = halfLength) {
+  function sweep(x: number, z: number, heading: number, dx = 0, dz = 0, w = halfWidth, l = halfLength, camera = false) {
     const hit = { time: 1, nx: 0, nz: 0 }
     const rings = grid.get(Math.floor(x/cell) + ',' + Math.floor(z/cell))
     if (!rings) return hit
     const c = Math.cos(heading), s = Math.sin(heading)
     const reach = Math.hypot(w,l) + Math.hypot(dx,dz)
     for (const ring of rings) {
+      if (camera && low.has(ring)) continue
       let inside = false
       for (let i = 0, j = ring.length-1; i < ring.length; j = i++) {
         const ax = ring[j][0]-x, az = ring[j][1]-z, bx = ring[i][0]-x, bz = ring[i][1]-z
@@ -125,7 +128,7 @@ export function obstacles(solids: Footprint[]) {
 
   // Pull the camera forward if a house would hide the car.
   function chaseDistance(car: Car, heading = car.heading) {
-    const hit = sweep(car.x,car.z,heading,-7*Math.sin(heading),7*Math.cos(heading),.55,.4)
+    const hit = sweep(car.x,car.z,heading,-7*Math.sin(heading),7*Math.cos(heading),.55,.4,true)
     return hit.time * 7
   }
   return { blocked, resolve, chaseDistance, get contacts() { return contacts } }

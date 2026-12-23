@@ -82,9 +82,9 @@ function terrainObject(field: Heightfield, map: THREE.Texture) {
   const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.95 }))
   obj.receiveShadow = true
   obj.name = 'terrain'
-  const { group, turf } = vegetation(field, mesh, obj.material)
+  const { group, turf, roots } = vegetation(field, mesh, obj.material)
   obj.add(group)
-  return { terrain: obj, turf, mesh }
+  return { terrain: obj, turf, mesh, roots }
 }
 
 function buildingsObject(world: World, sunDirection: THREE.Vector3) {
@@ -287,7 +287,7 @@ export function buildScene(world: World) {
   sun.shadow.normalBias = 0.055
   sun.shadow.radius = 2.3
   scene.add(sun, sun.target)
-  const { terrain, turf, mesh } = terrainObject(world.field, world.orthophoto)
+  const { terrain, turf, mesh, roots } = terrainObject(world.field, world.orthophoto)
   const footprint = new THREE.Vector4()
   // Estimated parking on paved setbacks. Fit each rigid car to the four tyre
   // heights on the visible mesh and share the same contact shading as the coupé.
@@ -309,8 +309,8 @@ export function buildScene(world: World) {
   scene.add(hauptstrasseDetails(world.field))
   scene.add(terrain, buildingsObject(world, sun.userData.dir), churchObject(), churchGrounds(world.field, terrain.geometry))
   const backdrop = horizon(world)
-  scene.add(backdrop, eaves(world), groves(world), drainage(world), vines(world))
+  scene.add(backdrop, eaves(world), groves(world, roots), drainage(world), vines(world))
   const car = carObject()
   scene.add(car)
-  return { scene, surface, sun, fill, backdrop, car, footprint, mesh }
+  return { scene, roots, surface, sun, fill, backdrop, car, footprint, mesh }
 }

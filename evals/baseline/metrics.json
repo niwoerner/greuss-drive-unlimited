@@ -7,7 +7,7 @@
       "width": 960,
       "height": 540
     },
-    "commit": "97434e9",
+    "commit": "d8d620d",
     "dirty": true
   },
   "metrics": {
@@ -300,7 +300,7 @@
       }
     },
     "perf.draw_calls": {
-      "value": 49,
+      "value": 51,
       "unit": "calls",
       "better": "lower",
       "tolerance": 5,
@@ -309,7 +309,7 @@
       }
     },
     "perf.triangles": {
-      "value": 742102,
+      "value": 753046,
       "unit": "tris",
       "better": "lower",
       "tolerance": 20000,
@@ -325,7 +325,7 @@
       }
     },
     "perf.frame_ms_p50": {
-      "value": 808.9,
+      "value": 806.2,
       "unit": "ms",
       "better": "lower",
       "tolerance": 10,
@@ -333,7 +333,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p95": {
-      "value": 1453.5,
+      "value": 1213.8,
       "unit": "ms",
       "better": "lower",
       "tolerance": 15,
@@ -341,7 +341,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p99": {
-      "value": 1655.9,
+      "value": 1718,
       "unit": "ms",
       "better": "lower",
       "tolerance": 20,
@@ -349,7 +349,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.load_ms": {
-      "value": 28250.22,
+      "value": 25056.909,
       "unit": "ms",
       "better": "lower",
       "tolerance": 2000,

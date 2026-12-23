@@ -1,5 +1,6 @@
 import { roadSurface } from './sim/roadSurface.ts'
 import * as THREE from 'three'
+import { verges } from './verges.ts'
 import type { World } from './scene.ts'
 import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
 
@@ -527,7 +528,8 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
     surface: roadSurface(world.field.info, data, frontage) }
 }
 
-function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>, frontage: Uint8Array) {
+function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>, frontage: Uint8Array) {
+  const { roads, field } = world
   const ground = terrainMesh(field)
   const { x0, z0, cols } = field.info
   const positions: number[] = [], colors: number[] = [], indices: number[] = [], uv: number[] = []
@@ -656,5 +658,6 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
   const edges = new THREE.Mesh(geo, mat)
   edges.receiveShadow = true
   edges.name = 'kerbs and drainage'
+  edges.add(verges(world, ground, data, frontage))
   return edges
 }

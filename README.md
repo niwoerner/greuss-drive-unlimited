@@ -17,7 +17,7 @@ Start Vite, then open the [driving preview](http://127.0.0.1:5173/?drive), [even
 
 Short steering taps make small corrections. Hold a key to build steering lock, including before moving off. Grip varies with the four tyre positions on asphalt, paving, paths and soft ground. Dry grip values and the gear display are approximations. The arrow on the small map points ahead. The large map stays north-up. [Low beams and room lights](http://127.0.0.1:5173/?drive&chase&time=21:30) come on automatically at dusk.
 
-Leaving the measured slice resets the car. Building footprints and parked cars stop or deflect the car. The map skips obstructed starts. Kerbs, trees and small props remain passable. Use `?drive&noTemporal` to skip the driving-only temporal filter. After pulling compiler changes, rerun `bun run compile` before launching the preview.
+Leaving the measured slice resets the car. Building footprints, parked cars, tree trunks, bus shelters and benches stop or deflect the car. The map skips obstructed starts. Kerbs, hedges and small props remain passable. Use `?drive&noTemporal` to skip the driving-only temporal filter. After pulling compiler changes, rerun `bun run compile` before launching the preview.
 
 This repository holds the tooling to build one measurably: pinned, checksum-verified data and references, a deterministic map compiler for a 700 × 600 m slice around Kirchplatz, a Three.js renderer with an optional driving preview, a deterministic driving-simulation fixture, headless geography and driving evals, bit-exact software-rendered captures, and baseline comparison with repeat and negative controls.
 

@@ -14,7 +14,7 @@ const params = new URLSearchParams(location.search)
 const deg = Math.PI / 180
 
 const world = await loadWorld(`${import.meta.env.BASE_URL}${params.get('world') ?? 'world'}`)
-const { scene, surface, sun, fill, backdrop, car: carMesh, footprint, mesh } = buildScene(world)
+const { scene, roots, surface, sun, fill, backdrop, car: carMesh, footprint, mesh } = buildScene(world)
 const cullTerrain = terrainVisibility((scene.getObjectByName('terrain') as THREE.Mesh).geometry)
 // Resolve edges in linear light before mapping the scene to the display.
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
@@ -277,7 +277,9 @@ if (!params.has('drive')) {
   const { createRide } = await import('./ride.ts')
   const { obstacles } = await import('./sim/obstacles.ts')
   const { parkedFootprints } = await import('./world/parking.ts')
-  const solids = obstacles([...await world.footprints(), ...parkedFootprints])
+  const { roadsideSolids } = await import('./world/solids.ts')
+  const roadObjects = roadsideSolids(roots)
+  const solids = obstacles([...await world.footprints(), ...parkedFootprints, ...roadObjects])
   const ride = createRide()
   const { createWheelMotion } = await import('./wheelMotion.ts')
   const wheels = createWheelMotion(carMesh)
