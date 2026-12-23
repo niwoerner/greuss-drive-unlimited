@@ -315,7 +315,8 @@ if (!params.has('drive')) {
   const { obstacles } = await import('./sim/obstacles.ts')
   const { parkedFootprints } = await import('./world/parking.ts')
   const { roadsideSolids } = await import('./world/solids.ts')
-  const roadObjects = roadsideSolids(roots)
+  const { bankCollision } = await import('./world/bankCollision.ts')
+  const roadObjects = [...roadsideSolids(roots), ...bankCollision(world.field)]
   const solids = obstacles([...await world.footprints(), ...parkedFootprints, ...roadObjects])
   const ride = createRide()
   const { createWheelMotion } = await import('./wheelMotion.ts')

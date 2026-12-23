@@ -542,3 +542,9 @@ Combined meadow check on a0ecb34. Keep the more legible parking surface, planted
 The 100 ms catch-up cap could discard a whole steering or brake tap during a slow frame. In assisted driving, fit isolated completed taps into retained ticks on 100–200 ms frames. Keep the 12-step cap, never replay throttle, and let later input take priority. Earlier prototypes delayed release by a tick or joined repeated taps. Skip repeated commands and reserve the last step for release.
 
 In 7,950 isolated trials per control at 10–50 km/h, missed steering taps and missed Space taps each fell from 850 to zero. A 60 ms tap during a simulated 200 ms Chrome hitch now changes heading 0.366° in either direction. This does not reduce display latency, recover every repeated command or change braking force. Keep after 147 tests, ten area launches, production build and drive smoke. Eight captures and gated metrics unchanged. Concurrent SwiftShader median 725.1 → 811 ms.
+
+## 2026-12-23 · dorf-driving
+
+At Dorfplatz the paved bays retained grass grip and the car could climb the nearly vertical bank. Read the existing apron planes, planted beds, road masks and local mesh normals. Blend to the estimated dry paving coefficient of 0.84 inside the court. Protect the bank between ten DGM1 toe and crest pairs, only where all the steep drops are present. The collision follows terrain without implying a surveyed wall.
+
+Keep. At 18 km/h an assisted stop on the open bay fell from 1.046 m to 0.866 m. No grip changes at 683,075 road samples or in the planted beds. In 40 aisle launches, climbs over 2.8 m fell from 20 to zero. A driver can still go around the ends. Combined Metal check gave a single contact each from below, above, obliquely and against the shelter, clear reversal, and no contact along either aisle direction. 152 tests, all ten launches, drive, build and evaluation passed with eight unchanged captures and unchanged gated metrics.

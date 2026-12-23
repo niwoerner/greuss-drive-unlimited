@@ -20,6 +20,7 @@ import { applySkylight } from './skylight.ts'
 import { carObject } from './coupe.ts'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
 import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
+import { dorfGrip } from './dorfGrip.ts'
 import { paintStreets } from './streets.ts'
 import { vegetation } from './vegetation.ts'
 
@@ -332,7 +333,8 @@ export function buildScene(world: World) {
     cars.push(new THREE.Vector4(x, z, c, s))
   }
   const grounds = central ? churchGrounds(world.field, terrain.geometry) : null
-  const { kerbs, surface } = paintStreets(world, terrain.material, turf, cars, contactSizes, terrain.geometry)
+  const { kerbs, surface: road } = paintStreets(world, terrain.material, turf, cars, contactSizes, terrain.geometry)
+  const surface = dorfGrip(road, world.field.info, mesh, terrain.geometry.getAttribute('normal').array)
   applySkylight(world, terrain.material, kerbs.material)
   const photo = readOrthophoto(world)
   const buildings = buildingsObject(world, photo, sun.userData.dir)

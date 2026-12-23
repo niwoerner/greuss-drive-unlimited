@@ -5,7 +5,7 @@ export type RoadSurface = (x: number, z: number) => number
 // Approximate dry grip from the same half-metre distance field as the
 // street material. A value of one means dry asphalt. No new map data.
 export function roadSurface(origin: { x0: number, z0: number, cols: number, rows: number },
-                            grid: Uint8Array, frontage: Uint8Array): RoadSurface {
+                            grid: Uint8Array, frontage: Uint8Array) {
   const { x0, z0, cols, rows } = origin
   const stride = 2*cols
   function at(i: number) {
@@ -15,7 +15,7 @@ export function roadSurface(origin: { x0: number, z0: number, cols: number, rows
     if (grid[k+2] <= 80) return .70
     return .57
   }
-  return (x,z) => {
+  const sample: RoadSurface = (x,z) => {
     const u = (x-x0)*2, v = (z-z0)*2
     const a = Math.floor(u), b = Math.floor(v)
     if (a<0 || b<0 || a>=stride-1 || b>=rows*2-1) return .57
@@ -28,6 +28,7 @@ export function roadSurface(origin: { x0: number, z0: number, cols: number, rows
     if (s>2.6 && s<54 && Math.abs(t)<6) grip = Math.min(grip,.89)
     return grip
   }
+  return Object.assign(sample, { grid, frontage })
 }
 
 // Average over the four contact patches to avoid snapping between grip
