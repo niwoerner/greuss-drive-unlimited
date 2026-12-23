@@ -42,7 +42,8 @@ Driving evals accept parameter overrides for quick experiments: `bun evals/drivi
 - **Measured on our own model:** driving metrics come from `src/sim/car.ts`, a single-track model. They show plausibility and regressions, not realism against a real car.
 - **Software rendering:** captures use SwiftShader in headless Chrome. Images are bit-exact for the same Chrome and SwiftShader build, which makes them good regression detectors. Frame times are marked `(info)` and never fail: they come from the orb CPU, **not from a GPU**. Draw calls, triangles and download size do not depend on hardware and are gated.
 - **No hardware results exist yet.** Check the 60 FPS target on a real laptop GPU before you claim it.
-- **Planned, not built:** player controls and game UI, building collisions, LOD/streaming beyond this one slice, vegetation, audio, more vehicles, laps/racing, multiplayer, a photo reference set.
+- **Kirchplatz only:** detailed façades, kerbs, vegetation and church grounds. The terrain metrics cover the base mesh before the visual terrace and stair cuts.
+- **Planned, not built:** player controls and game UI, building collisions, LOD/streaming beyond this one slice, audio, more vehicles, laps/racing, multiplayer, a photo reference set.
 
 ## Conventions
 

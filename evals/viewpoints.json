@@ -3,6 +3,7 @@
   "time": "15:00",
   "viewpoints": [
     { "id": "kirchplatz", "eye": [22, -34], "eyeHeight": 1.6, "heading": 252, "pitch": 3, "fov": 60, "about": "driver eye on Kirchplatz looking west past the church square" },
+    { "id": "church-approach", "eye": [37, 19], "eyeHeight": 1.6, "heading": 312, "pitch": 20, "fov": 66, "about": "Birkenfelder Straße between the recessed windows and the church terrace" },
     { "id": "hauptstrasse", "eye": [-24, 81], "eyeHeight": 1.6, "heading": 268, "pitch": 0, "fov": 60, "about": "Hauptstraße looking west out of the centre" },
     { "id": "wuerzburger-strasse", "eye": [63, 101], "eyeHeight": 1.6, "heading": 79, "pitch": 0, "fov": 60, "about": "Würzburger Straße heading east" },
     { "id": "birkenfelder-descent", "eye": [2, -95], "eyeHeight": 1.6, "heading": 164, "pitch": -4, "fov": 60, "about": "coming down Birkenfelder Straße into the village" },

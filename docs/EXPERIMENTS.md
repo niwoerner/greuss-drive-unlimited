@@ -2,6 +2,19 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: Kirchplatz at driver height (`kirchplatz-detail`)
+
+**Kept locally for visual review.** The first pass looked flat. We limited the detailed geometry to the church and roughly 70 m around it, prioritizing realism over the previous rendering budget as requested. The new `church-approach` camera covers the retaining wall and recessed windows that the other seven cameras miss.
+
+| Experiment | Observation and decision |
+|---|---|
+| Paving (`paving`, against `sky`) | DOP20 and [Kirchplatz 4-002](https://commons.wikimedia.org/wiki/File:Greu%C3%9Fenheim,_Kirchplatz_4-002.jpg) suggest pale setts. Used those on the living street and patched asphalt around it. Raised kerbs, drainage rows and ironwork are inferred. Wall proximity reduces indirect light. Added 14,690 triangles and one draw. |
+| Façades (`kirchplatz-recesses`, isolated against `f76812d`) | Inset glass and doors, sills, eaves and gutters give 71 buildings depth. [Local houses](https://commons.wikimedia.org/wiki/File:D-6-79-141-4_Greu%C3%9Fenheim_20220106_0038.jpg) informed finishes, not exact openings. Added 242,732 triangles and 26.4 MB of runtime buffers. In the combined view a thin wall triangle split one window diagonally. Checking all three vertices against the wall plane restored it. |
+| Trees (`trees-mips`, isolated against `f76812d`) | Placed 25 crowns from DOP20, with heights and 11 low plantings estimated from [church photographs](https://wuerzburgwiki.de/wiki/St._Bartholom%C3%A4us_(Greu%C3%9Fenheim)). Added 58,052 triangles and four draws including shadows. |
+| Church grounds (`church-grounds`, isolated against `f76812d`) | DGM1 breaks guided the masonry, photos guided the ironwork, lamps and monuments. The eastern stairs follow OSM and estimated levels. Added 72,594 triangles, six draws and about 16 MB of textures. Downward rays at 72 drivable centreline samples in the refinement area found no missing terrain or intersections with the grounds. Maximum surface change there was 9.5 mm. |
+
+Against `sky`, the combined run exceeded the draw-call and triangle tolerances: 17 → 29 calls and 268,821 → 655,445 triangles. No targets or tolerances changed. Compared with the owner's first preview (`f76812d`), the world grew from 3,617,543 to 3,801,745 bytes, entirely from clouds. SwiftShader p50 rose 299.1 → 880.1 ms and load 1.05 → 5.23 s. These are CPU results. Kirchplatz changed 52.495% of pixels, chase 41.584%. Base geography and driving metrics stayed identical. The high-detail batch submits hidden façades too; check GPU cost and visibility before expanding it.
+
 ## 2026-12-23: daylight at Kirchplatz (`sky`)
 
 **Kept.** A real cloud layer, warmer sunlight, distance haze and closer contact shadows should give the village depth. Crop a CC0 panorama above the skyline and align the glow with the June sun. The first 4096 shadow map and heavy fog washed out the aerial view (`daylight`, 471.3 ms p50). A 3072 map over 210 m and lighter haze keep detail at driver height. The cloud seam needed explicit texture gradients.

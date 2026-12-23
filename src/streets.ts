@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { World } from './scene.ts'
+import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
 
 // Paint on the rendered ground itself: no lifted ribbons or terrain poking through on slopes.
 export function paintStreets(world: World, material: THREE.MeshStandardMaterial) {
@@ -60,16 +61,32 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
   distances.minFilter = distances.magFilter = THREE.LinearFilter
   distances.needsUpdate = true
 
+  // Filter aggregate at grazing angles instead of sparkling on every distant pixel.
+  const pixels = new Uint8Array(512 * 512)
+  let seed = 17
+  for (let i = 0; i < pixels.length; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    pixels[i] = seed >>> 24
+  }
+  const noise = new THREE.DataTexture(pixels, 512, 512, THREE.RedFormat)
+  noise.wrapS = noise.wrapT = THREE.RepeatWrapping
+  noise.generateMipmaps = true
+  noise.minFilter = THREE.LinearMipmapLinearFilter
+  noise.magFilter = THREE.LinearFilter
+  noise.needsUpdate = true
+
   const previous = material.onBeforeCompile
   material.onBeforeCompile = function (shader, renderer) {
     previous.call(this, shader, renderer)
     shader.uniforms.streetDistances = { value: distances }
+    shader.uniforms.aggregate = { value: noise }
     shader.uniforms.streetGrid = { value: new THREE.Vector4(x0 - 0.25, z0 - 0.25, cols, rows) }
     shader.vertexShader = 'varying vec2 streetXZ;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nstreetXZ = position.xz;')
     shader.fragmentShader = `
       varying vec2 streetXZ;
       uniform sampler2D streetDistances;
+      uniform sampler2D aggregate;
       uniform vec4 streetGrid;
       float grain(vec2 p) {
         vec3 q = fract(vec3(p.xyx) * .1031);
@@ -85,6 +102,11 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
       float footprint = length(fwidth(streetXZ));
       float grit = grain(floor(streetXZ * 55.)) * (1. - smoothstep(.01,.06,footprint));
       vec3 ground = diffuseColor.rgb;
+      // Replace the photographed crown shadows on the planted church bank.
+      vec2 bank = (streetXZ - vec2(15.,-20.)) / vec2(7.6,10.);
+      float lawn = 1. - smoothstep(.86,1.15,length(bank));
+      float grass = texture2D(aggregate,streetXZ/29.).r + .5*texture2D(aggregate,streetXZ/220.).r;
+      ground = mix(ground, vec3(.13,.195,.049)*(.38 + .83*grass + .33*grit), lawn);
       ground = mix(ground, vec3(.27,.22,.135), 1. - smoothstep(-aa,aa,d.b));
       ground = mix(ground, vec3(.28,.255,.22), 1. - smoothstep(-aa,aa,d.a));
 
@@ -99,10 +121,159 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
       stone *= .72 + .28 * smoothstep(0.,.65,wall);
       stone = mix(vec3(.43,.41,.37),stone,smoothstep(.25-aa,.25+aa,d.r));
       stone = mix(vec3(.095,.09,.085),stone,smoothstep(.095-aa,.095+aa,d.r));
-      ground = mix(ground, stone, village * (1. - smoothstep(apron-aa,apron+aa,d.r)));
       vec3 asphalt = vec3(.091,.09,.092) * (1. + .36 * grit);
       asphalt *= 1. - .26 * smoothstep(-.48,0.,d.r);
+      float local = 1. - smoothstep(62.,72.,length(streetXZ));
+      if (local > 0. && d.r < 6.) {
+        vec2 p = streetXZ;
+        float chip = texture2D(aggregate,p / 5.1).r - .5;
+        float sand = texture2D(aggregate,p / 18.).r - .5;
+        float stain = texture2D(aggregate,p / 210.).r - .5;
+        float repair = texture2D(aggregate,p / 1240.).r - .5;
+        float wear = .84*chip + .36*sand + .23*stain + .18*repair;
+        float edge = d.r + .055*stain + .024*sand;
+        float track = smoothstep(.12,.48,abs(edge + 1.42));
+        vec3 tar = vec3(.123,.119,.115) * (.91 + wear + .09*track);
+        tar *= .72 + .28 * smoothstep(.0,.64,-edge);
+        tar *= 1. - .19 * smoothstep(.18,.22,repair + .11*stain + .03*sand);
+
+        // DOP20: the living street west of Birkenfelder is pale stone, not tar.
+        // Align courses with Kirchplatz and stagger the small setts like Kirchplatz 4-002.
+        vec2 plaza = mat2(-.946,.324,.324,.946) * (p - vec2(22.098,-33.557));
+        float square = smoothstep(2.55,2.68,plaza.x) * (1. - smoothstep(54.,54.2,plaza.x))
+                     * (1. - smoothstep(5.,7.,abs(plaza.y)));
+        vec2 course = plaza * vec2(5.,6.7) + .065*vec2(stain,sand) + .018*chip;
+        course.x += .5*mod(floor(course.y),2.) + .15*grain(vec2(floor(course.y)));
+        vec2 id = floor(course), f = fract(course) - .5;
+        float tint = grain(id);
+        vec2 corner = max(abs(f) - .4, 0.);
+        float rim = length(corner) + .018*tint;
+        float visible = 1. - smoothstep(.025,.20,footprint);
+        float mortar = smoothstep(.04,.11,rim) * visible;
+        float bevel = smoothstep(.018,.07,rim) * (f.x - f.y) * visible;
+        vec3 cobble = mix(vec3(.275,.263,.236),vec3(.407,.37,.32),.5 + tint*visible);
+        cobble *= .91 + .23*grain(id+19.)*visible + wear*.6 - .38*mortar + .21*bevel;
+        cobble *= .66 + .34*smoothstep(.0,.7,wall);
+        float channel = 1. - smoothstep(.24-aa,.24+aa,abs(edge + .12));
+        cobble *= 1. - .38*channel - .08*smoothstep(.55,1.2,-edge)*track;
+        stone = mix(stone, cobble, local);
+        asphalt = mix(asphalt, mix(tar, cobble * .89, square), local);
+        // Flush iron cover with a stone collar, recessed rings and a diamond tread.
+        vec2 lid = plaza - vec2(4.85,-.54);
+        float r = length(lid);
+        float filterWidth = clamp(footprint*.35,.003,.05);
+        float rimGap = smoothstep(.008,.022,abs(r-.302));
+        vec2 tread = fract(vec2(lid.x+lid.y,lid.x-lid.y)*16.) - .5;
+        float stud = smoothstep(.22,.4,max(abs(tread.x),abs(tread.y)));
+        vec3 iron = vec3(.078,.068,.058) * (.64 + .38*stud*visible + wear + .22*rimGap);
+        iron *= .45 + .55*smoothstep(.002,.012,abs(r-.254));
+        vec3 cover = mix(iron, vec3(.195,.182,.156)*(.9+wear), smoothstep(.32,.335,r));
+        asphalt = mix(cover, asphalt, smoothstep(.37-filterWidth,.37+filterWidth,r));
+      }
+      ground = mix(ground, stone, village * (1. - smoothstep(apron-aa,apron+aa,d.r)));
       diffuseColor.rgb = mix(ground, asphalt, 1. - smoothstep(-aa,aa,d.r));
+    `).replace('#include <aomap_fragment>', `
+      #include <aomap_fragment>
+      // Walls screen the diffuse sky. Keep direct sun separate so lit paving stays bright.
+      reflectedLight.indirectDiffuse *= .42 + .58 * smoothstep(0., 4.5, wall);
     `)
   }
+  return streetEdges(world, data, noise)
+}
+
+function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.DataTexture) {
+  const ground = terrainMesh(field)
+  const { x0, z0, cols } = field.info
+  const positions: number[] = [], colors: number[] = [], indices: number[] = [], uv: number[] = []
+  const color = new THREE.Color()
+  for (const road of roads) {
+    if (!['residential', 'living_street', 'secondary'].includes(road.highway)) continue
+    const p = road.points
+    for (const side of [-1, 1]) {
+      let nextDrain = side > 0 ? 6 : 14
+      for (let i = 1; i < p.length; i++) {
+        const [ax, , az] = p[i - 1], [bx, , bz] = p[i]
+        if (Math.hypot(ax, az) > 70) continue
+        const length = Math.hypot(bx - ax, bz - az)
+        const n = Math.ceil(length) // kerbstones up to one metre long
+        const a = p[Math.max(0, i - 2)], b = p[Math.min(p.length - 1, i + 1)]
+        const na = new THREE.Vector2(a[2] - bz, bx - a[0]).normalize().multiplyScalar(side)
+        const nb = new THREE.Vector2(az - b[2], b[0] - ax).normalize().multiplyScalar(side)
+        for (let j = 0; j < n; j++) {
+          const span = length / n
+          nextDrain -= span
+          // Test the outer lip against the same union as the shader. Leave side roads open.
+          const clear = [-1, 0, .5, 1, 2].map(part => {
+            const t = (j + part) / n
+            const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * (road.width / 2 + .48)
+            const z = az + (bz - az) * t + (na.y + (nb.y - na.y) * t) * (road.width / 2 + .48)
+            const k = 4 * (Math.round((z - z0) * 2) * cols * 2 + Math.round((x - x0) * 2))
+            return data[k] >= 82 && data[k + 1] <= 192 && data[k + 3] >= 85
+          })
+          if (!clear[1] || !clear[2] || !clear[3]) continue
+          const drain = nextDrain <= 0 && span > .65
+          if (drain) nextDrain = 24
+          const variation = Math.sin(i * 67 + side * 37 + j * 7.8)
+          const rise = (road.highway === 'living_street' ? .046 : .102) + .004 * variation
+          // Each section follows the actual rendered triangle, including crossfall.
+          const strip = (from: number, to: number, profile: number[][], finish: number) => {
+            const start = positions.length / 3
+            for (const s of [from, to]) {
+              const t = (j + s / span) / n
+              const ramp = (clear[0] ? 1 : s / span) * (clear[4] ? 1 : 1 - s / span)
+              for (const [offset, lift, tone] of profile) {
+                const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * (road.width / 2 + offset)
+                const z = az + (bz - az) * t + (na.y + (nb.y - na.y) * t) * (road.width / 2 + offset)
+                positions.push(x, meshHeight(ground, field, x, z) + (offset > 0 ? lift * ramp : lift), z)
+                color.setHex(finish).multiplyScalar(tone * (1 + .13 * variation))
+                colors.push(color.r, color.g, color.b)
+                uv.push(drain ? -s : s, offset) // negative along-strip UV marks a drain bay
+              }
+            }
+            for (let k = 1; k < profile.length; k++) {
+              const u = start + k, v = u + profile.length
+              indices.push(u - 1, u, v, u - 1, v, v - 1)
+            }
+          }
+          strip(.005, span - .005, [
+            [0, -.015, .22], [.008, rise - .018, .56], [.027, rise, 1.15],
+            [.158, rise, 1], [.18, rise - .012, .7], [.19, -.01, .38]
+          ], 0xbdb5a5)
+          if (drain) {
+            // Keep ribs and slots on one surface so they cannot clip through each other on slopes.
+            strip(0, span, [[-.35,.016,.8],[-.32,.016,.9],[-.31,.013,1],[-.04,.013,1],[-.03,.016,1],[0,.016,.9]], 0x594f45)
+          } else {
+            // Two courses of darker granite form the shallow drainage channel.
+            strip(0, span, [
+              [-.33,.005,.65],[-.18,.012,.91],[-.17,.004,.44],[-.16,.012,.85],[0,.006,.52]
+            ], 0x989284)
+          }
+        }
+      }
+    }
+  }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
+  geo.setIndex(indices)
+  geo.computeVertexNormals()
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, map: noise })
+  mat.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+      float size = length(fwidth(vMapUv));
+      float joint = abs(fract(vMapUv.x*4.5 + step(-.17,vMapUv.y)*.5) - .5);
+      float shade = smoothstep(.43,.5,joint) * (1. - smoothstep(.01,.08,size));
+      diffuseColor.rgb *= .75 + .5 * texture2D(map, vMapUv*.25).r;
+      if (vMapUv.x >= 0. && vMapUv.y < 0.) diffuseColor.rgb *= 1. - .46*shade;
+      if (vMapUv.x < 0. && vMapUv.y < -.04 && vMapUv.y > -.31) {
+        float slot = smoothstep(.17,.26,abs(fract(vMapUv.x*16.)-.5));
+        diffuseColor.rgb *= mix(1.,.09,slot);
+      }
+    `)
+  }
+  const edges = new THREE.Mesh(geo, mat)
+  edges.receiveShadow = true
+  edges.name = 'kerbs and drainage'
+  return edges
 }

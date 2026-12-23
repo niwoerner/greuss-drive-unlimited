@@ -2,9 +2,11 @@
 import * as THREE from 'three'
 import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
+import { churchGrounds } from './churchGrounds.ts'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
 import { terrainMesh } from './world/terrainMesh.ts'
 import { paintStreets } from './streets.ts'
+import { vegetation } from './vegetation.ts'
 
 export type World = Awaited<ReturnType<typeof loadWorld>>
 type Road = { id: number; highway: string; name?: string; width: number; points: number[][] }
@@ -54,6 +56,7 @@ function terrainObject(field: Heightfield, map: THREE.Texture) {
   const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.95 }))
   obj.receiveShadow = true
   obj.name = 'terrain'
+  obj.add(vegetation(field, mesh))
   return obj
 }
 
@@ -72,7 +75,9 @@ function buildingsObject(world: World) {
     for (let k = 0; k < 3; k++) colors.set([c.r, c.g, c.b], (t * 3 + k) * 3)
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  const obj = new THREE.Mesh(geo, buildingMaterial(geo, world))
+  const { material, trim } = buildingMaterial(geo, world)
+  const obj = new THREE.Mesh(geo, material)
+  obj.add(trim)
   obj.castShadow = obj.receiveShadow = true
   obj.name = 'buildings'
   return obj
@@ -159,11 +164,11 @@ export function buildScene(world: World) {
   sun.shadow.mapSize.set(3072, 3072)
   Object.assign(sun.shadow.camera, { left: -105, right: 105, top: 105, bottom: -105, near: 250, far: 750 })
   sun.shadow.bias = -0.00006
-  sun.shadow.normalBias = 0.055
+  sun.shadow.normalBias = 0.095
   scene.add(sun, sun.target)
   const terrain = terrainObject(world.field, world.orthophoto)
-  paintStreets(world, terrain.material)
-  scene.add(terrain, buildingsObject(world), churchObject())
+  scene.add(paintStreets(world, terrain.material))
+  scene.add(terrain, buildingsObject(world), churchObject(), churchGrounds(world.field, terrain.geometry))
   const car = carObject()
   scene.add(car)
   return { scene, sun, car }

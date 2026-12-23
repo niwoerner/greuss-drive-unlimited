@@ -1,0 +1,163 @@
+import * as THREE from 'three'
+import { Vector3 } from 'three'
+import type { Heightfield } from './world/heightfield.ts'
+import { meshHeight, type terrainMesh } from './world/terrainMesh.ts'
+
+// DOP20 crown centres adjusted to clear walls and streets. Heights and spread are
+// estimates from shadows and the parked cars in the May 2025 WürzburgWiki views.
+// x, z, height, crown radius (metres), summer colour
+const trees = [
+  [11.6, -35.1, 5.6, 1.9, 0x729541], [-7.7, -26.1, 5.2, 2, 0x749541],
+  [-16.4, -23.3, 4.7, 1.7, 0x95ad4c], [-24.1, -12.5, 4.9, 1.8, 0x859e44],
+  [15.1, -24.3, 9.6, 3.4, 0x96b644], [15.9, -19.1, 8.7, 3.5, 0x89ad3b],
+  [1.4, -13.3, 7.4, 2.9, 0x8da83e], [-14.7, -7.1, 5.9, 2.3, 0x849936],
+  [-19.8, 2.4, 6.4, 2.6, 0x8d9d49], [-13.3, 13.1, 5, 2, 0x729441],
+  [25.5, 8.8, 7, 3.1, 0x72913d], [12.2, 14.4, 4.1, 1.5, 0x4a7336],
+  [-34, 10.8, 10.5, 4.6, 0x668837], [-31, 5.8, 7.7, 3, 0x809c45],
+  [-29.2, -34.6, 6.7, 2.4, 0x709340], [-28.6, -30.7, 5.5, 2, 0x95a840],
+  [12.6, 42.8, 6.2, 2.7, 0x849c3c], [18.6, 37, 5.4, 2.1, 0x5d883c],
+  [28.4, 35.3, 6.1, 2.5, 0x869d39], [31.4, 39.1, 6, 2.6, 0x739333],
+  [-3.5, -62, 6.2, 2.5, 0x71943d], [33.1, -56, 8.2, 3.6, 0x5a8139],
+  [-34, 22.4, 5.6, 2.2, 0x79923c],
+  [-49.8, 48, 7.2, 3, 0x7f9b43], [66.5, 29.4, 7, 3.4, 0x6f873c]
+]
+
+export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMesh>) {
+  let seed = 947
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  // A leafy shoot with a stem at bottom centre. Cut out the gaps in both
+  // colour and shadow passes, rather than blending depth-sorted billboards.
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 256
+  const ctx = canvas.getContext('2d')!
+  ctx.lineWidth = 2
+  ctx.strokeStyle = '#64513b'
+  for (let i = 0; i < 18; i++) {
+    const x = 31 + random() * 194, y = 24 + random() * 123 + Math.abs(x - 128) * 0.55
+    ctx.beginPath()
+    ctx.moveTo(128, 256)
+    ctx.lineTo(x, y)
+    ctx.stroke()
+    for (let j = 0; j < 21; j++) {
+      const t = 0.25 + random() * 0.75, angle = (j % 2 ? 1 : -1) * (0.3 + random() * 1.6)
+      const shade = Math.floor(130 + 70 * t + random() * 55)
+      ctx.fillStyle = `rgb(${shade},${shade},${shade - 14})`
+      ctx.save()
+      ctx.translate(128 + (x - 128) * t, 256 + (y - 256) * t)
+      ctx.rotate(angle)
+      const length = 10 + random() * 13
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.quadraticCurveTo(11, -length * 0.45, 0, -length)
+      ctx.quadraticCurveTo(-11, -length * 0.55, 0, 0)
+      ctx.fill()
+      ctx.restore()
+    }
+  }
+  const map = new THREE.CanvasTexture(canvas)
+  map.colorSpace = THREE.SRGBColorSpace
+
+  const wood: number[] = [], bark: number[] = [], faces: number[] = []
+  const leaves: number[] = [], colors: number[] = [], uvs: number[] = [], cards: number[] = []
+  const up = new Vector3(0, 1, 0)
+  function limb(a: Vector3, b: Vector3, base: number, tip: number, sides: number) {
+    const start = wood.length / 3
+    const rotation = new THREE.Quaternion().setFromUnitVectors(up, b.clone().sub(a).normalize())
+    for (let i = 0; i < sides; i++) {
+      const angle = i * Math.PI * 2 / sides
+      const radial = new Vector3(Math.cos(angle), 0, Math.sin(angle)).applyQuaternion(rotation)
+      a.clone().addScaledVector(radial, base).toArray(wood, wood.length)
+      b.clone().addScaledVector(radial, tip).toArray(wood, wood.length)
+      const c = new THREE.Color(0x907b64).multiplyScalar(0.55 + random() * 0.65)
+      c.toArray(bark, bark.length)
+      c.toArray(bark, bark.length)
+      const j = start + i * 2, k = start + (i + 1) % sides * 2
+      faces.push(j, j + 1, k, k, j + 1, k + 1)
+    }
+  }
+
+  function spray(base: Vector3, direction: Vector3, size: number, color: THREE.Color) {
+    const start = leaves.length / 3
+    const side = new Vector3().crossVectors(direction, up).normalize().applyAxisAngle(direction, random() * Math.PI).multiplyScalar(size * 0.53)
+    const end = base.clone().addScaledVector(direction, size)
+    for (const p of [base, end]) {
+      p.clone().sub(side).toArray(leaves, leaves.length)
+      p.clone().add(side).toArray(leaves, leaves.length)
+      color.toArray(colors, colors.length)
+      color.toArray(colors, colors.length)
+      color.multiplyScalar(1.6)
+    }
+    uvs.push(0, 0, 1, 0, 0, 1, 1, 1)
+    cards.push(start, start + 1, start + 2, start + 2, start + 1, start + 3)
+  }
+
+  for (const [x, z, height, radius, tint] of trees) {
+    const root = new Vector3(x, meshHeight(mesh, field, x, z), z)
+    const width = height * 0.021
+    const collar = root.clone().addScaledVector(up, 0.35)
+    const fork = root.clone().add(new Vector3(random() * 0.32 - 0.16, 1.85 + random() * 0.6, random() * 0.32 - 0.16))
+    limb(root.clone().addScaledVector(up, -0.24), collar, width * 2, width, 10)
+    limb(collar, fork, width, width * 0.76, 10)
+    const rise = height - fork.y + root.y
+    const axis = fork.clone().add(new Vector3(random() - 0.5, rise * 0.81, random() - 0.5))
+    limb(fork, axis, width * 0.76, 0.025, 7)
+    const phase = random() * Math.PI * 2
+    for (let i = 0; i < 12; i++) {
+      const angle = phase + i * 2.4 + random() * 0.5, level = i / 12
+      const dir = new Vector3(Math.cos(angle), 0, Math.sin(angle))
+      const joint = fork.clone().lerp(axis, level * 0.83)
+      const reach = radius * (0.46 + random() * 0.33) * Math.sqrt(1 - level ** 2)
+      const elbow = joint.clone().addScaledVector(dir, reach * 0.55).addScaledVector(up, rise * (0.08 + random() * 0.13))
+      limb(joint, elbow, width * 0.43, width * 0.25, 5)
+      for (let j = -1; j <= 1; j++) {
+        const twig = dir.clone().applyAxisAngle(up, j * 0.95)
+        const tip = elbow.clone().addScaledVector(twig, reach * 0.55).addScaledVector(up, rise * (random() * 0.21 - 0.04))
+        limb(elbow, tip, width * 0.25, 0.012, 4)
+        // Each spray starts on the wood. Mix upright, lateral and hanging tips.
+        for (let k = 0; k < 7; k++) {
+          const base = elbow.clone().lerp(tip, 0.25 + random() * 0.75)
+          const direction = twig.clone().applyAxisAngle(up, k * 2.4).setY(random() * 2.3 - 0.7).normalize()
+          const size = radius * (0.33 + random() * 0.22)
+          const c = new THREE.Color(tint).multiplyScalar((0.85 + level * 0.85) * (0.7 + random() * 0.7))
+          spray(base, direction, size, c)
+        }
+      }
+    }
+  }
+  // Low planting at the tree pits and along the edges of the church gardens.
+  for (const [x, z, length, depth, height] of [
+    [11.6, -35.1, 0.9, 0.9, 0.34], [-7.7, -26.1, 0.65, 0.65, 0.25],
+    [15.1, -24, 2.3, 4, 0.54], [16.2, -20.2, 2, 4, 0.75], [1.4, -13.3, 1.4, 1.3, 0.42],
+    [-13.4, -9.4, 2, 4, 0.62], [-16.5, -11.8, 1, 1, 1.2], [-14.4, -6.4, 1.8, 1.4, 0.75],
+    [7, 17.2, 4.6, 1, 0.8], [15.3, 15.3, 4, 1.3, 1.2], [20.6, 13.4, 2.7, 1, 0.9]
+  ]) {
+    for (let i = 0; i < 55 * length * depth; i++) {
+      const px = x + (random() - 0.5) * length, pz = z + (random() - 0.5) * depth
+      const base = new Vector3(px, meshHeight(mesh, field, px, pz) - 0.03, pz)
+      const direction = new Vector3(random() - 0.5, 0.6, random() - 0.5).normalize()
+      spray(base, direction, height * (0.55 + random() * 0.7), new THREE.Color(0x829c39).multiplyScalar(0.5 + random()))
+    }
+  }
+  const group = new THREE.Group()
+  group.name = 'Kirchplatz trees'
+  for (const [positions, shades, indices] of [[wood, bark, faces], [leaves, colors, cards]]) {
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3))
+    geometry.setIndex(indices)
+    geometry.computeVertexNormals()
+    const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
+    if (positions === leaves) {
+      geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+      material.map = map
+      material.alphaTest = 0.48
+      // Thin leaves transmit some light even when seen from their shaded side.
+      material.emissiveMap = map
+      material.emissive.set(0x304222)
+    }
+    const obj = new THREE.Mesh(geometry, material)
+    obj.castShadow = obj.receiveShadow = true
+    group.add(obj)
+  }
+  return group
+}

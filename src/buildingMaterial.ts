@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { kirchplatzTrim } from './kirchplatzTrim.ts'
 import type { World } from './scene.ts'
 
 // Only the shell is surveyed. Derive metre coordinates on it without changing
@@ -20,10 +21,10 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
   }
   for (let i = 0; i < walls; i += 3) {
     const id = world.ids[i / 3]
-    if (high[id] - low[id] > 20) continue
     n.fromBufferAttribute(normals, i)
     const slope = Math.hypot(n.x, n.z)
     for (let j = i; j < i + 3; j++) {
+      face.setX(j, high[id] - low[id] > 20 ? -1 : Math.hypot(p.getX(j), p.getZ(j)))
       // Across the pitch and up the slope; nearly flat roofs get zinc instead.
       if (slope < 0.12) local.setXYZ(j, p.getX(j), p.getZ(j), -1)
       else local.setXYZ(j, (n.z * p.getX(j) - n.x * p.getZ(j)) / slope, p.getY(j) / slope, 1)
@@ -32,14 +33,26 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
 
   // The compiler emits each wall's triangles consecutively. Share a single
   // layout across coplanar triangles, including the triangle under the ridge.
+  const nearby = []
   for (let i = walls, end; i < p.count; i = end) {
     n.fromBufferAttribute(normals, i)
     const id = world.ids[i / 3]
     end = i + 3
-    while (world.ids[end / 3] === id && n.dot(next.fromBufferAttribute(normals, end)) > 0.99999 &&
-      Math.abs(n.x * (p.getX(end) - p.getX(i)) + n.z * (p.getZ(end) - p.getZ(i))) < 0.01) end += 3
+    // Narrow triangles at eaves can have noisy normals. All three vertices must
+    // lie within a centimetre of the wall or the opening mask stops at a diagonal.
+    while (world.ids[end / 3] === id && n.dot(next.fromBufferAttribute(normals, end)) > 0.999) {
+      let distance = 0
+      for (let j = end; j < end + 3; j++) {
+        distance = Math.max(distance, Math.abs(n.x * (p.getX(j) - p.getX(i)) + n.z * (p.getZ(j) - p.getZ(i))))
+      }
+      if (distance >= 0.01) break
+      end += 3
+    }
     if (high[id] - low[id] > 20) {
-      for (let j = i; j < end; j++) face.setW(j, -1)
+      for (let j = i; j < end; j++) {
+        face.setW(j, -1)
+        local.setXYZ(j, n.z * p.getX(j) - n.x * p.getZ(j), p.getY(j) - low[id], 0)
+      }
       continue
     }
 
@@ -62,6 +75,9 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
     const eave = Math.min(topLeft, topRight)
     const apex = local.getX(peak) - start
     const ridge = p.getY(peak) - eave > 2.1 && Math.min(apex, width - apex) > 1.4 ? apex : -2
+    if (width > 1.5 && eave - base > 1.8 && Math.hypot(p.getX(left) + p.getX(right), p.getZ(left) + p.getZ(right)) < 140) {
+      nearby.push({ i, end, left, topLeft, topRight, base, peak: p.getY(peak), apex })
+    }
     for (let j = i; j < end; j++) {
       const x = local.getX(j) - start
       local.setXYZ(j, x, p.getY(j) - base, (b - a) / (width || 1))
@@ -70,18 +86,27 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
   }
   geo.setAttribute('surface', local)
   geo.setAttribute('facade', face)
+  const { trim, openings } = kirchplatzTrim(geo, world, nearby)
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide })
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.openings = { value: openings }
     const varyings = 'varying vec3 vSurface; varying vec4 vFacade;\n'
     shader.vertexShader = varyings + 'attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurface = surface; vFacade = facade;')
     shader.fragmentShader = varyings + finishes + shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb);')
   }
-  return material
+  return { material, trim }
 }
 
 const finishes = /* glsl */ `
+uniform highp sampler2D openings;
+float grain(vec2 p) {
+  vec3 v = fract(vec3(p.xyx) * vec3(0.1031,0.11369,0.13787));
+  v += dot(v, v.yzx + 19.19);
+  return fract((v.x + v.y) * v.z) - 0.5;
+}
+
 float boxMask(vec2 p, vec2 size, vec2 aa) {
   vec2 edge = smoothstep(-aa, aa, size - abs(p));
   return edge.x * edge.y;
@@ -90,9 +115,21 @@ float boxMask(vec2 p, vec2 size, vec2 aa) {
 vec3 finishSurface(vec3 paint) {
   vec2 uv = vSurface.xy;
   vec2 aa = max(fwidth(uv) * 0.65, vec2(0.002));
-  if (vFacade.w < 0.0) return vec3(0.92, 0.84, 0.68);
+  if (vFacade.w < 0.0 && vFacade.w > -1.5) {
+    float plaster = grain(floor(uv*90.)) * (1. - smoothstep(.008,.03,aa.y));
+    float age = grain(floor(uv*vec2(7.,2.))) + grain(floor(uv*20.));
+    vec3 lime = vec3(.92,.84,.68) * (1. + .19*plaster + .045*age);
+    return lime * (.48 + .52*smoothstep(.15,2.1,uv.y));
+  }
   if (vFacade.w == 0.0) {
-    if (vSurface.z == 0.0) return vec3(0.073, 0.089, 0.11);
+    if (vFacade.x < 0.) {
+      vec2 slate = uv / vec2(.27,.18);
+      slate.x += .5 * mod(floor(slate.y),2.);
+      vec2 joint = smoothstep(vec2(.80),vec2(.99),fract(slate));
+      float visible = 1. - smoothstep(.025,.12,max(aa.x,aa.y));
+      float shade = .36*grain(floor(slate)) - dot(joint,vec2(.24,.42));
+      return vec3(.073,.089,.11) * (1. + shade*visible);
+    }
     bool zinc = vSurface.z < 0.0;
     vec2 tile = uv / (zinc ? vec2(0.55, 4.0) : vec2(0.21, 0.31));
     vec2 detail = 1.0 - smoothstep(vec2(0.1), vec2(0.65), fwidth(tile));
@@ -100,11 +137,17 @@ vec3 finishSurface(vec3 paint) {
     float roll = 0.13 * cos(6.283 * t.x) - 0.22 * step(0.91, t.x);
     float course = 0.15 - 0.28 * t.y - 0.32 * step(0.89, t.y);
     if (zinc) return vec3(0.22, 0.23, 0.24) * (1.0 + roll * detail.x);
+    if (vFacade.x < 75.0) {
+      float fired = grain(floor(tile)) * min(detail.x, detail.y);
+      float wash = grain(floor(tile/4.0)) * detail.y;
+      float nearRoof = 1.0 - smoothstep(60.0,75.0,vFacade.x);
+      paint *= 1.0 + nearRoof * (0.34*fired + 0.12*wash + 0.56*roll*detail.x);
+    }
     return paint * (0.95 + roll * detail.x + course * detail.y);
   }
 
   float width = vFacade.x, eave = vFacade.y;
-  float style = fract(vFacade.w * 0.618034);
+  float style = vFacade.w < -1.5 ? vFacade.z : fract(vFacade.w * 0.618034);
   float grade = uv.y - vSurface.z * (uv.x - width * 0.5);
   float plinth = 0.42 + style * 0.24;
   vec3 stone = mix(vec3(0.31,0.24,0.18), vec3(0.42,0.38,0.34), style);
@@ -115,6 +158,31 @@ vec3 finishSurface(vec3 paint) {
   float joint = boxMask(seam, vec2(0.36,0.006), aa) + boxMask(seam, vec2(0.006,0.135), aa);
   vec3 wall = mix(stone * (1.0 - 0.23*joint), paint, smoothstep(plinth-aa.y, plinth+aa.y, uv.y));
   wall *= 0.55 + 0.45 * smoothstep(0.0, 0.55, grade);
+  if (vFacade.w < -1.5) {
+    // One texel per opening, shared with the geometry. Keep the original
+    // LoD2 shell intact for geography, picking and the closed shadow caster.
+    int face = int(round(-vFacade.w)) - 2;
+    vec4 grid = texelFetch(openings, ivec2(0, face), 0);
+    int col = min(9, int(uv.x / grid.x));
+    int row = clamp(int(uv.y / grid.y), 0, 2);
+    int cell = uv.y >= eave ? 31 : 1 + row * 10 + col;
+    vec4 cut = texelFetch(openings, ivec2(cell, face), 0);
+    vec2 d = abs(uv - cut.xy) - cut.zw;
+    if (max(d.x,d.y) < 0.0) discard;
+    if (cut.z > 0.0) {
+      vec2 shadow = abs(uv - cut.xy + vec2(0.035,0.065)) - cut.zw;
+      wall *= 0.38 + 0.62*smoothstep(0.10,0.32,length(max(shadow,0.0)));
+      float streak = exp(-abs(d.x-0.07)*13.0) * exp(-max(d.y,0.0)*1.6);
+      if (uv.y < cut.y-cut.w) wall *= 1.0 - 0.19*streak;
+    }
+    float grit = grain(floor(uv*115.0)) * (1.0-smoothstep(0.008,0.04,aa.y));
+    float stain = grain(floor(uv*vec2(9.0,1.7))) + grain(floor(uv*22.0));
+    wall *= 1.0 + 0.17*grit + 0.045*stain - 0.26*exp(-abs(grade-0.12)*3.0);
+    wall *= 0.87 + 0.13*smoothstep(0.0,0.48,min(uv.x,width-uv.x));
+    float roof = eave;
+    if (grid.w > 0.0) roof += grid.w * min(uv.x/grid.z,(width-uv.x)/(width-grid.z));
+    return wall * (0.47 + 0.53*smoothstep(0.0,0.65,roof-uv.y));
+  }
   if (vFacade.z < 0.0) wall *= 0.6 + 0.4 * smoothstep(0.0, 0.38, abs(eave-uv.y));
   if (width < 2.1 || eave < 2.35) return wall;
 
