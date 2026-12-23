@@ -1,4 +1,7 @@
 node_modules/
+**/survey/raw/
+**/survey/media/
+**/survey/captures/
 .cache/
 dist/
 public/world/

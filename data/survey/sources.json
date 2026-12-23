@@ -1,0 +1,421 @@
+{
+  "municipality": "09679141",
+  "datasets": [
+    {
+      "product": "lod2/citygml",
+      "metalink": "https://geodaten.bayern.de/odd/a/lod2/citygml/meta/metalink/09679141.meta4",
+      "published": "2026-12-22T22:27:59Z",
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "tiles": [
+        {
+          "file": "552_5516.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/552_5516.gml",
+          "bytes": 18733967,
+          "sha256": "14177c33368149266b75fbe61807bce085efab3da188307bd8ae6142278c2991"
+        },
+        {
+          "file": "552_5518.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/552_5518.gml",
+          "bytes": 144757,
+          "sha256": "b1b2af11d943d449287e212d36716613e32623fadf2ca31e028c20b61485d1d5"
+        },
+        {
+          "file": "552_5520.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/552_5520.gml",
+          "bytes": 265850,
+          "sha256": "d9744dfb7c13cece70eee1af4457641b14efffe935ae3e7b7a824d986a8abbca"
+        },
+        {
+          "file": "554_5516.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/554_5516.gml",
+          "bytes": 8836664,
+          "sha256": "c939042d206ea33a38ac6efaf3840fb8c46378b2761a7f31f417193b2d0790e6"
+        },
+        {
+          "file": "554_5520.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/554_5520.gml",
+          "bytes": 1085,
+          "sha256": "246e316d67c3197cceb3046c84def2daad6746bd48eb43dbd8eac1abf74aafd1"
+        },
+        {
+          "file": "556_5516.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/556_5516.gml",
+          "bytes": 180217,
+          "sha256": "66922f282b987fe56767bde5ca09923c1a44a9e06ccdf0a7bcc58e6fce54845e"
+        },
+        {
+          "file": "556_5518.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/556_5518.gml",
+          "bytes": 1138287,
+          "sha256": "731488f2f89b7eea3018a0c19098883ff2a7dd2d29e9a357b9ce269300de78ab"
+        },
+        {
+          "file": "556_5520.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/556_5520.gml",
+          "bytes": 1085,
+          "sha256": "2db32d31b320af76eb023feb86fc9db3c3454737c332757f30e50ff059f32790"
+        },
+        {
+          "file": "558_5518.gml",
+          "url": "https://download1.bayernwolke.de/a/lod2/citygml/558_5518.gml",
+          "bytes": 108244,
+          "sha256": "f495d175aa3b8babf8ccafd0e7733a967f484c7f3217926e082048199f44e448"
+        }
+      ]
+    },
+    {
+      "product": "dgm/dgm1",
+      "metalink": "https://geodaten.bayern.de/odd/a/dgm/dgm1/meta/metalink/09679141.meta4",
+      "published": "2026-12-23T04:18:05Z",
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "tiles": [
+        {
+          "file": "552_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/552_5517.tif",
+          "bytes": 3467024,
+          "sha256": "58d04487ece81bdb74af5fd9faeb22c8db75bd2b011d54efca51d07ec263e3b9"
+        },
+        {
+          "file": "552_5518.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/552_5518.tif",
+          "bytes": 3448244,
+          "sha256": "2f698c87405f83b735ca4bfc73117073a5640d6fff734720334e29e052090d73"
+        },
+        {
+          "file": "552_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/552_5519.tif",
+          "bytes": 3552214,
+          "sha256": "cb5a7ca1d5805b048a0778e5a78cfd931deb1026e401c675320d4007561b444c"
+        },
+        {
+          "file": "552_5520.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/552_5520.tif",
+          "bytes": 3437606,
+          "sha256": "547fddde97e990ada5e6f4998b667898e14b6e74823f7b2dad3374de70c3c72c"
+        },
+        {
+          "file": "552_5521.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/552_5521.tif",
+          "bytes": 3493978,
+          "sha256": "51f2fde7ebd5eed9af7b7aa4a3a41f71c51e191fdf903864160b6a4a54d9d37b"
+        },
+        {
+          "file": "553_5516.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/553_5516.tif",
+          "bytes": 3310570,
+          "sha256": "4662c38f325197e0c71918d17bb2a1d45938c007da8fa2922f157276ec77ee3e"
+        },
+        {
+          "file": "553_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/553_5517.tif",
+          "bytes": 3545994,
+          "sha256": "182112c12431f1ede77294f7037b7971cbc467b3f00e09774a2cd60d8cd37a0c"
+        },
+        {
+          "file": "553_5518.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/553_5518.tif",
+          "bytes": 3534144,
+          "sha256": "e2e7e4bc2cd59be06c9c12508ca99acc8832a59ba5b3a2ebd9be97ba4312fefa"
+        },
+        {
+          "file": "553_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/553_5519.tif",
+          "bytes": 3295094,
+          "sha256": "4a7d34a55ad192458d02e98c9b21b2af1c5c0daa16b52df3dc4c450e00e33cc5"
+        },
+        {
+          "file": "553_5520.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/553_5520.tif",
+          "bytes": 3511362,
+          "sha256": "377a3e52614bd72b76f939af85398e16ff83b730199b8890806f3acb1015548a"
+        },
+        {
+          "file": "553_5521.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/553_5521.tif",
+          "bytes": 3443294,
+          "sha256": "ce0d0a0ac50a3e59840ff0a8db501f5a33c33bd8e197d1706c56f2a03b24a4c9"
+        },
+        {
+          "file": "554_5516.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/554_5516.tif",
+          "bytes": 3448180,
+          "sha256": "e3bb5e0fb4aa2327c92cb04e809931dc616a5116244b803303314439836d3207"
+        },
+        {
+          "file": "554_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/554_5517.tif",
+          "bytes": 3598186,
+          "sha256": "83d2048efded6ed5cfb03a92a773f9e4dbd3ac46ca394809215b89441b822862"
+        },
+        {
+          "file": "554_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/554_5519.tif",
+          "bytes": 3550390,
+          "sha256": "07ba48595a69e18140ddeb80d4cb0c417a3ab104f8248bdf79c26a8edebb6e36"
+        },
+        {
+          "file": "554_5520.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/554_5520.tif",
+          "bytes": 3372668,
+          "sha256": "c0facb3f41a5c15ae55dcb03b1beb82af1e468460592fa0855614a31b6be88b7"
+        },
+        {
+          "file": "554_5521.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/554_5521.tif",
+          "bytes": 3419492,
+          "sha256": "ed4a2dc3eae32d9863994417467371e98b5e98f6c34b61010437870a83d0376b"
+        },
+        {
+          "file": "555_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/555_5517.tif",
+          "bytes": 3525930,
+          "sha256": "74f65ff955179a9cc193c8fd6803b63c4157646779c78f51d481cf2cb5076899"
+        },
+        {
+          "file": "555_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/555_5519.tif",
+          "bytes": 3581226,
+          "sha256": "4f496eb9b1796e670efa2ff63ca651989e208976a42a0cfd65e4d088c68bfc94"
+        },
+        {
+          "file": "555_5520.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/555_5520.tif",
+          "bytes": 3553700,
+          "sha256": "669e6ec9e53dc7a257ffb92ea08abe23d0f4cc82c960f1e7047ad4f94a3d77ea"
+        },
+        {
+          "file": "556_5516.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/556_5516.tif",
+          "bytes": 3485980,
+          "sha256": "89c7ebedb7f325cfa343eed33792fe4bd50fd64da8e25fcdd43de8fdf7ab37a3"
+        },
+        {
+          "file": "556_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/556_5517.tif",
+          "bytes": 3487650,
+          "sha256": "93c7159f37d21719839728bf070c7306ad590b5fe814a97d274e4f8c81214405"
+        },
+        {
+          "file": "556_5518.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/556_5518.tif",
+          "bytes": 3509708,
+          "sha256": "481fddf4ba6b6a2de72d377f0b6d67ec234add15e5ff2f14a4b8a57223c13edb"
+        },
+        {
+          "file": "556_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/556_5519.tif",
+          "bytes": 3499210,
+          "sha256": "99906a3da8a186eafc8f31f3b73cc752544b9ab317f1869891d48a7b4f060448"
+        },
+        {
+          "file": "556_5520.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/556_5520.tif",
+          "bytes": 3453754,
+          "sha256": "b242386a2bc75b258ca213cb7d314ec89479c4dee7911a697d0a771c28509458"
+        },
+        {
+          "file": "557_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/557_5517.tif",
+          "bytes": 3598962,
+          "sha256": "c7f074618f340b2fc157a4f19216e97e96972c8f22a54d65f6cd608f4f6b9fdc"
+        },
+        {
+          "file": "557_5518.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/557_5518.tif",
+          "bytes": 3358714,
+          "sha256": "16650da5ea9b10cda0ffc36625a47f6a8e764a3c3c0e4f63941489f4b5bebff9"
+        },
+        {
+          "file": "557_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/557_5519.tif",
+          "bytes": 3465616,
+          "sha256": "4abcea1b934ee6f7ead133a10385284e69fab9929d41a80279a259d9c4d200b2"
+        },
+        {
+          "file": "557_5520.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/557_5520.tif",
+          "bytes": 3496200,
+          "sha256": "8ad886a5507597bbec1df46a14e38ebc08f7e56c571314b1adbc1f532d3887ea"
+        },
+        {
+          "file": "558_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dgm/dgm1/558_5519.tif",
+          "bytes": 3422110,
+          "sha256": "97526caa00d6d72d1a5066558dd72f1ab75e211ec9d0c91972dc1f5c7444d325"
+        }
+      ]
+    },
+    {
+      "product": "dop20",
+      "metalink": "https://geodaten.bayern.de/odd/a/dop20/meta/metalink/09679141.meta4",
+      "published": "2026-12-22T08:11:01Z",
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "tiles": [
+        {
+          "file": "32552_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32552_5517.tif",
+          "bytes": 63253341,
+          "sha256": "08f866946169b06f67dacdda77ec0689a83556bedf3b4444a74e5eaf1643a8ac"
+        },
+        {
+          "file": "32553_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32553_5517.tif",
+          "bytes": 60298685,
+          "sha256": "12dd154aeccf135edc4683a52ca30abb0261d1d29a53d6221e4f549edb55fb53"
+        },
+        {
+          "file": "32553_5518.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32553_5518.tif",
+          "bytes": 52493539,
+          "sha256": "e19e7d759c118ed1b192e02bb6c6f0167edd17916b186d7d66056291c6ac6763"
+        },
+        {
+          "file": "32553_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32553_5519.tif",
+          "bytes": 53329745,
+          "sha256": "4ea0b08e45df1843cf4a661264145ac159692226298877764a3ffd375f511f91"
+        },
+        {
+          "file": "32553_5521.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32553_5521.tif",
+          "bytes": 60705185,
+          "sha256": "6d118d25bb267e933a027453f9f2ffbbd60b618a7c17d5dc93bf59d40b9d800b"
+        },
+        {
+          "file": "32554_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32554_5517.tif",
+          "bytes": 66596567,
+          "sha256": "fe1c91ad6dc5b474a8e2320367b20feb5dd04987f2e8f3c9759503b88a2e47c5"
+        },
+        {
+          "file": "32555_5517.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32555_5517.tif",
+          "bytes": 58886086,
+          "sha256": "4bd3b165e75e92e44c5444d459cae460e76e7f14af876611b6ac2186f01fc074"
+        },
+        {
+          "file": "32555_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32555_5519.tif",
+          "bytes": 66494041,
+          "sha256": "18927a5a7ad59b4305f3717ffe359ecf5f5ee88231cdf73e4822938e097c974c"
+        },
+        {
+          "file": "32556_5518.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32556_5518.tif",
+          "bytes": 66645972,
+          "sha256": "832911e4a7b0be451c009bb6b1495e2de21a80139e8e7bd209299464617c67df"
+        },
+        {
+          "file": "32557_5518.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32557_5518.tif",
+          "bytes": 65797815,
+          "sha256": "6340de13d1cb047fbd4030eeaf526c2998b1cf18d01a631091b50d84839ffd87"
+        },
+        {
+          "file": "32557_5519.tif",
+          "url": "https://download1.bayernwolke.de/a/dop20/data/32557_5519.tif",
+          "bytes": 70610659,
+          "sha256": "d19ee38515b94961be63b26b8d8c06a3a84df7c27a965995da32b45cda11da0e"
+        }
+      ]
+    },
+    {
+      "product": "dom20",
+      "metalink": "https://geodaten.bayern.de/odd/a/dom20/meta/DOM/metalink/09679141.meta4",
+      "published": "2026-12-23T03:12:36Z",
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "tiles": [
+        {
+          "file": "32552_5517_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32552_5517_20_DOM.tif",
+          "bytes": 40412502,
+          "sha256": "8f0aa8f091bf60d5fea6cba35bc3d859eedd213175ffa725d7b2f88e1231aca1"
+        },
+        {
+          "file": "32553_5517_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32553_5517_20_DOM.tif",
+          "bytes": 37197554,
+          "sha256": "851daa35de80038bc785f71aa28a660f22b3c3fd9d2f667db0a863dcaed06167"
+        },
+        {
+          "file": "32553_5518_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32553_5518_20_DOM.tif",
+          "bytes": 40504832,
+          "sha256": "dd8d69225d1a78d4315d8af5e0b68e6c8e66509cf5b69356de17cda2934eca50"
+        },
+        {
+          "file": "32553_5519_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32553_5519_20_DOM.tif",
+          "bytes": 33075026,
+          "sha256": "89c02c00373a7b3eb1a69b339afb5b1af0efe9bd34384e2081bd9553e3d5b890"
+        },
+        {
+          "file": "32553_5521_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32553_5521_20_DOM.tif",
+          "bytes": 44055486,
+          "sha256": "6070a0f6b8cdddd29acb3d8a1b28acf9ea7a81b00998e5cdc8e1f8e8303b2f3c"
+        },
+        {
+          "file": "32554_5517_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32554_5517_20_DOM.tif",
+          "bytes": 46017276,
+          "sha256": "90bfda76520bc2107e1a5e62b824d40002feb39ddd1570b39a1d90bd231b41a5"
+        },
+        {
+          "file": "32554_5518_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32554_5518_20_DOM.tif",
+          "bytes": 45075460,
+          "sha256": "85cc90ee0e43fefa8e0e9ffea1d2394a976d0172223f6fd96d6d426eebc8a0bb"
+        },
+        {
+          "file": "32555_5517_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32555_5517_20_DOM.tif",
+          "bytes": 42875694,
+          "sha256": "12a78a1939df709472a9d4b2aad4c3b74f9e9e492ddc9f987d4dc52e00f8eb79"
+        },
+        {
+          "file": "32555_5518_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32555_5518_20_DOM.tif",
+          "bytes": 44222196,
+          "sha256": "76d357eb7d10a187593661cf7731e843bfba3e707f393ab5a472182bf1802f32"
+        },
+        {
+          "file": "32555_5519_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32555_5519_20_DOM.tif",
+          "bytes": 45916788,
+          "sha256": "ec889e3f565fde6213e66a764273a10a999be27fc0909609c4a9989df5f91954"
+        },
+        {
+          "file": "32556_5518_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32556_5518_20_DOM.tif",
+          "bytes": 43884728,
+          "sha256": "76958fa7f6cd804f9be1a7073a4a713c89c3980da3b6d061b89b896b061364a6"
+        },
+        {
+          "file": "32557_5518_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32557_5518_20_DOM.tif",
+          "bytes": 42942194,
+          "sha256": "7c06d8c6e5236017d40d7d52b8204c14e24fbd858e0e8b5f092bfe7250f94919"
+        },
+        {
+          "file": "32557_5519_20_DOM.tif",
+          "url": "https://download1.bayernwolke.de/a/dom20/DOM/32557_5519_20_DOM.tif",
+          "bytes": 47178770,
+          "sha256": "8c2a5427130ee0065722c7344832b0eed222c02a4f247ba0f199f1574c68bca4"
+        }
+      ]
+    }
+  ],
+  "osm": {
+    "file": "village.osm",
+    "url": "https://overpass-api.de/api/interpreter",
+    "query": "[out:xml][timeout:90][date:\"2026-12-01T00:00:00Z\"][bbox:49.79,9.72,49.845,9.825];(way[\"highway\"];way[\"building\"];);(._;>;);out meta;",
+    "license": "ODbL 1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "canonicalSha256": "4fe94eb16246c84f2c159bb17a73f7cce824c8cb69d89bb2df1cebeee81af7f1"
+  }
+}

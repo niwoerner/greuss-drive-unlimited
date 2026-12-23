@@ -306,3 +306,7 @@ Test a steadier driver view, less repetitive tree silhouettes and smoother Haupt
 Sampling the keyboard at display rate drops taps. Resolve timestamped transitions at each 120 Hz tick. In 100 phases of 60 ms inputs, misses went from 40% at 10 fps and 10% at 15 fps to zero. At 30 fps Space variation narrowed from 2.94–5.22 to 4.65–5.22 km/h. The 100 ms stall cap still discards older motion. 49 tests and browser drive passed.
 
 Use local aerial roof chroma to infer tile finish on 677 building shells. Median colour correlation against shifted samples increased from −0.023 to 0.940, a consistency check using the same aerial source. Break up long hedge repeats with a second scaled sample. Six-view correlation fell from 0.431 to 0.075, retaining 94% of fine contrast. Four flagged captures reviewed. Geometry and 52 draws unchanged. Keep for the measured control and material improvements.
+
+## 2026-12-23 · survey inventory
+
+Hypothesis — the compiled slice leaves a substantial part of Greußenheim unrepresented. Filter the ten LoD2 tiles in the official municipal Metalink by Gemeindeschluessel 09679141. Survey coverage increases from 977 to 1,744 structures, including 526 addressed buildings. The original 977 shells retain their IDs, footprints and heights. The extended DGM1 reader reproduces 420,000 of 420,000 pixel centres exactly, including both sides of the tile seam. Three survey tests passed. Keep the independent inventory and wall section sampler. The game world stays unchanged.
