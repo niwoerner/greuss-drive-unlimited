@@ -37,6 +37,15 @@ const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.3, 30
 const hdr = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')
 const surroundings = new THREE.WebGLCubeRenderTarget(128, { type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType })
 const probe = new THREE.CubeCamera(.25, 110, surroundings)
+// Full cube captures and staged pairs use the same per-face visibility.
+// Three calls the scene hook before it builds each render list. Preserve
+// the existing scene hook for night lighting and CubeCamera's PMREM logic.
+const beforeView = scene.onBeforeRender
+scene.onBeforeRender = function (...args) {
+  beforeView.apply(this, args)
+  const view = args[2]
+  if (view.parent === probe) cullTerrain(view)
+}
 carMesh.traverse(part => {
   if (!(part instanceof THREE.Mesh)) return
   const mat = part.material
@@ -134,7 +143,6 @@ function render() {
         probe.updateMatrixWorld()
         for (let i=0; i<2; i++) {
           const face = probe.children[nextFace] as THREE.PerspectiveCamera
-          cullTerrain(face)
           renderer.setRenderTarget(surroundings, nextFace++)
           renderer.render(scene, face)
         }
@@ -143,7 +151,6 @@ function render() {
           nextFace = 0
         }
       } else {
-        cullTerrain()
         probe.update(renderer, scene)
       }
       backdrop.visible = true

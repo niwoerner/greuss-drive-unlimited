@@ -146,7 +146,7 @@ function hauptstrasseDetails(field: Heightfield) {
   const parts: [THREE.BufferGeometry, number][] = []
   const iron = 0x474542, zinc = 0x888882
   for (const [x, y, z] of [[-73, 14.6, 84], [-66.4, 17, 73], [-54, 16.6, 92], [-45, 17.6, 94],
-    [-26, 15.8, 72], [-25.5, 15.1, 94], [-9, 15.5, 83], [17, 21.3, 61.5], [35, 17.4, 59], [50, 16.6, 29]]) {
+    [-26, 15.8, 72], [-25.5, 15.1, 94], [-9, 15.5, 83], [17, 21.3, 61.5], [35, 17.4, 59], [53.56, 16.6, 29]]) {
     const h = .65 + Math.abs(Math.sin(x)) * .64
     parts.push([new THREE.BoxGeometry(.56, h + 1, .49).translate(x, y + (h - 1)/2, z), x % 2 ? 0x725347 : iron],
       [new THREE.BoxGeometry(.66, .09, .59).translate(x, y+h, z), 0x958c7d],

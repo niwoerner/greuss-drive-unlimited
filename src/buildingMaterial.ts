@@ -1,9 +1,11 @@
 import { finishStyle, observedWalls, paintObserved } from './observedFinishes.ts'
+import { roofFrames } from './roofFrames.ts'
 import { roofTones } from './roofTones.ts'
 import * as THREE from 'three'
 import { windowStreet } from './windowStreet.ts'
 import { villageTrim } from './villageTrim.ts'
 import { facadeDetails } from './facadeDetails.ts'
+import { wallShade } from './wallShade.ts'
 import { kirchplatzTrim } from './kirchplatzTrim.ts'
 import type { World } from './scene.ts'
 
@@ -31,9 +33,10 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo:
   }
   const tones = roofTones(world, photo), colors = geo.getAttribute('color')
   const tile = new THREE.Color()
+  const frames = roofFrames(geo, world.ids, walls / 3)
   for (let i = 0; i < walls; i += 3) {
     const id = world.ids[i / 3]
-    n.fromBufferAttribute(normals, i)
+    n.fromBufferAttribute(normals, frames[i/3])
     const slope = Math.hypot(n.x, n.z)
     const tone = tones[id]
     const roof = roofs.get(id)
@@ -52,6 +55,9 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo:
 
   // The compiler emits each wall's triangles consecutively. Share a single
   // layout across coplanar triangles, including the triangle under the ridge.
+  const exposure = wallShade(world)
+  const shade = new THREE.BufferAttribute(new Uint8Array(p.count*2), 2, true)
+  geo.setAttribute('wallShade', shade)
   const nearby = [], fronts = []
   // Wall midpoints in local metres, independent of LoD2 triangle order.
   // Only these street-facing elevations need joinery outside Kirchplatz.
@@ -114,8 +120,10 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo:
     const rise = p.getY(peak) - eave
     const gable = rise > .28 && apex > .3 && width-apex > .3
     const radius = Math.hypot(mx,mz)
+    const [leftShade,rightShade] = exposure(p.getX(left), p.getZ(left), n.x, n.z, width)
     for (let j = i; j < end; j++) {
       const x = local.getX(j) - start
+      shade.setXY(j, leftShade, rightShade)
       local.setXYZ(j, x, p.getY(j) - base, (b - a) / (width || 1))
       face.setXYZW(j, width, eave - base, ridge, id + 1)
       // Measured ridge height and location for the verge shadow. Preserve
@@ -160,12 +168,22 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo:
     shader.uniforms.clayNormal = { value: clayNormal }
     shader.uniforms.stucco = { value: stucco }
     shader.uniforms.stuccoNormal = { value: stuccoNormal }
-    const varyings = 'flat varying vec4 vObserved; varying vec3 vWindowWorld; flat varying vec4 vProfile; flat varying vec4 vGrid; varying vec3 vSurface; varying vec4 vFacade;\n'
-    shader.vertexShader = varyings + 'attribute vec4 observed; attribute vec4 profile; attribute vec4 layoutGrid; attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWindowWorld = position; vObserved = observed; vProfile = profile; vGrid = layoutGrid; vSurface = surface; vFacade = facade;')
+    const varyings = 'flat varying vec4 vObserved; varying vec4 vWindowWorld; flat varying vec4 vProfile; flat varying vec4 vGrid; varying vec3 vSurface; varying vec4 vFacade;\n'
+    shader.vertexShader = varyings + 'attribute vec2 wallShade; attribute vec4 observed; attribute vec4 profile; attribute vec4 layoutGrid; attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWindowWorld = vec4(position, mix(wallShade.x,wallShade.y,clamp(surface.x/max(facade.x,.01),0.,1.))); vObserved = observed; vProfile = profile; vGrid = layoutGrid; vSurface = surface; vFacade = facade;')
     shader.fragmentShader = varyings + finishes + shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
+      .replace('#include <roughnessmap_fragment>', `
+        #include <roughnessmap_fragment>
+        roughnessFactor = clamp(roughnessFactor + roughnessOffset, .58, .98);`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glazing;')
+      .replace('#include <lights_fragment_end>', `
+        // Ease the static street-level occlusion toward open sky above
+        // the first storey. Sun, reflections and lit rooms remain separate.
+        float heightOverPaving = vSurface.y - vSurface.z*(vSurface.x - .5*vFacade.x);
+        float blocked = vWindowWorld.w * (1.-.86*smoothstep(.25,5.6,heightOverPaving));
+        irradiance *= 1.-vec3(.31,.355,.39)*blocked;
+        #include <lights_fragment_end>`)
       .replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
         // Local u runs along the eave and v climbs the wall or roof pitch.
@@ -186,6 +204,7 @@ uniform sampler2D plaster, clay, clayNormal, stucco, stuccoNormal;
 uniform vec3 facadeSun;
 vec3 glazing = vec3(0.);
 vec2 relief = vec2(0.);
+float roughnessOffset = 0.;
 float grain(vec2 p) {
   vec3 v = fract(vec3(p.xyx) * vec3(0.1031,0.11369,0.13787));
   v += dot(v, v.yzx + 19.19);
@@ -212,7 +231,7 @@ vec3 streetReflection(vec3 ray, vec3 n, float id, float sky, float blur) {
     float t = dot(plane.xy-vWindowWorld.xz,plane.zw)/incidence;
     if (t <= .35 || t >= limit) continue;
     vec4 span = texelFetch(windowWalls,at+ivec2(1,0),0);
-    vec3 hit = vWindowWorld+t*ray;
+    vec3 hit = vWindowWorld.xyz+t*ray;
     float u = dot(hit.xz-plane.xy,vec2(plane.w,-plane.z));
     float v = hit.y-span.y;
     float edge = min(u,span.x-u);
@@ -280,8 +299,12 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   float runoff = texture2D(plaster, p * vec2(0.12,0.009)).r - 0.5;
   vec2 renderUV = p / 1.8 + .035*vec2(wash,cloud);
   float sand = texture2D(stucco,renderUV).g - .42;
-  relief = (texture2D(stuccoNormal,renderUV).rg * 2. - 1.) * .52;
-  float lime = .98 + .17*wash + .085*cloud + 1.27*sand;
+  // The trowel compresses some patches more tightly than others.
+  // Vary the grain and reflected lobe together using the same two maps.
+  float grit = smoothstep(-.29,.29,wash-.34*cloud+.21*runoff);
+  relief = (texture2D(stuccoNormal,renderUV).rg * 2. - 1.) * mix(.40,.73,grit);
+  roughnessOffset = mix(-.07,.11,grit) + .21*sand;
+  float lime = .98 + .17*wash + .085*cloud + mix(1.02,1.51,grit)*sand;
   if (vFacade.w < 0.0 && vFacade.w > -1.5) {
     // Kirchplatz 4-002: broken grey margins near the foot of the limewash.
     float splash = vSurface.z - 0.82*wash - 0.49*cloud - 0.16*runoff - 0.18*sand;
@@ -634,15 +657,23 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   // Keep the bevel aligned to the physical reveals on street-facing walls.
   float rimDistance = max(-margin.x,-margin.y);
   float outer = 1.-smoothstep(.108,.108+max(aa.x,aa.y),rimDistance);
-  float bevel = smoothstep(.06,.099,rimDistance)*fine;
+  // Round the lip of the stone casing so the sun can pick out either
+  // jamb and the drip edge as it moves. Fade detail below a pixel.
+  vec2 outward = margin.x < margin.y ? vec2(sign(q.x),0.) : vec2(0.,sign(q.y));
+  float bevel = smoothstep(.061,.098,rimDistance) - smoothstep(.098,.115,rimDistance);
+  float insetLip = 1.-smoothstep(.002,.029,abs(rimDistance-.016));
+  float resolved = 1.-smoothstep(.009,.039,max(aa.x,aa.y));
+  relief = mix(relief,.28*relief + outward*(.45*bevel-.28*insetLip)*resolved,outer);
+  roughnessOffset = mix(roughnessOffset,-.055,outer);
   vec3 trim = mix(surround,vec3(.82,.77,.686)*weather,.28+.28*accent);
   if (finish == ${finishStyle.Stone}.) trim = vec3(.64,.467,.298)*lime;
   if (finish == ${finishStyle.RedStone}.) trim = vec3(.47,.185,.126)*lime;
-  trim *= 1.+.09*cloud+bevel*(.1+.23*sign(q.y)*step(margin.y,margin.x));
+  trim *= 1.+.09*cloud+.07*bevel*resolved;
   trim *= 1.-.29*exp(-36.*abs(rimDistance-.052))*fine;
   wall = mix(wall,trim,outer);
   wall = mix(wall,stone*(.44-.22*q.y),boxMask(q,size+.028,aa));
   relief *= 1.-opening;
+  roughnessOffset = mix(roughnessOffset,0.,opening);
   float frame = opening * boxMask(inset,size,aa);
   if (door) {
     vec3 oak = wood*(.84+.28*runoff+.11*fine*cos(inset.x*74.));

@@ -37,6 +37,7 @@ export function facadeDetails(geo: THREE.BufferGeometry, world: World, fronts: F
   }
 
   const vertices: number[] = [], colors: number[] = [], surfaces: number[] = []
+  const shade = geo.getAttribute('wallShade'), shadows: number[] = []
   const observed = geo.getAttribute('observed'), finishes: number[] = []
   const facades: number[] = [], grids: number[] = [], indices: number[] = []
   const color = new THREE.Color()
@@ -60,6 +61,7 @@ export function facadeDetails(geo: THREE.BufferGeometry, world: World, fronts: F
         vertices.push(x+nz*u+nx*out,base+y,z-nx*u+nz*out)
         colors.push(color.r,color.g,color.b)
         surfaces.push(u,y,grade)
+        shadows.push(Math.round(255*shade.getX(i)),Math.round(255*shade.getY(i)))
         finishes.push(observed.getX(i),observed.getY(i),observed.getZ(i),observed.getW(i))
         facades.push(width,height,face.getZ(i),id)
         grids.push(w,h,tint ? 0 : -count,tint ? -2 : door)
@@ -99,6 +101,7 @@ export function facadeDetails(geo: THREE.BufferGeometry, world: World, fronts: F
   mesh.setAttribute('facade',new THREE.Float32BufferAttribute(facades,4))
   mesh.setAttribute('profile',new THREE.BufferAttribute(new Float32Array(vertices.length/3*4),4))
   mesh.setAttribute('layoutGrid',new THREE.Float32BufferAttribute(grids,4))
+  mesh.setAttribute('wallShade',new THREE.Uint8BufferAttribute(shadows,2,true))
   mesh.setAttribute('observed',new THREE.Uint8BufferAttribute(finishes,4))
   mesh.setIndex(indices)
   mesh.computeVertexNormals()
