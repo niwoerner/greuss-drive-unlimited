@@ -296,3 +296,7 @@ Extend the street reference study beyond central Kirchplatz. Vary plaster and ti
 ## 2026-12-23 · camera-recovery
 
 A single frame after a reset must show the correct boom, field of view and full detail. Use current wall clearance, reset motion scaling explicitly, preserve the simulated car across dev API calls and skip interior shading off windows. 42 tests passed plus Chrome driving through reset, benchmark view change, both impacts and orbit. All eight captures bit-identical, 52 calls and 770,226 triangles unchanged. SwiftShader median 806 → 1,522 ms with other captures running. No throughput gain established. Keep for correct stopped behaviour.
+
+## 2026-12-23 · roadside-depth
+
+Test a steadier driver view, less repetitive tree silhouettes and smoother Hauptstraße paving. At 50 km/h driver braking pitch peak changed 1.64° → 1.02° with 2.64° maximum turn lead. Mesh poses remained identical over 630 simulated drives. Grove profiles vary across all 890 fixed roots. Close asphalt patch mean intensity 72.86 → 67.74 with granite joints retained. Reviewed isolated views, the flagged aerial and Chrome drive. 52 draws and 770,226 triangles unchanged. 45 tests passed. Keep the more distinct crowns, controlled camera and smoother surface.

@@ -451,14 +451,31 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
           block *= (.91 + .53*wear - .25*silt) * (.72 + .28*smoothstep(0.,.6,wall));
           stone = mix(stone,block,haupt);
 
-          // Three narrow grey courses run into the kerb. Break joints between rows.
-          float cross = (d.r+.36+.014*fleck)/.12;
-          vec2 joint = abs(fract(vec2(along*5.4 + floor(cross)*.5,cross))-.5);
-          float seam = smoothstep(.422,.5,max(joint.x,joint.y)) * (1.-smoothstep(.025,.13,footprint));
-          vec3 granite = vec3(.165,.163,.149)*(.93 + .62*wear - .32*seam - .22*silt);
-          float gutter = smoothstep(-.36-aa,-.36+aa,edge);
+          // Three grey granite courses set against the brick walk. Filter
+          // joints in metres so the long seams survive a low viewing angle.
+          float join = d.r + .008*fleck + .004*sand;
+          float row = (join+.36)/.12;
+          vec2 course = vec2(along*5.4 + .5*floor(row),row);
+          vec2 gap = (.5-abs(fract(course)-.5))*vec2(.185,.12);
+          vec2 pixel = max(vec2(.002),vec2(.5*(abs(dx.x)+abs(dy.x)),aa*.6));
+          vec2 mortar = 1.-smoothstep(.005-pixel,.005+pixel,gap);
+          mortar *= min(vec2(1.),.018/pixel);
+          float joint = max(mortar.x,mortar.y);
+          float hue = fract(dot(floor(course),vec2(.3847,.7631)))-.5;
+          float clear = 1.-smoothstep(.035,.18,footprint);
+          vec3 granite = vec3(.188,.182,.163)*(.99+.56*wear-.22*silt+.32*hue*clear);
+          granite *= (1.-.67*joint)*(.54+.46*smoothstep(.0,.11,-join));
+          float gutter = smoothstep(-.36-aa,-.36+aa,join);
+          // Fine crushed stone in dark bitumen. Sample the filtered chips
+          // at five millimetres per texel and keep the original scanned grain.
+          vec2 gritUV = vec2(p.x/2.56,.5*fract(p.y/1.28));
+          vec4 grit = textureGrad(aggregate,gritUV,dx/2.56,dy/2.56);
+          float gritLight = (grit.g-.146)*.36 + (grit.r-.5)*.24;
+          vec3 binder = mix(tar*.59,vec3(.041,.044,.047),.59);
+          binder *= 1.+gritLight+.30*chip+.075*sand+.06*stain;
+          binder *= 1.-.37*(1.-smoothstep(.006,.026+aa,abs(join+.36)))*min(1.,.017/aa);
+          relief += (grit.ba-.5)*(.35*haupt*road*(1.-gutter));
           // A saw-cut trench follows the straight run west of the service entrance.
-          vec3 binder = mix(tar,vec3(.071,.072,.07),.54) * (.73 + .30*wear);
           vec2 cut = mat2(.964,.265,-.265,.964)*(p-vec2(-29.7,83.35));
           float ragged = .055*fleck + .024*sand + .038*stain;
           float trench = max(abs(cut.x+1.)-3.5,abs(cut.y+2.09)-.36) + ragged;
@@ -466,14 +483,14 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
           float spur = max(abs(cut.x)-.25,abs(cut.y+1.06)-.67) + ragged;
           float box = max(abs(cut.x)-.49,abs(cut.y)-.39) + .65*ragged;
           float blur = clamp(.36*footprint,.006,.18);
-          binder *= 1. + (.105+.16*stain)*(1.-smoothstep(-blur,blur,spur));
-          binder *= 1. - (.19+.13*repair)*(1.-smoothstep(-blur,blur,trench));
+          binder *= 1. + (.069+.10*stain)*(1.-smoothstep(-blur,blur,spur));
+          binder *= 1. - (.13+.085*repair)*(1.-smoothstep(-blur,blur,trench));
           float cap = smoothstep(.075-blur,.075+blur,length(cut));
           binder = mix(vec3(.097,.095,.089)*(.9+wear)*(.3+.7*cap),binder,smoothstep(-blur,blur,box));
           // Broken bitumen seal, fading once the joint falls below a pixel.
           float jointDist = min(abs(trench),min(abs(box),abs(spur)));
           float seal = 1.-smoothstep(.008,.032+blur,jointDist);
-          binder *= 1. - seal*(.38+.44*fleck+.32*stain)*(.026/(.026+blur));
+          binder *= 1. - seal*(.27+.34*fleck+.24*stain)*(.026/(.026+blur));
           asphalt = mix(asphalt,mix(binder,granite,gutter),haupt);
           relief *= 1. - haupt*(.4 + .38*gutter);
         }
@@ -484,8 +501,8 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         float wheel = min(abs(offset+.79),abs(offset+2.29));
         float swept = (1.-smoothstep(.05,.42,wheel)) * (.67+.5*repair+.21*stain);
         float binderMask = (1.-square) * (1.-haupt);
-        asphalt *= 1. - .18*swept + .13*repair;
-        polish = road * swept;
+        asphalt *= 1. - .18*swept + .13*repair + .62*haupt*(.18*swept-.13*repair);
+        polish = road * swept * (1.-.52*haupt);
 
         // Intermittent shoulder resurfacing with tar along the saw cut.
         // Fine aggregate chips the boundary. Fade narrow seams at a distance.
@@ -505,7 +522,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         // Warm grit and leaf litter collect outside the swept tyre paths.
         float debris = smoothstep(-.44,-.06,edge+.22*fleck+.15*sand)
                      * smoothstep(.02,.4,stain+.55*repair+chip);
-        asphalt = mix(asphalt,vec3(.104,.069,.032)*max(.12,.77+wear),.66*debris);
+        asphalt = mix(asphalt,vec3(.104,.069,.032)*max(.12,.77+wear),.66*debris*(1.-.59*haupt));
         // Outside the detailed centre, replace the flat pale edge with a
         // weathered concrete kerb, two staggered granite courses and a tar seal.
         // The channel is painted on the same triangles as the road so it

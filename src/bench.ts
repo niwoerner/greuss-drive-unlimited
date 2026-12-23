@@ -333,7 +333,7 @@ if (!params.has('drive')) {
       frame.setSize(renderer.domElement.width, renderer.domElement.height)
       temporal?.reset()
     }
-    ride(car, carMesh, dt, motion)
+    const driver = ride(car, carMesh, dt, motion)
     wheels(car, dt)
     lights(sun.userData.dir.y)
     lamps(car, braking, sun.userData.dir.y)
@@ -349,7 +349,7 @@ if (!params.has('drive')) {
       arm = 7
       camera.position.set(car.x + motion.cameraTravel*Math.sin(car.heading),
         carMesh.position.y + 1.55 + motion.cameraLift, car.z - motion.cameraTravel*Math.cos(car.heading))
-      camera.rotation.set(carMesh.rotation.x, -car.heading, carMesh.rotation.z * .5, 'YXZ')
+      camera.rotation.set(driver.pitch, -car.heading - driver.look, driver.roll, 'YXZ')
       // With the car hidden all shadow casters are static. Keep the shadow
       // projection fixed while moving locally to avoid both redraw and shimmer.
       if (sun.shadow.autoUpdate || sun.target.position.distanceToSquared(camera.position) > 24 ** 2) {

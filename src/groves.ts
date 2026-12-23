@@ -72,48 +72,61 @@ function sites(world: World, random: () => number) {
   return chosen
 }
 
-// Three broadleaf profiles and a crown seen from above share one cutout atlas.
+// Two independent profiles per growth habit and two overhead crowns share one atlas.
 // Keep small gaps between sprays so the sky shows through at street height.
 function canopy(random: () => number) {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 1024
+  canvas.width = 1536
+  canvas.height = 768
   // Batch on the CPU, then upload one finished texture to WebGL.
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  ctx.scale(2, 2)
-  for (let tile = 0; tile < 4; tile++) {
+  ctx.scale(1.5, 1.5)
+  for (let tile = 0; tile < 8; tile++) {
     ctx.save()
-    ctx.translate(tile % 2 * 256, Math.floor(tile / 2) * 256)
+    ctx.translate(tile % 4 * 256, Math.floor(tile / 4) * 256)
     ctx.beginPath()
     ctx.rect(5, 5, 246, 246)
     ctx.clip()
-    const cap = tile === 3
+    const cap = tile >= 6, habit = tile%3
     const sprays = []
-    // Stagger the forks along a central leader. Broad orchard trees, high
-    // oval crowns and low spreading trees each have their own branch habit.
-    for (let i = 0; i < 19; i++) {
-      const t = i / 19, side = i % 2 ? 1 : -1
-      const angle = i * 2.4
-      const width = tile === 1 ? 71 : 93
-      const spread = Math.sqrt(1 - ((t - .38)*1.51) ** 2)
-      const endpoint = (tile === 2 ? 177 : 154) - t * (tile === 2 ? 138 : 117)
-      const x = 128 + (cap ? Math.cos(angle) * 86 : width * side * spread) * (.61 + .39 * random())
-      const y = cap ? 128 + Math.sin(angle) * 84 : endpoint + random() * 15 - 8
-      const fork = 205 - t * 119 + 8*Math.sin(i)
+    const width = habit === 1 ? 76 : 94
+    const drift = (random()-.5)*31
+    // Open the gaps between boughs. Each fork carries several smaller
+    // offshoots instead of an even scatter across the crown's outline.
+    const count = cap ? 20 : 16
+    for (let i=0; i<count; i++) {
+      const t = i/(count-1), side = i%2 ? 1 : -1
+      const angle = i*2.4
+      const spread = Math.sqrt(1 - ((t-.38)*1.51)**2)
+      const reach = width*spread*(.43+.56*random())
+      const x = 128 + (cap ? Math.cos(angle)*86 : side*reach+t*drift)
+      const y = cap ? 128+Math.sin(angle)*86 : (habit===2 ? 183 : 155)*(1-t) + 43*t + random()*16-8
+      const fork = 197-122*t+random()*11
+      const bend = 128+.43*(x-128)
       if (!cap) {
-        ctx.strokeStyle = '#5c5044'
-        ctx.lineWidth = 2.5 - t
+        ctx.strokeStyle = '#584838'
+        ctx.lineWidth = 3.2-1.6*t
         ctx.beginPath()
-        ctx.moveTo(128, fork)
-        ctx.lineTo(128 + .29 * (x - 128), fork - 22)
-        ctx.lineTo(x, y)
+        ctx.moveTo(128,fork)
+        ctx.quadraticCurveTo(128+.12*(x-128),fork-14,bend,fork-23)
+        ctx.lineTo(x,y)
         ctx.stroke()
       }
-      for (let j = 0; j < 6; j++) {
-        const f = j === 0 ? 1 : random()
-        const px = 128 + f * (x - 128) + (random() - .5) * 24
-        const py = y + (cap ? (128 - y) * (1 - f) : 0) + (random() - .5) * 26
-        const depth = Math.hypot((px - 128) / width, (py - 109) / 115)
-        sprays.push({ x: px, y: py, depth, size: 12 + random() * 15 })
+      const light = .81+random()*.35
+      for (let j=0; j<6; j++) {
+        const f = j===0 ? 1 : .16+random()*.84
+        const px = 128+f*(x-128)+(random()-.5)*17
+        const py = y+(cap ? (128-y)*(1-f) : (.57-f)*19)+(random()-.5)*23
+        if (!cap) {
+          ctx.strokeStyle = '#69543c'
+          ctx.lineWidth = 1.24
+          ctx.beginPath()
+          ctx.moveTo(128+(x-128)*f,fork+f*(y-fork)-4)
+          ctx.lineTo(px,py)
+          ctx.stroke()
+        }
+        const depth = Math.hypot((px-128)/width,(py-109)/115)
+        sprays.push({x:px,y:py,depth,light,size:9+random()*15})
       }
     }
     if (!cap) {
@@ -134,16 +147,20 @@ function canopy(random: () => number) {
       ctx.lineTo(136, 251)
       ctx.fill()
     }
-    for (const { x, y, depth, size } of sprays.sort((a,b) => b.depth - a.depth)) {
-      const light = 1.09 - .19 * depth + random() * .35 - .0016 * y
-      for (let j = 0; j < 173; j++) {
-        const angle = random() * Math.PI * 2, r = Math.sqrt(random())
-        const dx = Math.cos(angle) * r, dy = Math.sin(angle) * r
-        const shade = light * (.67 + random() * .57 - .38 * dy)
-        const tip = .5 - .5*dy
-        ctx.fillStyle = `rgb(${(74+25*tip)*shade},${(107+10*tip)*shade},${(81-22*tip)*shade})`
+    for (const {x,y,depth,size,light} of sprays.sort((a,b)=>b.depth-a.depth)) {
+      const sun = light*(1.17-.15*depth-.0016*y)
+      // Lobed leaf groups with loose tips. Small gaps let light show
+      // between sprays even when two crossing profiles overlap.
+      const offset = random()*6.28
+      for (let j=0;j<109;j++) {
+        const angle = random()*Math.PI*2
+        const r = Math.sqrt(random())*(.91+.18*Math.sin(3*angle+offset)+.13*Math.cos(5*angle))
+        const dx = Math.cos(angle)*r, dy = Math.sin(angle)*r
+        const shade = sun*(.75+random()*.58-.31*dy)
+        const tip = .5-.5*dy
+        ctx.fillStyle = `rgb(${(70+32*tip)*shade},${(104+15*tip)*shade},${(82-29*tip)*shade})`
         ctx.beginPath()
-        ctx.ellipse(x + size * dx, y + size * dy, 2.18 - .52*r, 1.91 - .72*r, angle, 0, Math.PI * 2)
+        ctx.ellipse(x+size*dx,y+size*dy*.87,2.4-.54*r,1.95-.68*r,angle,0,Math.PI*2)
         ctx.fill()
       }
     }
@@ -173,15 +190,19 @@ export function groves(world: World, roots: number[][]): THREE.Object3D {
       const start = positions.length / 3, cap = i === 2
       const angle = phase + (cap ? .78 : i * Math.PI / 2)
       const dx = Math.cos(angle), dz = Math.sin(angle)
-      const tile = cap ? 3 : profile
+      // Turn the two unequal faces independently, keeping the trunk base
+      // and the planted radius fixed. Derive variation from the site.
+      const flip = Math.sin(x*.71+z*1.49+i*1.3)>0
+      const tile = cap ? (flip ? 6 : 7) : profile + ((phase>1.57) !== (i===1) ? 3 : 0)
+      const aspect = .89+.11*Math.cos(.41*x+.63*z+i*1.9)
       for (const v of [-1, 1]) for (const u of [-1, 1]) {
         const across = cap ? v * (profile === 1 ? .47 : .61) : (v+1)*.067
-        const span = cap ? u * (profile === 1 ? .65 : .86) : u
-        const rise = cap ? height * (.68 + .025 * v) : v < 0 ? -.38 : height * (1 - .058*i)
+        const span = cap ? u * (profile === 1 ? .65 : .86) : u*(v<0 ? 1 : aspect)
+        const rise = cap ? height * (.68 + .025 * v) : v < 0 ? -.38 : height * (1 - i*(.03+.09*Math.abs(Math.sin(z))))
         positions.push(x + radius * (span*dx - across*dz), y + rise, z + radius * (span*dz + across*dx))
         new THREE.Vector3(u*dx - across*dz, cap ? 2 : v + .57, u*dz + across*dx).normalize().toArray(normals, normals.length)
         tint.clone().multiplyScalar(v < 0 ? (cap ? .73 : .44) : 1.07).toArray(colors, colors.length)
-        uv.push((tile % 2 + (u+1)*.5)*.5, (1 - Math.floor(tile/2) + (v+1)*.5)*.5)
+        uv.push((tile%4 + ((flip ? -u : u)+1)*.5)*.25, (1-Math.floor(tile/4)+(v+1)*.5)*.5)
       }
       indices.push(start, start+1, start+2, start+2, start+1, start+3)
     }
@@ -193,7 +214,7 @@ export function groves(world: World, roots: number[][]): THREE.Object3D {
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
   geo.setIndex(indices)
   const mat = new THREE.MeshLambertMaterial({
-    map: canopy(random), vertexColors: true, side: THREE.DoubleSide, alphaTest: .35, alphaToCoverage: true
+    map: canopy(random), vertexColors: true, side: THREE.DoubleSide, alphaTest: .32, alphaToCoverage: true
   })
   mat.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader
@@ -203,7 +224,7 @@ export function groves(world: World, roots: number[][]): THREE.Object3D {
       .replace('#include <normal_fragment_begin>', `
         #include <normal_fragment_begin>
         normal *= faceDirection;
-        vec2 q = (fract(2.*vMapUv)-vec2(.5,.57))*vec2(2.35,2.55);
+        vec2 q = (fract(vec2(4.,2.)*vMapUv)-vec2(.5,.57))*vec2(2.35,2.55);
         float bulge = sqrt(max(0.,1.-dot(q,q)));
         if (vMapUv.x < .5 || vMapUv.y > .5)
           normal = normalize(normal + axis*bulge*.96);
@@ -212,7 +233,7 @@ export function groves(world: World, roots: number[][]): THREE.Object3D {
         'vec3 irradiance = dotNL * directLight.color;', `
         float cosine = dot(geometryNormal,directLight.direction);
         float scatter = pow(max(0.,-dot(geometryViewDir,directLight.direction)),4.);
-        vec3 through = vec3(1.04,.93,.49)*max(0.,-cosine)*(.17+.46*scatter);
+        vec3 through = vec3(1.04,.93,.49)*max(0.,-cosine)*(.24+.67*scatter);
         vec3 irradiance = (max(0.,(cosine+.21)/1.21) + through)*directLight.color;`))
       // Suppress any paper-thin edge in the crown as it turns away.
       .replace('#include <alphatest_fragment>', `

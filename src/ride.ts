@@ -44,6 +44,7 @@ export function tyreTravel(matrix: Matrix4, x: number, z: number, ground: (x: nu
 export function createRide() {
   const pitch = spring(2.1), roll = spring(2.5)
   const bounce = spring(2.6)
+  const glance = spring(3.6), headPitch = spring(3.3), headRoll = spring(3)
   let lastTick = -1, lastHeight = 0, lastX = 0, lastZ = 0, reference = 0
   return (car: Car, mesh: Group, dt: number, motion: Motion) => {
     const { x, z } = mesh.rotation
@@ -71,5 +72,20 @@ export function createRide() {
     mesh.rotation.x = x + pitchOffset
     mesh.rotation.z = z + rollOffset
     mesh.position.y += heave + motion.heave
+
+    // Look a fraction of a second along the actual curve. Suppress the
+    // lead in reverse, while parking and during a collision yaw impulse.
+    const blend = Math.max(0, Math.min(1, (car.u - 2) / 6))
+    const speedWeight = blend * blend * (3 - 2 * blend)
+    const turn = .55 * car.r + .45 * car.u * Math.tan(car.delta) / 2.6
+    const lead = reset || motion.active ? 0 : .046 * Math.tanh(1.65 * turn) * speedWeight
+    const look = glance(lead, dt, reset)
+
+    // Stabilise the driver's head independently of wheel travel. Follow a
+    // sustained grade fully, with less dive and roll than the sprung body.
+    // Apply the original impact response after filtering to retain the jolt.
+    const pitchView = headPitch(x + .62 * dive * scale, dt, reset)
+    const rollView = headRoll(.34 * z + .26 * lean * scale, dt, reset)
+    return { look, pitch: pitchView + motion.pitch, roll: rollView + .5 * motion.roll }
   }
 }
