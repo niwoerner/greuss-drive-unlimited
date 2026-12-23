@@ -238,3 +238,7 @@ The chase camera can now orbit and zoom. At walls the look target moves in with 
 ## 2026-12-23 · staged-reflections
 
 Hypothesis — refreshing all six reflection faces in one moving frame creates a rendering spike. For the rolling chase view, draw one pair at a time with face-specific terrain visibility and update the filtered reflection after the last pair. Keep full captures for fresh starts, daylight changes and benchmark views. Two 30-frame Chrome drives from Kirchplatz at 720×405 reached 38 km/h. Peak submitted triangles after the first two frames fell 5,032,192 → 1,928,108 and peak draws 243 → 150. Slightly different input timing means this is an indicative comparison. All eight fixed PNGs identical. Fixed draws 51, triangles 762,862. Keep.
+
+## 2026-12-23 · meadow-tracks
+
+Hypothesis — material transitions on country roads are lost under the paving overlay. Give wide tracks twin wheel ruts and a grass median, narrow paths a single worn run, add gravel relief and clustered meadow texture. The close northern track now has continuous wheel runs. Seven extra captures repeated byte-identically. Only aerial flagged at 0.377%, 51 draws and 762,862 triangles unchanged. Keep at about 1 MiB added generated texture with mipmaps.

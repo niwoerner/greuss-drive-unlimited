@@ -4,6 +4,63 @@ import { verges } from './verges.ts'
 import type { World } from './scene.ts'
 import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
 
+// Retain the original red noise used by paving and kerbs. Pack two
+// seamless height fields and their slopes into GBA so gravel and meadow
+// detail share the existing sampler, including its filtered mip levels.
+function aggregate() {
+  const size = 512, half = size/2
+  const pixels = new Uint8Array(size*size*4)
+  let seed = 17
+  const rand = () => (seed = (Math.imul(seed,1664525)+1013904223) >>> 0) / 4294967296
+  for (let i = 0; i < pixels.length; i += 4) pixels[i] = Math.floor(rand()*256)
+  const cell = (x: number,z: number) => (z & (half-1))*size + (x & (size-1))
+  const relief = new Float32Array(size*half)
+  function pack(offset: number) {
+    for (let z = 0; z < half; z++) for (let x = 0; x < size; x++) {
+      const k = cell(x,z), i = 4*(k+offset)
+      pixels[i+1] = Math.round(255*relief[k])
+      pixels[i+2] = 128 + Math.round(125*(relief[cell(x-1,z)]-relief[cell(x+1,z)]))
+      pixels[i+3] = 128 + Math.round(125*(relief[cell(x,z-1)]-relief[cell(x,z+1)]))
+    }
+  }
+  // Faceted limestone chips, from fines to a few larger pale fragments.
+  for (let i = 0; i < 8100; i++) {
+    const x = size*rand(), z = half*rand(), a = rand()*Math.PI
+    const radius = 1.24 + 4.36*rand()**3, ratio = 1 + .82*rand()
+    const c = Math.cos(a)/radius, s = Math.sin(a)/radius, height = .27+.73*rand()
+    for (let j = Math.ceil(z-radius); j <= z+radius; j++) {
+      for (let k = Math.ceil(x-radius); k <= x+radius; k++) {
+        const u = (k-x)*c+(j-z)*s, v = ((j-z)*c-(k-x)*s)*ratio
+        const n = cell(k,j)
+        const edge = Math.max(Math.abs(u),Math.abs(v),.72*Math.abs(u+v),.68*Math.abs(u-v))
+        relief[n] = Math.max(relief[n],height*Math.min(1,2.6*(1-edge)))
+      }
+    }
+  }
+  pack(0)
+  // Blades fan out around a common root, brighter at the tips.
+  relief.fill(.12)
+  for (let i = 0; i < 2200; i++) {
+    const x = size*rand(), z = half*rand(), angle = rand()*6.28, light = .51+.48*rand()
+    for (let j = 0; j < 11; j++) {
+      const a = angle + rand()*3.8, length = 4 + 16*rand()
+      const dx = Math.cos(a), dz = Math.sin(a)
+      for (let t = 0; t < length; t++) {
+        const k = cell(Math.floor(x+t*dx),Math.floor(z+t*dz))
+        relief[k] = light*(.33+.67*t/length)
+      }
+    }
+  }
+  pack(half*size)
+  const noise = new THREE.DataTexture(pixels, size, size)
+  noise.wrapS = noise.wrapT = THREE.RepeatWrapping
+  noise.generateMipmaps = true
+  noise.minFilter = THREE.LinearMipmapLinearFilter
+  noise.magFilter = THREE.LinearFilter
+  noise.needsUpdate = true
+  return noise
+}
+
 // Paint on the rendered ground itself: no lifted ribbons or terrain poking through on slopes.
 export function paintStreets(world: World, material: THREE.MeshStandardMaterial, turf: THREE.Texture, cars: THREE.Vector4[]) {
   const { cols, rows, x0, z0 } = world.field.info
@@ -117,19 +174,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
   distances.minFilter = distances.magFilter = THREE.LinearFilter
   distances.needsUpdate = true
 
-  // Filter aggregate at grazing angles instead of sparkling on every distant pixel.
-  const pixels = new Uint8Array(512 * 512)
-  let seed = 17
-  for (let i = 0; i < pixels.length; i++) {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
-    pixels[i] = seed >>> 24
-  }
-  const noise = new THREE.DataTexture(pixels, 512, 512, THREE.RedFormat)
-  noise.wrapS = noise.wrapT = THREE.RepeatWrapping
-  noise.generateMipmaps = true
-  noise.minFilter = THREE.LinearMipmapLinearFilter
-  noise.magFilter = THREE.LinearFilter
-  noise.needsUpdate = true
+  const noise = aggregate()
 
   const { asphalt, asphaltNormal, pavers, paversNormal } = world
   asphalt.colorSpace = pavers.colorSpace = THREE.SRGBColorSpace
@@ -207,7 +252,8 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         ground = mix(ground,sod,lawn);
         soil = 1. - smoothstep(-.04,.025,pit + .07*clump + .045*blade);
       }
-      ground = mix(ground, vec3(.27,.22,.135), 1. - smoothstep(-aa,aa,d.b));
+      float outskirtsBlend = smoothstep(67.,74.,length(p));
+      ground = mix(ground, vec3(.27,.22,.135), (1.-outskirtsBlend)*(1.-smoothstep(-aa,aa,d.b)));
       ground = mix(ground, vec3(.28,.255,.22), 1. - smoothstep(-aa,aa,d.a));
 
       // Only bridge short gaps between a road edge and a facade. Leave open verges alone.
@@ -224,12 +270,14 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       float haupt = smoothstep(-88.,-77.,p.x) * (1.-smoothstep(9.,16.,p.x))
                   * (1.-smoothstep(7.,10.,abs(p.y-centre)));
       float along = p.x + .31*max(0.,p.x+21.);
-      float outskirts = smoothstep(67.,74.,length(p)) * (1.-haupt);
+      float outskirts = outskirtsBlend * (1.-haupt);
       float publicWalk = pavedStreet * outskirts;
       verge = max(verge, publicWalk * (1.-smoothstep(1.38-aa,1.38+aa,d.r)));
       // On open frontages the 40 cm aerial image includes house shadows and
       // blurred grass banks. Use its hue to retain the lawn/driveway split,
       // with fresh close-up texture underneath the footway's outer edge.
+      vec2 relief = vec2(0.);
+      vec2 slopes = vec2(dFdx(d.b),dFdy(d.b));
       if (outskirts > 0. && d.r > 0.) {
         float detail = 1.-smoothstep(24.,63.,length(vViewPosition));
         float reach = outskirts * max(detail,1.-smoothstep(5.,8.,d.r));
@@ -241,7 +289,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         float grass = smoothstep(.002,.021,greenery);
         grass = max(grass,smoothstep(3.,7.,wall)) * (1.-access);
         grass *= smoothstep(.7,1.1,wall + .36*signedEdge);
-        grass *= smoothstep(.0,.12,min(d.a,d.b));
+        grass *= smoothstep(.0,.12,d.a);
         vec3 yard = textureGrad(settMap,axes*p*.38,axes*dx*.38,axes*dy*.38).rgb;
         yard *= vec3(1.02,1.3,1.54) * (.88 + .72*grit + .3*mottling + .24*signedEdge);
         yard = mix(yard,vec3(.18,.16,.13),.18);
@@ -250,8 +298,69 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         // A thin line of bare earth at the transition keeps the planting
         // separate from the concrete and suppresses pale bilinear fringes.
         turfColour *= .74 + .26*smoothstep(.011,.026,greenery);
+        // Beyond garden entrances, let the photograph set the balance of
+        // cured and fresh grass. Retain the large-scale colour of the field
+        // right up to the final surveyed row, where the backdrop takes over.
+        vec2 rim = min(gridUV,1.-gridUV)*streetGrid.zw;
+        float margin = min(rim.x,rim.y);
+        float inland = smoothstep(.5,19.,margin);
+        float meadow = smoothstep(3.,7.,d.r) * (1.-access);
+        float dry = 1.-smoothstep(.002,.047,diffuseColor.g - diffuseColor.r);
+        // Wrap each half separately. Derivatives come from unwrapped
+        // world space, avoiding false low-resolution seams at tile edges.
+        vec2 roughUV = vec2(p.x/4.2,.5*fract(p.y/2.1));
+        vec4 blades = textureGrad(aggregate,roughUV+vec2(.0,.5),dx/5.4,dy/5.4);
+        // Keep the millimetre-scale texture close to the car. Exchange
+        // the axes of the two layers to avoid obvious repeated tufts.
+        float fine = 1.-smoothstep(.006,.036,footprint);
+        vec2 fineUV = vec2(p.y/1.36,.5*fract(p.x/.68));
+        vec4 shoots = vec4(.5,.36,.5,.5);
+        if (fine > 0.) shoots = textureGrad(aggregate,fineUV+vec2(0.,.5),dx.yx/1.5,dy.yx/1.5);
+        float strand = blades.g-.34;
+        float clods = textureGrad(aggregate,p/1610.,dx/1610.,dy/1610.).r - .5;
+        vec3 sward = mix(vec3(.058,.103,.034),vec3(.218,.192,.076),clamp(.17+.47*dry+.65*clods+.48*mottling,0.,1.));
+        sward *= max(.19,1.+1.31*strand+.92*(turfSample-.5)+.52*grit+.27*signedEdge);
+        sward = mix(sward,diffuseColor.rgb*(1.+.8*strand+.5*grit),.91*(1.-inland));
+        // Preserve the photographed hue of the most obvious crop changes.
+        sward *= mix(vec3(1.),clamp(diffuseColor.rgb/.16,.52,1.58),.19*inland);
+        sward *= 1. + fine*(.87*(shoots.g-.36)+.18*(shoots.r-.5));
+        turfColour = mix(turfColour,sward,meadow);
         vec3 transition = mix(vec3(.107,.075,.039),turfColour,smoothstep(.35,.8,grass));
         ground = mix(ground,mix(yard,transition,smoothstep(.33,.51,grass)),reach);
+        float openGrass = detail * meadow * grass * outskirts;
+        relief = openGrass * (1.22*(blades.ba-.5)+.87*fine*(shoots.ab-.5));
+        // A 3 m farm track has two tyre runs. Measured from the nearest
+        // edge, the same offset puts a single tread on a narrow 1.5 m path.
+        if (d.b < .56) {
+          vec4 gritMap = textureGrad(aggregate,roughUV,dx/5.4,dy/5.4);
+          vec4 grains = vec4(.5,.15,.5,.5);
+          if (fine > 0.) grains = textureGrad(aggregate,fineUV,dx.yx/1.5,dy.yx/1.5);
+          float dust = gritMap.r-.5;
+          float gravel = gritMap.g-.146;
+          float shift = .105*signedEdge + .055*grit + .15*mottling + .05*clods;
+          float crossTrack = d.b+.75+shift;
+          float rut = 1.-smoothstep(.092,.319,abs(crossTrack)+.061*clods);
+          float seam = abs(crossTrack+.016*dust);
+          float ridges = smoothstep(.058,.094,seam)*(1.-smoothstep(.108,.151,seam));
+          float edge = d.b + .35*signedEdge + .15*grit + .12*gravel;
+          float shoulder = smoothstep(-.56,-.075,edge);
+          float median = 1.-smoothstep(-1.36,-.96,d.b + .20*signedEdge);
+          float weeds = clamp(.98*shoulder + median*(.80+.67*clods) + .63*strand+.56*grit,0.,1.);
+          vec3 dirt = mix(vec3(.135,.082,.047),vec3(.308,.235,.141),clamp(.53+.7*clods+.55*mottling,0.,1.));
+          dirt *= max(.21,1.+.43*dust+.48*grit+.37*signedEdge+.87*gravel);
+          dirt *= .84+.22*rut-.15*shoulder-.071*ridges;
+          dirt *= 1.+fine*(.63*(grains.g-.15)+.43*(grains.r-.5));
+          vec3 lane = mix(dirt,sward,weeds*(1.-rut));
+          // Let clipped track ends fade into their photographed trace.
+          float cover = (1.-smoothstep(-.24,.15,edge))*outskirts*smoothstep(7.,24.,margin);
+          ground = mix(ground,lane,cover);
+          vec2 axis = dx*slopes.y - dy*slopes.x;
+          vec2 trackNormal = vec2(-axis.y,axis.x)*sign(dx.x*dy.y-dx.y*dy.x)/max(.000001,length(axis));
+          float lip = crossTrack*(1.-smoothstep(.12,.33,abs(crossTrack)));
+          vec2 chipSlope = (gritMap.ba-.5)*(1.49-.48*rut);
+          chipSlope += fine*.86*(grains.ab-.5);
+          relief = mix(relief,chipSlope - 1.04*lip*trackNormal,cover*detail);
+        }
         // Let grass encroach on the paving beyond the public footway.
         float edgeNoise = .24*mottling + .10*grit;
         verge *= 1. - reach * grass * smoothstep(1.38,1.5,d.r + .28*edgeNoise);
@@ -267,7 +376,6 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       float platform = min(max(court, -island), bay);
       verge = max(verge, 1.-smoothstep(-aa,aa,platform));
       if (court < .5) verge *= smoothstep(-aa,aa,island);
-      vec2 relief = vec2(0.);
       float polish = 0.;
       if (road + verge > 0.) {
         float chip = textureGrad(aggregate,p/5.1,dx/5.1,dy/5.1).r - .5;
