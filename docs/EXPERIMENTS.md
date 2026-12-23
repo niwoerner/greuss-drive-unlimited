@@ -314,3 +314,13 @@ A lift during assisted cornering should not release the turning slowdown. Limit 
 ## 2026-12-23 · parking-reversal
 
 Test whether fast centring on a parking reversal can overdrive the first opposite steering tick. Split that tick at neutral and use normal steering speed for the remaining time. Among 22,680 paired steering sequences at rest and ±1.5 m/s, inversions fell from 2,626 to zero. A new mirrored regression test failed before the fix and passes afterwards. All 52 tests passed and eight captures were byte-identical. SwiftShader median 1,345 → 2,502 ms during concurrent Chrome captures. Keep the more predictable response.
+
+## 2026-12-23 · driving-audio
+
+Test whether separate engine, tyre and impact voices make load, surface and cabin changes easier to hear while reducing the abrupt onset of a collision. Keep the four-cylinder pulse and intake, timed clutch knock, axle scrub, filtered cabin mix and independently decaying strikes. Listening to the two renders, the shift dips and second contact are clearer. The verge and slide are louder. Instrument logic, the G switch and the simulation are unchanged.
+
+Run `bun tools/check-audio.ts --original` for 3e6062b and `bun tools/check-audio.ts` for the working tree with GREUSS_CHROME set. The integrated checker uses an automatically allocated local port. The 12-second 48 kHz mono drive covers launch, upshifts, cabin entry at 5 s, verge at 7 s, slide at 8 s, impacts at 9 and 9.1 s, braking and idle. WAVs and reports stay in `evals/runs/audio-{before,after}/`.
+
+Chrome 159.0.8154.113, 60 Hz updates. First impact sample jump 0.232 → 0.020, maximum adjacent jump 0.232 → 0.136, peak 0.503 → 0.477. Sample jumps are a click proxy. Neither version clipped at 30, 60 or 120 Hz. Worst one-second RMS difference from 60 Hz increased from 0.064 to 0.142 dB, below the 1 dB check. Repeated 60 Hz exports differed by at most one 16-bit step each.
+
+52 tests and typecheck passed. The full preview lost its shared server, then timed out on an unidentified waitForFunction on a dedicated server. A focused Chrome run passed HUD visibility, two G on/off cycles and acceleration with audio enabled. Both full evaluations passed with eight identical views, 52 calls and 770,226 triangles. SwiftShader median 1,315 → 1,542 ms with the preview running concurrently during the second benchmark. No hardware performance conclusion or baseline change.
