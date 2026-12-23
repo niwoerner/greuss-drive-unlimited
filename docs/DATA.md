@@ -8,6 +8,7 @@ All datasets are pinned in `data/sources.json` with their URL, checksum, CRS, bo
 | [DOP20 RGB](https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dop20rgb) tiles 32554_5518, 32555_5518 | terrain colour, 20 cm | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | same |
 | LoD2 CityGML 554_5518 (Bayern) | buildings with real roof shapes | CC BY 4.0 | same |
 | OpenStreetMap, Overpass snapshot 2026-12-01 | roads, names, landmarks | ODbL 1.0 | © OpenStreetMap contributors |
+| [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy) | sky above 2.8° only, rotated to the local sun | [CC0](https://polyhaven.com/license) | Poly Haven |
 
 **CC BY 4.0** allows commercial use with attribution. **ODbL** also asks that a public *derived database* be offered under ODbL. Rendered images and the game itself are a "Produced Work", which only needs the attribution. The compiled `roads.json` is a derived database: if it is ever published separately, publish it under ODbL.
 

@@ -15,9 +15,10 @@ export async function loadWorld(base: string) {
     return r
   })
   const manifest = await (await get('manifest.json')).json()
-  const [terrain, orthophoto, buildings, ids, roads] = await Promise.all([
+  const [terrain, orthophoto, clouds, buildings, ids, roads] = await Promise.all([
     get('terrain.bin').then((r) => r.arrayBuffer()),
     new THREE.TextureLoader().loadAsync(`${base}/terrain.webp`),
+    new THREE.TextureLoader().loadAsync(`${base}/clouds.webp`),
     get('buildings.bin').then((r) => r.arrayBuffer()),
     get('buildings.ids.bin').then((r) => r.arrayBuffer()),
     get('roads.json').then((r) => r.json() as Promise<Road[]>)
@@ -27,6 +28,7 @@ export async function loadWorld(base: string) {
     manifest,
     bytes,
     orthophoto,
+    clouds,
     field: new Heightfield(manifest.terrain as HeightfieldInfo, new Float32Array(terrain)),
     triangles: new Float32Array(buildings),
     ids: new Uint16Array(ids),
@@ -115,15 +117,49 @@ export function sunDirection(time: string) {
 
 export function buildScene(world: World) {
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0xa9c6e3)
-  scene.fog = new THREE.Fog(0xb9cfe2, 250, 1400)
-  scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x5a5238, 1.1))
-  const sun = new THREE.DirectionalLight(0xfff1dc, 2.6)
+  scene.fog = new THREE.FogExp2(0xc9d9ee, 0.00135)
+  scene.add(new THREE.HemisphereLight(0xc4daff, 0xa79885, 1.12))
+  const sun = new THREE.DirectionalLight(0xffefd7, 3.65)
+  sun.userData.dir = new THREE.Vector3()
+  world.clouds.colorSpace = THREE.SRGBColorSpace
+  world.clouds.wrapS = THREE.RepeatWrapping
+  // Orient the photographed glow (u = 0.60, altitude 48°) towards the local sun.
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), new THREE.ShaderMaterial({
+    uniforms: { clouds: { value: world.clouds }, sunlight: { value: sun.userData.dir } },
+    side: THREE.BackSide, depthWrite: false,
+    vertexShader: `varying vec3 ray;
+      void main() {
+        ray = position;
+        gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.)).xyww;
+      }`,
+    fragmentShader: `varying vec3 ray;
+      uniform sampler2D clouds;
+      uniform vec3 sunlight;
+      void main() {
+        vec3 d = normalize(ray);
+        float az = atan(d.z, d.x) - atan(sunlight.z, sunlight.x);
+        float h = max(0., asin(d.y));
+        float sunH = max(.12, asin(sunlight.y));
+        float sourceH = h < sunH ? h * .838 / sunH : .838 + (h - sunH) * .733 / (1.571 - sunH);
+        // Avoid selecting the coarsest mip across the atan wrap.
+        vec2 uv = vec2(.60 + az / 6.283185, (sourceH - .0491) / 1.5217);
+        vec2 dx = dFdx(uv), dy = dFdy(uv);
+        dx.x -= round(dx.x);
+        dy.x -= round(dy.x);
+        vec3 sky = textureGrad(clouds, uv, dx, dy).rgb;
+        vec3 daylight = mix(vec3(.81,.94,1.18), sky * vec3(.97,1.10,1.38), smoothstep(.0,.18,sourceH));
+        gl_FragColor = vec4(daylight, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  }))
+  sky.frustumCulled = false
+  scene.add(sky)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
-  Object.assign(sun.shadow.camera, { left: -180, right: 180, top: 180, bottom: -180, near: 1, far: 1200 })
-  sun.shadow.bias = -0.0004
-  sun.shadow.normalBias = 0.4
+  sun.shadow.mapSize.set(3072, 3072)
+  Object.assign(sun.shadow.camera, { left: -105, right: 105, top: 105, bottom: -105, near: 250, far: 750 })
+  sun.shadow.bias = -0.00006
+  sun.shadow.normalBias = 0.055
   scene.add(sun, sun.target)
   const terrain = terrainObject(world.field, world.orthophoto)
   paintStreets(world, terrain.material)

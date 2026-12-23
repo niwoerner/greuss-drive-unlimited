@@ -5,7 +5,7 @@ The foundation for an original browser racing game in a 1:1 Greußenheim, built 
 There is no playable game yet. This repository holds the tooling to build one measurably: pinned, checksum-verified data and references, a deterministic map compiler for a 700 × 600 m slice around Kirchplatz, a benchmark-only Three.js renderer, a deterministic driving-simulation fixture, headless geography and driving evals, bit-exact software-rendered captures, and baseline comparison with repeat and negative controls.
 
 ```sh
-.agents/setup          # Bun, deps, data (~164 MB), references, compile
+.agents/setup          # Bun, deps, data (~170 MB), references, compile
 bun run dev            # benchmark renderer: /?view=<id from evals/viewpoints.json>
 bun run evaluate --name my-change
 ```

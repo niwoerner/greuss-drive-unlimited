@@ -183,7 +183,13 @@ const sha = (b: Uint8Array | string) => createHash('sha256').update(b).digest('h
 const field = await terrain()
 const b = buildings()
 const o = osm(field)
+// Keep just the sky above 2.8 degrees elevation, excluding the photographed landscape.
+Bun.Image.backend = 'bun'
+const panorama = PNG.sync.read(await new Bun.Image(file('kloofendal-sky')).resize(4096, 2048).png({ compressionLevel: 0 }).buffer())
+panorama.height = 992
+const clouds = PNG.sync.write(panorama, { deflateLevel: 0, filterType: 0 })
 const outputs: Record<string, Uint8Array | string> = {
+  'clouds.webp': await new Bun.Image(clouds).webp({ quality: 89 }).bytes(),
   'terrain.bin': new Uint8Array(field.heights.buffer),
   'terrain.webp': await orthophoto(),
   'buildings.bin': new Uint8Array(new Float32Array([...b.roofs, ...b.walls]).buffer),

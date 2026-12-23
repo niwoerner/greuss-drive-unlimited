@@ -2,6 +2,12 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: daylight at Kirchplatz (`sky`)
+
+**Kept.** A real cloud layer, warmer sunlight, distance haze and closer contact shadows should give the village depth. Crop a CC0 panorama above the skyline and align the glow with the June sun. The first 4096 shadow map and heavy fog washed out the aerial view (`daylight`, 471.3 ms p50). A 3072 map over 210 m and lighter haze keep detail at driver height. The cloud seam needed explicit texture gradients.
+
+Against `church-final`, 16 → 17 draws, 267,861 → 268,821 triangles, 3,617,543 → 3,801,745 world bytes. SwiftShader p50 299.1 → 424.1 ms. All seven views changed; original geography and driving results stayed fixed. Cloud placement is illustrative, not a weather reconstruction.
+
 ## 2026-12-23: St. Bartholomäus (`church-final`)
 
 **Local prototype.** To distinguish the church from other shells, fit sandstone courses, openings, clock and finial to DEBY_LOD2_433949. Six photos aligned to LoD2 corners informed placement. References included Wikimedia Commons “Greußenheim, Kirchplatz 4” 001–004, D-6-79-141-3 views and WürzburgWiki “Greussenheim Sankt Bartholomaeus 01 20250513”. Photos suggest a taller spire, but we retained the source apex rather than extrapolate. Trim receives shadows without casting its own.

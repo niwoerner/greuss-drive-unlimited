@@ -9,6 +9,19 @@
   },
   "datasets": [
     {
+      "id": "kloofendal-sky",
+      "use": "clouds above the horizon only, not geographic data",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_48d_partly_cloudy.jpg",
+      "file": "kloofendal.jpg",
+      "sha256": "e61c9123f1393c1c1501ab3acfa4906a7eadc6e632337d7d2740323fde5cea1d",
+      "bytes": 5275330,
+      "retrieved": "2026-12-23",
+      "format": "8192x4096 equirectangular JPEG",
+      "license": "CC0",
+      "attribution": "Poly Haven: Kloofendal 48d Partly Cloudy",
+      "info": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy"
+    },
+    {
       "id": "dgm1-554-5518",
       "use": "terrain (bare-earth elevation)",
       "url": "https://download1.bayernwolke.de/a/dgm/dgm1/554_5518.tif",

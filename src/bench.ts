@@ -17,7 +17,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuff
 renderer.setPixelRatio(1)
 renderer.setSize(innerWidth, innerHeight)
 renderer.shadowMap.enabled = true
-renderer.shadowMap.type = THREE.PCFSoftShadowMap
+renderer.shadowMap.type = THREE.PCFShadowMap
 renderer.outputColorSpace = THREE.SRGBColorSpace
 renderer.toneMapping = THREE.ACESFilmicToneMapping
 document.body.appendChild(renderer.domElement)
@@ -26,7 +26,7 @@ const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.3, 30
 let car = createCar(world.field, 22, -34, 252 * deg)
 
 function setTime(time: string) {
-  sun.userData.dir = sunDirection(time)
+  sun.userData.dir.copy(sunDirection(time))
 }
 setTime(params.get('time') ?? viewpoints.time)
 
