@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
 import { churchGrounds } from './churchGrounds.ts'
+import { parking } from './world/parking.ts'
 import { parkedCar } from './parked.ts'
 import { eaves } from './eaves.ts'
 import { groves } from './groves.ts'
@@ -46,6 +47,7 @@ export async function loadWorld(base: string) {
   const bytes = Object.values(manifest.files as Record<string, { bytes: number }>).reduce((s, f) => s + f.bytes, 0)
   return {
     manifest,
+    footprints: () => get('buildings.json').then(r => r.json() as Promise<{ footprint: number[][] }[]>),
     bytes,
     skylight,
     orthophoto,
@@ -280,9 +282,7 @@ export function buildScene(world: World) {
   // Estimated parking on paved setbacks. Fit each rigid car to the four tyre
   // heights on the visible mesh and share the same contact shading as the coupé.
   const cars = [footprint]
-  for (const [x, z, degrees, paint] of [
-    [-28.60, 77.55, 72, 0x303b45], [78.90, 94.85, 257, 0xb9b7af]
-  ]) {
+  for (const [x, z, degrees, paint] of parking) {
     const parked = parkedCar(world.clouds, paint)
     const heading = degrees * Math.PI / 180
     const c = Math.cos(heading), s = Math.sin(heading)

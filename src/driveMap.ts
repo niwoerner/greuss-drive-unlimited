@@ -1,8 +1,9 @@
 import type { World } from './scene.ts'
+import type { Obstacles } from './sim/obstacles.ts'
 import type { Car } from './sim/car.ts'
 
 // The orthophoto and OSM points already share the same north-up metre grid.
-export function driveMap(world: World, car: Car, relocate: (x: number, z: number, heading: number) => void) {
+export function driveMap(world: World, car: Car, solids: Obstacles, relocate: (x: number, z: number, heading: number) => void) {
   const { cols, rows, x0, z0 } = world.field.info
   const west = x0 - .5, north = z0 - .5
   const roads = world.roads.filter(r => ['secondary','tertiary','residential','living_street','unclassified'].includes(r.highway))
@@ -86,6 +87,9 @@ export function driveMap(world: World, car: Car, relocate: (x: number, z: number
         const px = ax+t*dx, pz = az+t*dz
         const distance = Math.hypot(x-px,z-pz)
         if (distance >= best || !(dx || dz)) continue
+        // Some OSM lines cross solid LoD2 footprints. Prefer an adjacent
+        // clear point within picking range, never spawn through a wall.
+        if (solids.blocked(px,pz,Math.atan2(dx,-dz))) continue
         best = distance
         const outward = (Math.abs(px) > cols/2-12 && px*dx > 0) || (Math.abs(pz) > rows/2-12 && pz*dz > 0)
         hit = { x:px, z:pz, heading:Math.atan2(dx,-dz) + (outward !== reverse ? Math.PI : 0), name, points }

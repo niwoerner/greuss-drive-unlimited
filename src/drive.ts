@@ -1,9 +1,10 @@
 // Optional local inspection mode. The benchmark never starts this loop.
 import { advance, createCar, type Car } from './sim/car.ts'
 import type { World } from './scene.ts'
+import type { Obstacles } from './sim/obstacles.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean) => void) {
+export function drive(car: Car, world: World, solids: Obstacles, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean) => void) {
   const { field } = world
   const start = { ...car }
   const keys = new Set<string>()
@@ -28,7 +29,7 @@ export function drive(car: Car, world: World, setTime: (time: string) => void, d
     keys.clear()
     dirty = true
   }
-  const map = driveMap(world, car, (x, z, heading) => {
+  const map = driveMap(world, car, solids, (x, z, heading) => {
     Object.assign(start, createCar(field, x, z, heading))
     reset()
     toggleMap()
@@ -83,7 +84,7 @@ export function drive(car: Car, world: World, setTime: (time: string) => void, d
     if (accelerating || Math.hypot(car.u, car.v) > 0.1) {
       dirty = true
       const throttle = braking ? 0 : forward ? 1 : reverse && car.u > -4.9 ? -1 / 3 : 0
-      carry = advance(car, { steer, throttle, brake: Number(braking || car.u < -5) }, dt, carry, field)
+      carry = advance(car, { steer, throttle, brake: Number(braking || car.u < -5) }, dt, carry, field, undefined, solids)
     } else {
       if (car.u || car.v) dirty = true
       car.u = car.v = car.r = 0

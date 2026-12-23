@@ -7,7 +7,7 @@
       "width": 960,
       "height": 540
     },
-    "commit": "8bda5e7",
+    "commit": "415515d",
     "dirty": true
   },
   "metrics": {
@@ -177,6 +177,15 @@
       "better": "none",
       "tolerance": 0.5
     },
+    "drive.village_loop_contacts": {
+      "value": 0,
+      "unit": "contacts",
+      "better": "lower",
+      "tolerance": 0,
+      "target": {
+        "max": 0
+      }
+    },
     "drive.village_loop_finished": {
       "value": 1,
       "unit": "bool",
@@ -193,7 +202,7 @@
       "tolerance": 1.5
     },
     "drive.village_loop_mean_dev_m": {
-      "value": 0.13,
+      "value": 0.133,
       "unit": "m",
       "better": "lower",
       "tolerance": 0.15,
@@ -210,6 +219,27 @@
         "max": 2.5
       },
       "note": "half a residential lane"
+    },
+    "drive.kirchplatz_wall_stop_m": {
+      "value": 1.982,
+      "unit": "m",
+      "better": "none",
+      "tolerance": 0.03,
+      "target": {
+        "min": 1.94,
+        "max": 2.02
+      },
+      "note": "Travel from spawn north to first facade with coupé clearance"
+    },
+    "drive.wall_contact_speed_mps": {
+      "value": 0,
+      "unit": "m/s",
+      "better": "lower",
+      "tolerance": 0.05,
+      "target": {
+        "max": 0.1
+      },
+      "note": "One second after a 20 m/s approach under power"
     },
     "drive.framerate_position_spread_m": {
       "value": 0,
@@ -230,7 +260,7 @@
       }
     },
     "perf.draw_calls": {
-      "value": 41,
+      "value": 42,
       "unit": "calls",
       "better": "lower",
       "tolerance": 5,
@@ -239,7 +269,7 @@
       }
     },
     "perf.triangles": {
-      "value": 758129,
+      "value": 775177,
       "unit": "tris",
       "better": "lower",
       "tolerance": 20000,
@@ -255,7 +285,7 @@
       }
     },
     "perf.frame_ms_p50": {
-      "value": 829,
+      "value": 729.2,
       "unit": "ms",
       "better": "lower",
       "tolerance": 10,
@@ -263,7 +293,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p95": {
-      "value": 1412.1,
+      "value": 1182.5,
       "unit": "ms",
       "better": "lower",
       "tolerance": 15,
@@ -271,7 +301,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p99": {
-      "value": 1670.8,
+      "value": 1478,
       "unit": "ms",
       "better": "lower",
       "tolerance": 20,
@@ -279,7 +309,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.load_ms": {
-      "value": 22142.113,
+      "value": 24097.563,
       "unit": "ms",
       "better": "lower",
       "tolerance": 2000,

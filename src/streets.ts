@@ -123,6 +123,8 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       vec2 bank = (streetXZ - vec2(15.,-20.)) / vec2(7.6,10.);
       float lawn = 1. - smoothstep(.86,1.15,length(bank));
       vec2 dx = dFdx(streetXZ), dy = dFdy(streetXZ);
+      // Tangent of the road boundary in plan, independent of the camera.
+      vec2 tangent = dy * dFdx(d.r) - dx * dFdy(d.r);
       vec2 p = streetXZ;
       float pit = min(distance(p,vec2(11.6,-35.1))-.68,distance(p,vec2(-7.7,-26.1))-.46);
       float soil = 0., blade = 0., clump = 0.;
@@ -155,6 +157,26 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       float haupt = smoothstep(-88.,-77.,p.x) * (1.-smoothstep(9.,16.,p.x))
                   * (1.-smoothstep(7.,10.,abs(p.y-centre)));
       float along = p.x + .31*max(0.,p.x+21.);
+      float outskirts = smoothstep(67.,74.,length(p)) * (1.-haupt);
+      // On open frontages the 40 cm aerial image includes house shadows and
+      // blurred grass banks. Use its hue to retain the lawn/driveway split,
+      // with fresh close-up texture underneath the footway's outer edge.
+      if (outskirts > 0. && d.r > 0.) {
+        float reach = outskirts * (1.-smoothstep(5.,8.,d.r));
+        float turfSample = textureGrad(turf,p/2.7,dx/2.7,dy/2.7).r;
+        float mottling = textureGrad(turf,p.yx/71.,dx.yx/71.,dy.yx/71.).r - .5;
+        float grit = textureGrad(aggregate,p/13.,dx/13.,dy/13.).r - .5;
+        float greenery = ground.g - ground.r + .012*mottling;
+        float grass = smoothstep(.001,.028,greenery);
+        vec3 yard = mix(ground,vec3(.18,.162,.135),.67) * (.93 + .62*grit + .26*mottling);
+        vec3 turfColour = mix(vec3(.061,.098,.026),vec3(.146,.159,.05),clamp(.48+1.6*mottling,0.,1.));
+        turfColour *= .26 + 1.64*turfSample + .27*grit;
+        ground = mix(ground,mix(yard,turfColour,grass),reach);
+        // Let grass encroach on the paving beyond the public footway.
+        float edgeNoise = .24*mottling + .10*grit;
+        verge *= 1. - reach * grass * smoothstep(1.38,1.79,d.r + edgeNoise);
+        verge *= mix(1.,1.-smoothstep(apron-.43,apron+.15,d.r+edgeNoise),reach);
+      }
       vec2 relief = vec2(0.);
       float polish = 0.;
       if (road + verge > 0.) {
@@ -191,6 +213,17 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
           uv.x += .05*mod(floor(uv.y*10.),2.);
           sx = (courses*dx)*scale;
           sy = (courses*dy)*scale;
+        } else if (outskirts > .5 && d.r > 0.) {
+          // Lay staggered narrow blocks on the public walk. Private paving
+          // behind its border keeps the larger, square module.
+          if (d.r < 1.29) {
+            courses = abs(tangent.x) > abs(tangent.y) ? mat2(.97,.243,-.243,.97) : mat2(.31,-.95,.95,.31);
+            vec2 scale = vec2(.5,.8);
+            uv = (courses*p)*scale + .012*vec2(stain,fleck);
+            uv.x += .05*mod(floor(uv.y*10.),2.);
+            sx = (courses*dx)*scale;
+            sy = (courses*dy)*scale;
+          }
         }
         vec3 scan = textureGrad(settMap,uv,sx,sy).rgb;
         vec3 cobble = scan * vec3(1.43,1.91,2.48);
@@ -266,6 +299,44 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         float debris = smoothstep(-.44,-.06,edge+.22*fleck+.15*sand)
                      * smoothstep(.02,.4,stain+.55*repair+chip);
         asphalt = mix(asphalt,vec3(.104,.069,.032)*max(.12,.77+wear),.66*debris);
+        // Outside the detailed centre, replace the flat pale edge with a
+        // weathered concrete kerb, two staggered granite courses and a tar seal.
+        // The channel is painted on the same triangles as the road so it
+        // stays flush on steep, uneven grades and continues round side turns.
+        float approach = outskirts * village * (1.-square);
+        if (approach > 0.) {
+          float station = abs(tangent.x) > abs(tangent.y) ? p.x : p.y;
+          float join = d.r + .012*fleck + .009*sand;
+          float across = (join + .32) / .16;
+          vec2 cell = vec2(station*4.4 + .5*floor(across),across);
+          vec2 toJoint = abs(fract(cell)-.5);
+          float seam = smoothstep(.405,.495,max(toJoint.x,toJoint.y)) * (1.-smoothstep(.025,.16,footprint));
+          float tint = fract(dot(floor(cell),vec2(.618,.317))) - .5;
+          float dirty = clamp(silt+.46*debris,0.,1.);
+          vec3 channel = vec3(.145,.141,.129) * (.93 + .65*wear + .25*tint - .32*dirty);
+          channel *= (1.-.52*seam) * (.49+.51*smoothstep(.0,.13,-join));
+          float lip = smoothstep(-.32-aa,-.32+aa,join);
+          float caulk = (1.-smoothstep(.005,.027+aa,abs(join+.32))) * min(1.,.026/aa);
+          vec3 binder = mix(asphalt,vec3(.062,.066,.071),.23) * (.83 + .1*section + .09*stain + .10*fleck);
+          asphalt = mix(asphalt,mix(binder,channel,lip) * (1.-.56*caulk),approach);
+          relief *= 1. - .67*approach*lip;
+
+          // Narrow paved footway, with an older border course and a darker
+          // line of dirt where the stones meet the raised lip. Leave the
+          // original scan visible on private aprons beyond the footway.
+          float path = 1.-smoothstep(1.37-aa,1.37+aa,join);
+          float border = 1.-smoothstep(.08-aa,.08+aa,abs(join-1.29));
+          float bond = abs(fract(station + .017*sand) - .5);
+          float joint = smoothstep(.474,.5,bond) * (1.-smoothstep(.02,.13,footprint));
+          vec3 curb = vec3(.194,.183,.165)*(.91+.71*wear-.28*dirty-.46*joint);
+          curb *= .43+.57*smoothstep(.0,.075,join);
+          vec3 walk = cobble * mix(vec3(.91,.87,.82),vec3(.81,.72,.61),path);
+          walk *= 1. + .17*section - .26*border - .46*(1.-smoothstep(.0,.095,abs(join-.19)));
+          float moss = (1.-smoothstep(.05,.46,wall+.33*fleck+.16*sand))
+                     * smoothstep(-.26,.32,stain + repair + .86*chip);
+          walk = mix(walk,vec3(.054,.061,.018)*(.74+wear),.85*moss);
+          stone = mix(stone,mix(curb,walk,smoothstep(.19-aa,.19+aa,join)),approach);
+        }
         // Flush iron cover with a stone collar, recessed rings and a diamond tread.
         vec2 lid = plaza - vec2(4.85,-.54);
         float r = length(lid);
@@ -324,9 +395,12 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
       for (let i = 1; i < p.length; i++) {
         const [ax, , az] = p[i - 1], [bx, , bz] = p[i]
         const haupt = road.name === 'Hauptstraße' && ax >= -82 && ax < 10
-        if (!haupt && Math.hypot(ax, az) > 70) continue
+        const outer = !haupt && Math.hypot(ax, az) > 70
+        if (outer && road.name !== 'Birkenfelder Straße' && road.name !== 'Würzburger Straße') continue
         const length = Math.hypot(bx - ax, bz - az)
-        const n = Math.ceil(length) // kerbstones up to one metre long
+        // On the approaches use a simpler kerb profile and paint the gutter
+        // directly on the terrain. Combine stones in pairs beyond the village core.
+        const n = outer && Math.hypot(ax, az) > 150 ? 1 : Math.ceil(length)
         const a = p[Math.max(0, i - 2)], b = p[Math.min(p.length - 1, i + 1)]
         const na = new THREE.Vector2(a[2] - bz, bx - a[0]).normalize().multiplyScalar(side)
         const nb = new THREE.Vector2(az - b[2], b[0] - ax).normalize().multiplyScalar(side)
@@ -370,14 +444,18 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
               indices.push(u - 1, u, v, u - 1, v, v - 1)
             }
           }
-          strip(.005, span - .005, [
+          if (outer) {
+            strip(.004, span - .004, [
+              [0, -.01, .22], [.014, rise, .81], [.16, rise, 1], [.22, -.01, .32]
+            ], 0x918b7f)
+          } else strip(.005, span - .005, [
             [0, -.015, .22], [.008, rise - .018, .56], [.027, rise, 1.15],
             [.158, rise, 1], [.18, rise - .012, .7], [.19, -.01, .38]
           ], haupt ? 0x858279 : 0x99968c)
           if (drain) {
             // Keep ribs and slots on one surface so they cannot clip through each other on slopes.
             strip(0, span, [[-.35,.016,.8],[-.32,.016,.9],[-.31,.013,1],[-.04,.013,1],[-.03,.016,1],[0,.016,.9]], 0x594f45)
-          } else if (!haupt) {
+          } else if (!haupt && !outer) {
             // Two courses of darker granite form the shallow drainage channel.
             strip(0, span, [
               [-.33,.005,.65],[-.18,.012,.91],[-.17,.004,.44],[-.16,.012,.85],[0,.006,.52]

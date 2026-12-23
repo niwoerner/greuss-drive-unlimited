@@ -43,12 +43,13 @@ function sites(world: World, random: () => number) {
     if (blocked[r * cols + c]) continue
     const px = Math.floor((c + .5) * photo.width / cols), py = Math.floor((r + .5) * photo.height / rows)
     // Flat green fields lack the broken pattern of sky-lit and shaded leaves.
-    let green = 0, dark = 0, bright = 0
+    let green = 0, dark = 0, bright = 0, warmth = 0
     for (let j = -4; j <= 4; j += 2) for (let i = -4; i <= 4; i += 2) {
       const k = ((py + j) * photo.width + px + i) * 4
       const g = rgb[k+1]
       if (g - rgb[k] < 11 || g - rgb[k+2] < 14) continue
       green++
+      warmth += rgb[k] - rgb[k+2]
       if (g < 85) dark++
       if (g > 96) bright++
     }
@@ -60,13 +61,13 @@ function sites(world: World, random: () => number) {
     if (clearance < 2.5) continue
     const radius = Math.min(clearance - .4, 1.8 + random() * 1.8 + (green-14) * .065)
     const score = green + Math.min(dark, bright) + random() * 12
-    candidates.push({ x: x0+c, y: field.at(c,r), z: z0+r, radius, score })
+    candidates.push({ x: x0+c, y: field.at(c,r), z: z0+r, radius, score, warmth: warmth / green, shade: dark / green })
   }
   const chosen: typeof candidates = []
   for (const site of candidates.sort((a,b) => b.score - a.score)) {
     if (chosen.some(p => (p.x-site.x)**2 + (p.z-site.z)**2 < (.85*(p.radius+site.radius))**2)) continue
     chosen.push(site)
-    if (chosen.length === 650) break
+    if (chosen.length === 890) break
   }
   return chosen
 }
@@ -83,37 +84,53 @@ function canopy(random: () => number) {
     ctx.beginPath()
     ctx.rect(5, 5, 246, 246)
     ctx.clip()
-    const cap = tile === 3, centre = cap ? 128 : 92 + tile * 7
+    const cap = tile === 3
     const sprays = []
-    for (let i = 0; i < 80; i++) {
-      const angle = random() * Math.PI * 2, t = Math.sqrt(random())
-      const x = 128 + 96 * t * Math.cos(angle)
-      const y = centre + (cap ? 95 : centre - 24) * t * Math.sin(angle)
-      sprays.push({ x, y, depth: t, size: 15 + random() * 15 })
-      if (cap) continue
-      ctx.strokeStyle = '#584633'
-      ctx.lineWidth = 1 + random() * 2
-      ctx.beginPath()
-      ctx.moveTo(128, 183)
-      ctx.quadraticCurveTo(128 + .28 * (x-128), y + 26, x, y)
-      ctx.stroke()
+    // Stagger the forks along a central leader. Broad orchard trees, high
+    // oval crowns and low spreading trees each have their own branch habit.
+    for (let i = 0; i < 16; i++) {
+      const t = i / 16, side = i % 2 ? 1 : -1
+      const angle = i * 2.4
+      const width = tile === 1 ? 67 : 92
+      const spread = Math.sqrt(1 - (t - .2) ** 2)
+      const endpoint = (tile === 2 ? 177 : 154) - t * (tile === 2 ? 150 : 127)
+      const x = 128 + (cap ? Math.cos(angle) * 86 : width * side * spread) * (.61 + .39 * random())
+      const y = cap ? 128 + Math.sin(angle) * 84 : endpoint + random() * 15 - 8
+      const fork = 210 - t * 119
+      if (!cap) {
+        ctx.strokeStyle = '#5c5044'
+        ctx.lineWidth = 2.8 - t
+        ctx.beginPath()
+        ctx.moveTo(128, fork)
+        ctx.lineTo(128 + .29 * (x - 128), fork - 22)
+        ctx.lineTo(x, y)
+        ctx.stroke()
+      }
+      for (let j = 0; j < 6; j++) {
+        const f = j === 0 ? 1 : random()
+        const px = 128 + f * (x - 128) + (random() - .5) * 24
+        const py = y + (cap ? (128 - y) * (1 - f) : 0) + (random() - .5) * 26
+        const depth = Math.hypot((px - 128) / width, (py - 109) / 115)
+        sprays.push({ x: px, y: py, depth, size: 12 + random() * 15 })
+      }
     }
     if (!cap) {
-      ctx.fillStyle = '#715b43'
+      ctx.fillStyle = '#715e49'
       ctx.beginPath()
-      ctx.moveTo(121, 251)
-      ctx.lineTo(127, 114)
-      ctx.lineTo(132, 170)
-      ctx.lineTo(135, 251)
+      ctx.moveTo(122, 251)
+      ctx.lineTo(126, 181)
+      ctx.lineTo(128, 57)
+      ctx.lineTo(132, 182)
+      ctx.lineTo(134, 251)
       ctx.fill()
     }
     for (const { x, y, depth, size } of sprays.sort((a,b) => b.depth - a.depth)) {
-      const light = 1.22 - .52 * depth + random() * .33 - .0015 * y
-      for (let j = 0; j < 140; j++) {
+      const light = 1.14 - .33 * depth + random() * .28 - .0015 * y
+      for (let j = 0; j < 118; j++) {
         const angle = random() * Math.PI * 2, r = Math.sqrt(random())
         const dx = Math.cos(angle) * r, dy = Math.sin(angle) * r
         const shade = light * (.72 + random() * .45 - .22 * dy)
-        ctx.fillStyle = `rgb(${109*shade},${142*shade},${67*shade})`
+        ctx.fillStyle = `rgb(${91*shade},${114*shade},${63*shade})`
         ctx.beginPath()
         ctx.ellipse(x + size * dx, y + size * dy, 3.8 - r, 3.5 - 2*r, angle, 0, Math.PI * 2)
         ctx.fill()
@@ -130,23 +147,28 @@ export function groves(world: World): THREE.Object3D {
   let seed = 3517
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
   const positions: number[] = [], normals: number[] = [], colors: number[] = [], uv: number[] = [], indices: number[] = []
-  for (const { x, y, z, radius } of sites(world, random)) {
-    const height = radius * (2.03 + .94 * random())
-    const tint = new THREE.Color().setRGB(.62 + random() * .56, .78 + random() * .43, .73 + random() * .56)
+  for (const { x, y, z, radius, warmth, shade } of sites(world, random)) {
     const phase = random() * Math.PI, profile = Math.floor(random() * 3)
+    const height = radius * ([2.1, 2.6, 1.75][profile] + .91 * random())
+    // Preserve local differences in the photographed greens while allowing
+    // the Three.js lights to supply the time-dependent highlights and shade.
+    const tint = new THREE.Color().setRGB(.65, .88, 1.09)
+      .lerp(new THREE.Color().setRGB(1.32, 1.11, .65), THREE.MathUtils.smoothstep(warmth, 6, 40))
+      .multiplyScalar(1.07 + random() * .3 - .68 * shade)
     // Two crossing profiles plus a tilted crown to close the top in aerial
     // views. Outward normals soften the seam where the two profiles meet.
     for (let i = 0; i < 3; i++) {
       const start = positions.length / 3, cap = i === 2
       const angle = phase + i * Math.PI / 2
       const dx = Math.cos(angle), dz = Math.sin(angle)
-      const tile = cap ? 3 : (profile + i) % 3
+      const tile = cap ? 3 : profile
       for (const v of [-1, 1]) for (const u of [-1, 1]) {
-        const across = cap ? v * .86 : 0
-        const rise = cap ? height * (.7 + .075 * v) : v < 0 ? -.38 : height
-        positions.push(x + radius * (u*dx - across*dz), y + rise, z + radius * (u*dz + across*dx))
+        const across = cap ? v * (profile === 1 ? .57 : .8) : 0
+        const span = cap ? u * (profile === 1 ? .65 : .88) : u
+        const rise = cap ? height * (.66 + .11 * v) : v < 0 ? -.38 : height
+        positions.push(x + radius * (span*dx - across*dz), y + rise, z + radius * (span*dz + across*dx))
         new THREE.Vector3(u*dx - across*dz, cap ? 2 : v + .57, u*dz + across*dx).normalize().toArray(normals, normals.length)
-        tint.clone().multiplyScalar(cap ? 1 : v < 0 ? .43 : 1.28).toArray(colors, colors.length)
+        tint.clone().multiplyScalar(cap ? .82 : v < 0 ? .39 : 1.15).toArray(colors, colors.length)
         uv.push((tile % 2 + (u+1)*.5)*.5, (1 - Math.floor(tile/2) + (v+1)*.5)*.5)
       }
       indices.push(start, start+1, start+2, start+2, start+1, start+3)
@@ -164,7 +186,7 @@ export function groves(world: World): THREE.Object3D {
   mat.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb /= max(diffuseColor.a, .45);')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb /= max(diffuseColor.a, .68);')
   }
   const mesh = new THREE.Mesh(geo, mat)
   mesh.castShadow = mesh.receiveShadow = true

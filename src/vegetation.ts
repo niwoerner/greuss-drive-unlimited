@@ -122,7 +122,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     const root = new Vector3(x, meshHeight(mesh, field, x, z), z)
     roots.push([x, z, radius])
     const width = height * 0.017
-    const green = new THREE.Color(tint).lerp(new THREE.Color(0x668366), 0.24)
+    const green = new THREE.Color(tint).lerp(new THREE.Color(0x557868), 0.32)
     const collar = root.clone().addScaledVector(up, 0.35)
     const fork = root.clone().add(new Vector3(random() * 0.32 - 0.16, 1.85 + random() * 0.6, random() * 0.32 - 0.16))
     limb(root.clone().addScaledVector(up, -0.24), collar, width * 2, width, 10, 3)
@@ -136,18 +136,20 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       const angle = phase + i * 2.4 + random() * 0.5, level = i / branches
       const dir = new Vector3(Math.cos(angle), 0, Math.sin(angle))
       const joint = fork.clone().lerp(axis, level * 0.83)
-      const reach = radius * (0.4 + random() * 0.39) * Math.sqrt(1 - (level - 0.1) ** 2)
+      // Shorter inner limbs rise towards the leader. Longer lateral
+      // branches droop towards the eaves as their foliage gets heavier.
+      const reach = radius * (0.43 + random() * 0.36) * Math.sqrt(1 - (level - 0.1) ** 2)
       const elbow = joint.clone().addScaledVector(dir, reach * 0.55).addScaledVector(up, rise * (0.08 + random() * 0.13))
       limb(joint, elbow, width * 0.39, width * 0.19, 5, 3)
       for (let j = -1; j <= 1; j++) {
         const twig = dir.clone().applyAxisAngle(up, j * 0.95)
-        const tip = elbow.clone().addScaledVector(twig, reach * 0.55).addScaledVector(up, rise * (random() * 0.21 - 0.04))
+        const tip = elbow.clone().addScaledVector(twig, reach * 0.55).addScaledVector(up, rise * (random() * 0.18 + 0.09 - 0.19 * reach / radius))
         limb(elbow, tip, width * 0.18, 0.005, 3, 2)
         // Each spray starts on the wood. Mix upright, lateral and hanging tips.
         for (let k = 0; k < sprays; k++) {
           const base = elbow.clone().lerp(tip, 0.25 + random() * 0.75)
           const direction = twig.clone().applyAxisAngle(up, k * 2.4).setY(random() * 2.3 - 0.7).normalize()
-          const size = radius * (0.31 + random() * 0.21)
+          const size = radius * (0.34 + random() * 0.21)
           // Interior shoots see less sky. Keep their colour cooler than the outer tips.
           const exposure = Math.min(1, base.distanceTo(crown) / radius * 0.72 + level * 0.5)
           const c = green.clone().lerp(new THREE.Color(0x405e4a), (1 - exposure) * 0.55)
@@ -171,7 +173,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       const base = new Vector3(px, meshHeight(mesh, field, px, pz) - 0.03, pz)
       const direction = new Vector3(random() - 0.5, 0.6, random() - 0.5).normalize()
       const mound = 0.5 + 0.25 * (Math.cos(px * 4 + pz) + Math.sin(pz * 5 - px))
-      const tint = new THREE.Color(0x435f36).lerp(new THREE.Color(0x7e8e40), mound)
+      const tint = new THREE.Color(0x38523d).lerp(new THREE.Color(0x768345), mound)
       spray(base, direction, height * (0.4 + 0.48 * mound + random() * 0.45), tint.multiplyScalar(0.58 + random()))
     }
   }
@@ -196,8 +198,8 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     [55.64, 57.42, 54.91, 54.03, 1.52, 0.56, 1.54, 0x426135, 0xf0d4c7],
     [48.35, 72.6, 49.14, 75.69, 1.8, 0.48, 1.33, 0x4c6031, 0],
     [62.22, 85.84, 61.56, 83.1, 1.28, 0.52, 1.27, 0x305530, 0xecd596],
-    [68.94, 96.56, 66.31, 97.14, 0.83, 0.32, 0.67, 0x556535, 0xe96159],
-    [73.9, 95.49, 71.8, 95.94, 0.84, 0.42, 1.24, 0x314d32, 0xf1d3d9],
+    [68.94, 96.56, 66.31, 97.14, 0.83, 0.26, 0.49, 0x556535, 0xbe6159],
+    [73.9, 95.49, 71.8, 95.94, 0.84, 0.34, 0.85, 0x314d32, 0xe6c6bd],
     [78.17, 105.09, 80.4, 104.42, 1.4, 0.48, 1.37, 0x43532b, 0],
     [87.9, 92.4, 84.9, 93.07, 0.81, 0.36, 0.79, 0x495c36, 0xa57dc1],
     [93.1, 101.66, 94.53, 101.26, 1.04, 0.38, 1.65, 0x324824, 0xf3e7d4],
@@ -237,7 +239,8 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     for (let s = 0; s < length;) {
       const span = Math.min(length - s, 0.68 + random() * 0.95)
       const peak = crown * (0.52 + random() * 0.49)
-      const green = new THREE.Color(tint).lerp(new THREE.Color(0x96a856), 0.22 + random() * 0.35)
+      const green = new THREE.Color(tint).lerp(new THREE.Color(0x88965a), 0.12 + random() * 0.42)
+      const spread = .5 + .5 * Math.sin(ax + s * 3.8)
       const flowering = bloom === undefined ? random() < 0.58 : bloom !== 0
       const density = bloom === undefined ? 26 : 16
       for (let i = 0; i < span * density; i++) {
@@ -249,17 +252,17 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
         base.y += height - 0.09 + t * rise
         const outward = along.clone().multiplyScalar(u).addScaledVector(inward, fringe ? -1 : v)
         const normal = outward.clone().setY(1.4).normalize()
-        const dir = outward.clone().multiplyScalar(fringe ? 0.54 : 0.26).setY(1).normalize()
-        const size = fringe ? 0.39 + random() * 0.36 : peak * (0.82 + random() * 0.36 - 0.21 * u * u)
-        const color = fringe ? new THREE.Color(0x778b43) : green.clone()
+        const dir = outward.clone().multiplyScalar(fringe ? 0.54 : 0.16 + 0.18 * spread).setY(1).normalize()
+        const size = fringe ? 0.23 + random() * 0.28 + .11 * spread : peak * (0.82 + random() * 0.36 - 0.21 * u * u)
+        const color = fringe ? green.clone().lerp(new THREE.Color(0x959a6e), .32) : green.clone()
         spray(base, dir, size, color.clone().multiplyScalar(0.68 + random() * 0.38), normal)
         if (!fringe && i % 3 !== 0) {
           base.addScaledVector(dir, size * 0.65)
           const tip = outward.setY(0.18 + random() * 0.72).normalize()
           spray(base, tip, size * 0.48, color, normal)
           if (flowering && random() < (bloom ? 0.7 : 0.32)) {
-            base.addScaledVector(tip, size * 0.31)
-            spray(base, dir, 0.1 + random() * 0.1, new THREE.Color(bloom ?? 0xd76e89), normal)
+            base.addScaledVector(tip, size * 0.28)
+            spray(base, dir, 0.08 + random() * 0.075, new THREE.Color(bloom ?? 0xd76e89), normal)
           }
         }
       }
@@ -446,7 +449,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   // Clipped bank along Kirchplatz and Birkenfelder Straße, then the two tree pits.
   // The short blades receive tree shadows but do not render into the sun map.
   const blades: number[] = [], shades: number[] = []
-  for (let i = 0; i < 1350; i++) {
+  for (let i = 0; i < 1350 + gardens.length * 18; i++) {
     let x = 8 + random() * 12.8, z = -21.43 - 0.362 * x
     if (i < 450) {
       x = 8 + random() * 10.4
@@ -457,16 +460,25 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     } else if (i < 1150) {
       z += 0.45 + random() * 8
       if (x > 26.15 + 0.26 * z - 0.1 || z > -16.8) continue
-    } else {
+    } else if (i < 1350) {
       const [cx, cz] = trees[i < 1280 ? 0 : 1]
       const radius = i < 1280 ? 0.59 : 0.39
       const angle = random() * Math.PI * 2, r = radius * (0.65 + random() * 0.35)
       x = cx + Math.cos(angle) * r
       z = cz + Math.sin(angle) * r
+    } else {
+      // Sparse weeds at soil joints in front of the masonry. Concentrate
+      // tufts at the corners, not evenly across the paved walking surface.
+      const [ax, az, bx, bz] = gardens[Math.floor((i - 1350) / 18)]
+      const t = (i % 2 ? .11 : .89) + (random() - .5) * .19
+      const gap = (.05 + random() * .07) / Math.hypot(bx - ax, bz - az)
+      x = ax + t * (bx - ax) + gap * (bz - az)
+      z = az + t * (bz - az) - gap * (bx - ax)
     }
     const y = meshHeight(mesh, field, x, z)
-    const h = (0.035 + random() * 0.075) * (i < 1150 ? 1 : 1.65)
-    const green = new THREE.Color(0x627535).lerp(new THREE.Color(0xb4ac61), random() * 0.78)
+    const dry = .5 + .25 * (Math.cos(x * 2.4 - z) + Math.sin(z * 3.7 + x))
+    const h = (0.05 + random() * 0.105) * (i < 1150 ? 1.3 - .65 * dry : i < 1350 ? 1.35 : .8)
+    const green = new THREE.Color(0x536732).lerp(new THREE.Color(0xaca561), .62 * dry + .22 * random())
     for (let j = 0; j < 5; j++) {
       const a = random() * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a)
       const px = x + dx * 0.024, pz = z + dz * 0.024
@@ -483,7 +495,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   grassGeo.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3))
   grassGeo.computeVertexNormals()
   const tufts = new THREE.Mesh(grassGeo, new THREE.MeshLambertMaterial({
-    vertexColors: true, side: THREE.DoubleSide, emissive: 0x292e10
+    vertexColors: true, side: THREE.DoubleSide, emissive: 0x171b0d
   }))
   tufts.receiveShadow = true
   group.add(tufts)

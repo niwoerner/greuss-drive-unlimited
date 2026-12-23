@@ -1,0 +1,129 @@
+import type { Car } from './car.ts'
+import type { Heightfield } from '../world/heightfield.ts'
+
+// Driver and obstacle geometry are in metres in the game XZ plane. The box
+// encloses the 4.28 m coupé, including mirrors and a few cm of clearance.
+export const halfWidth = 1.04, halfLength = 2.18
+type Footprint = { footprint: number[][] }
+type Hit = { time: number, nx: number, nz: number }
+const cell = 12
+
+// Sweep a box against a line segment. The two box axes and the segment normal
+// are the separating axes. Clip the movement interval against all three.
+function sweepEdge(ax: number, az: number, bx: number, bz: number, dx: number, dz: number,
+                   c: number, s: number, width: number, length: number, hit: Hit) {
+  let enter = -Infinity, exit = hit.time, nx = 0, nz = 0
+  function overlap(x: number, z: number, extent: number) {
+    const a = ax*x + az*z, b = bx*x + bz*z
+    const lo = Math.min(a,b) - extent, hi = Math.max(a,b) + extent
+    const speed = dx*x + dz*z
+    if (Math.abs(speed) < 1e-10) return lo <= 0 && hi >= 0
+    const near = (speed > 0 ? lo : hi) / speed
+    if (near > enter) {
+      enter = near
+      nx = -Math.sign(speed)*x
+      nz = -Math.sign(speed)*z
+    }
+    exit = Math.min(exit, (speed > 0 ? hi : lo) / speed)
+    return enter <= exit && exit >= 0
+  }
+  if (!overlap(c,s,width) || !overlap(-s,c,length)) return
+  const size = Math.hypot(bx-ax,bz-az)
+  if (size === 0) return
+  const x = (bz-az)/size, z = (ax-bx)/size
+  if (!overlap(x,z,width*Math.abs(c*x+s*z) + length*Math.abs(c*z-s*x))) return
+  if (enter < hit.time) {
+    hit.time = Math.max(0, enter)
+    hit.nx = nx
+    hit.nz = nz
+  }
+}
+
+export function obstacles(solids: Footprint[]) {
+  // Index whole rings, including their interiors for spawn checks. A query
+  // starts within 8 m of every possible hit (7 m chase arm or one 120 Hz step).
+  const grid = new Map<string, number[][][]>()
+  for (const { footprint } of solids) {
+    const xs = footprint.map(p => p[0]), zs = footprint.map(p => p[1])
+    const x1 = Math.floor((Math.max(...xs)+8)/cell), z1 = Math.floor((Math.max(...zs)+8)/cell)
+    for (let x = Math.floor((Math.min(...xs)-8)/cell); x <= x1; x++) {
+      for (let z = Math.floor((Math.min(...zs)-8)/cell); z <= z1; z++) {
+        const key = x + ',' + z
+        const rings = grid.get(key) ?? []
+        rings.push(footprint)
+        grid.set(key, rings)
+      }
+    }
+  }
+
+  function sweep(x: number, z: number, heading: number, dx = 0, dz = 0, w = halfWidth, l = halfLength) {
+    const hit = { time: 1, nx: 0, nz: 0 }
+    const rings = grid.get(Math.floor(x/cell) + ',' + Math.floor(z/cell))
+    if (!rings) return hit
+    const c = Math.cos(heading), s = Math.sin(heading)
+    const reach = Math.hypot(w,l) + Math.hypot(dx,dz)
+    for (const ring of rings) {
+      let inside = false
+      for (let i = 0, j = ring.length-1; i < ring.length; j = i++) {
+        const ax = ring[j][0]-x, az = ring[j][1]-z, bx = ring[i][0]-x, bz = ring[i][1]-z
+        if ((az > 0) !== (bz > 0) && ax - az*(bx-ax)/(bz-az) > 0) inside = !inside
+        if (Math.min(ax,bx) > reach || Math.max(ax,bx) < -reach ||
+            Math.min(az,bz) > reach || Math.max(az,bz) < -reach) continue
+        sweepEdge(ax,az,bx,bz,dx,dz,c,s,w,l,hit)
+        if (!hit.time) return hit
+      }
+      if (inside) return { time: 0, nx: 0, nz: 0 }
+    }
+    return hit
+  }
+
+  function blocked(x: number, z: number, heading: number, margin = 0) {
+    return sweep(x,z,heading,0,0,halfWidth+margin,halfLength+margin).time === 0
+  }
+
+  let contacts = 0
+  function resolve(car: Car, field: Heightfield, x: number, z: number, heading: number) {
+    // Limit rotation at a wall, then sweep the translation. A second sweep
+    // permits glancing slides but stops at a second wall in a corner.
+    if (car.heading !== heading && blocked(x,z,car.heading)) {
+      car.heading = heading
+      car.r = 0
+    }
+    let dx = car.x-x, dz = car.z-z
+    for (let pass = 0; pass < 2; pass++) {
+      const { time, nx, nz } = sweep(x,z,car.heading,dx,dz)
+      if (time === 1) {
+        if (!pass) return
+        x += dx
+        z += dz
+        break
+      }
+      contacts++
+      const into = dx*nx + dz*nz
+      const t = Math.max(0, time - .001 / Math.max(.001, -into))
+      x += t*dx
+      z += t*dz
+      dx = (dx - into*nx)*(1-t)
+      dz = (dz - into*nz)*(1-t)
+      const s = Math.sin(car.heading), c = Math.cos(car.heading)
+      const forward = nx*s - nz*c, right = nx*c + nz*s
+      const normal = Math.min(0, car.u*forward + car.v*right)
+      car.u -= normal*forward
+      car.v -= normal*right
+      car.r = 0
+      car.ax = 0
+    }
+    car.x = x
+    car.z = z
+    car.y = field.sample(x,z)
+  }
+
+  // Pull the camera forward if a house would hide the car.
+  function chaseDistance(car: Car) {
+    const hit = sweep(car.x,car.z,car.heading,-7*Math.sin(car.heading),7*Math.cos(car.heading),.55,.4)
+    return hit.time * 7
+  }
+  return { blocked, resolve, chaseDistance, get contacts() { return contacts } }
+}
+
+export type Obstacles = ReturnType<typeof obstacles>

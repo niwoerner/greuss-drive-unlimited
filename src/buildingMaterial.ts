@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { facadeDetails } from './facadeDetails.ts'
 import { kirchplatzTrim } from './kirchplatzTrim.ts'
 import type { World } from './scene.ts'
 
@@ -35,7 +36,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
 
   // The compiler emits each wall's triangles consecutively. Share a single
   // layout across coplanar triangles, including the triangle under the ridge.
-  const nearby = []
+  const nearby = [], fronts = []
   // Wall midpoints in local metres, independent of LoD2 triangle order.
   // Only these street-facing elevations need joinery outside Kirchplatz.
   const hauptstrasse = [
@@ -89,7 +90,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
     const street = mz > 65 && mz < 97 && mx < 0 ? hauptstrasse.find(([x, z]) => Math.abs(mx - x) < 0.3 && Math.abs(mz - z) < 0.3)?.[2] : undefined
     if (width > 1.5 && eave - base > 1.8 && (Math.hypot(mx, mz) < 70 || street)) {
       nearby.push({ i, end, left, topLeft, topRight, base, peak: p.getY(peak), apex, street })
-    }
+    } else fronts.push({ i, end, left, base })
     for (let j = i; j < end; j++) {
       const x = local.getX(j) - start
       local.setXYZ(j, x, p.getY(j) - base, (b - a) / (width || 1))
@@ -128,20 +129,21 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
     shader.uniforms.clayNormal = { value: clayNormal }
     shader.uniforms.stucco = { value: stucco }
     shader.uniforms.stuccoNormal = { value: stuccoNormal }
-    const varyings = 'varying vec3 vSurface; varying vec4 vFacade;\n'
-    shader.vertexShader = varyings + 'attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurface = surface; vFacade = facade;')
+    const varyings = 'flat varying vec4 vGrid; varying vec3 vSurface; varying vec4 vFacade;\n'
+    shader.vertexShader = varyings + 'attribute vec4 layoutGrid; attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrid = layoutGrid; vSurface = surface; vFacade = facade;')
     shader.fragmentShader = varyings + finishes + shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
       .replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
         // Local u runs along the eave and v climbs the wall or roof pitch.
-        if (vFacade.w != 0. || (vSurface.z > 0. && vFacade.x >= 0.)) {
+        if (vGrid.w != -2. && (vFacade.w != 0. || (vSurface.z > 0. && vFacade.x >= 0.))) {
           vec3 across = normalize(cross(viewMatrix[1].xyz, normal));
           vec3 uphill = cross(normal, across);
           normal = normalize(normal + across * relief.x + uphill * relief.y);
         }`)
   }
+  trim.add(facadeDetails(geo, world, fronts, material))
   return { material, trim }
 }
 
@@ -163,6 +165,7 @@ float boxMask(vec2 p, vec2 size, vec2 aa) {
 vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   vec2 uv = vSurface.xy;
   vec2 aa = max(fwidth(uv) * 0.65, vec2(0.002));
+  if (vGrid.w == -2.) return paint*(.82+.42*texture2D(plaster,uv/3.).r);
   if (vFacade.w == 0.0) {
     if (vFacade.x < 0.) {
       vec2 slate = uv / vec2(.27,.18);
@@ -277,6 +280,52 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
       wall = mix(wall,zinc,1.-smoothstep(.053-aa.x,.053+aa.x,abs(pipe)));
     }
   }
+  // Weathered lime render over stone, with worn corners and a sliding
+  // double plank gate. The iron running track projects over the opening.
+  if (vGrid.w < -2.5) {
+    vec2 g = uv-vec2(abs(vGrid.z),1.81);
+    vec2 border = abs(g)-vGrid.xy;
+    float edge = max(border.x,border.y);
+    if (vGrid.z < 0.) {
+      float plank = g.x/.137;
+      float grainLine = texture2D(plaster,uv*vec2(.73,.006)).r-.5;
+      float joint = smoothstep(.44,.49,abs(fract(plank)-.5))*fine;
+      float age = .26*grain(vec2(floor(plank),id))+.41*grainLine+.25*wash;
+      vec3 oak = mix(vec3(.10,.024,.014),vec3(.236,.066,.029),period);
+      oak *= 1.+age-.52*joint;
+      float batten = boxMask(vec2(0.,abs(g.y)-1.4),vec2(1.,.064),aa);
+      oak = mix(oak,oak*.67,batten);
+      float bolt = boxMask(vec2(abs(g.x)-vGrid.x+.15,abs(g.y)-1.4),vec2(.044,.045),aa);
+      oak *= 1.-.7*bolt;
+      oak *= .36+.64*smoothstep(0.,.32,-edge);
+      oak *= .4+.6*smoothstep(.008,.025,abs(g.x));
+      vec2 lock = vec2(abs(g.x)-.115,g.y+.72);
+      return mix(oak,vec3(.04,.038,.034),boxMask(lock,vec2(.045,.15),aa));
+    }
+    if (edge < 0.) discard;
+    vec3 limewash = vec3(.425,.393,.329)*lime*(1.+.32*wash-.56*splash);
+    // Stagger the pale limestone courses. A thin dark bevel and lighter
+    // mortar catch the light separately; filter the joint out in long views.
+    if (period > .42) {
+      vec2 moduleSize = vec2(.55,.245);
+      vec2 blocks = (uv+.005*vec2(cloud,sand))/moduleSize;
+      blocks.x += .5*mod(floor(blocks.y),2.);
+      vec2 gap = abs(fract(blocks+.5)-.5)*moduleSize;
+      float tint = grain(floor(blocks)+id);
+      vec2 groove = 1.-smoothstep(.011-aa,.011+aa,gap);
+      vec2 pointing = 1.-smoothstep(.005-aa,.005+aa,gap);
+      limewash = vec3(.55,.49,.405)*lime*(1.+.21*tint+.12*wash-.42*splash);
+      limewash *= 1.-.55*max(groove.x,groove.y)*fine;
+      limewash = mix(limewash,vec3(.385,.355,.31)*lime,max(pointing.x,pointing.y)*fine);
+    }
+    float exposed = smoothstep(.14,.46,damp-.43*grade+.15*runoff);
+    limewash = mix(limewash,stone*(.87+.28*cloud-.42*joint),exposed);
+    limewash = mix(limewash,vec3(.39,.25,.16)*lime,1.-smoothstep(.19,.21,edge));
+    float vents = boxMask(vec2(mod(g.x+.4,.8)-.4,g.y-3.),vec2(.08,.19),aa);
+    if (period > .65) vents = boxMask(vec2(abs(g.x)-.87,g.y-3.1),vec2(.32,.43),aa);
+    limewash *= 1.-.91*vents*(1.-smoothstep(1.7,1.9,abs(g.x)));
+    return limewash*(.56+.44*smoothstep(0.,.26,edge));
+  }
   if (width < 2.1 || eave < 2.15) return wall;
 
   // Low outbuildings get sectional doors that meet the local grade.
@@ -298,6 +347,7 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   float storey = min(3.4, eave / floors);
   float row = max(0.0, floor(uv.y / storey));
   float bays = max(1.0, floor(width / (2.55 + style * 0.85) + 0.45));
+  if (vGrid.z != 0.) bays = abs(vGrid.z);
   float bay = width / bays;
   float col = floor(uv.x / bay);
   vec2 q = vec2(uv.x - (col + 0.5) * bay, uv.y - row * storey);
@@ -309,9 +359,14 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   bool door = !attic && row == 0.0 && col == floor(style * bays) && bays >= 2.0
     && abs(threshold) < 0.48 && threshold + 2.34 < storey;
   vec2 size = attic ? vec2(.34,.46) : vec2(min(.46+.22*period, bay*.32), .54+.19*style);
+  if (vGrid.z != 0. && !attic) {
+    size = vGrid.xy;
+    door = row == 0. && col == vGrid.w;
+  }
   q.y -= attic ? 0.96 : min(1.61, storey * 0.54);
   if (door) { size = vec2(0.59,1.25); q.y = uv.y - threshold - 0.93; }
 
+  if (!attic && vGrid.z > 0. && all(lessThan(abs(q),size))) discard;
   // Paired louvres with perimeter rails and a central crosspiece.
   if (!door && !attic && style < .44 && bay > 4.*size.x+.4) {
     vec2 leaf = vec2(abs(q.x)-1.5*size.x-.14,q.y);
@@ -327,11 +382,15 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   vec3 up = viewMatrix[1].xyz;
   float facing = abs(dot(eye,normalView));
   vec2 sight = vec2(dot(eye,cross(up,normalView)),dot(eye,up));
-  vec2 inset = q - sight * (.105 / max(.2,facing));
+  vec2 inset = vGrid.z < 0. ? q : q - sight * (.105 / max(.2,facing));
   float opening = boxMask(q,size,aa);
   vec2 margin = size - abs(q);
   float shade = .47+.53*smoothstep(.0,.24,min(margin.x,margin.y));
   vec3 surround = mix(stone,paint,period*.76)*lime;
+  if (style < .34) surround = vec3(.388,.217,.138)*lime;
+  if (door && vGrid.z > 0.) {
+    wall *= 1.-.38*boxMask(q-vec2(.03,.94),vec2(.78,.45),aa+.15);
+  }
   wall = mix(wall,surround,boxMask(q,size+.118,aa));
   wall = mix(wall,stone*(.44-.22*q.y),boxMask(q,size+.028,aa));
   relief *= 1.-opening;
@@ -369,6 +428,7 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   float drip = exp(-12.*abs(abs(q.x)-size.x-.09+.025*cloud)-2.5*max(0.,below));
   wall *= 1.-.31*damp*drip*smoothstep(.09,.2,below);
   wall *= 1.-.41*boxMask(q+vec2(.04,size.y+.17),vec2(size.x+.18,.06),aa+.037);
+  if (!attic && vGrid.z > 0.) return wall;
   return mix(wall,stone*1.72,boxMask(q+vec2(0,size.y+.09),vec2(size.x+.19,.05),aa));
 }
 `

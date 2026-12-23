@@ -13,7 +13,7 @@ Start Vite, then open the [driving preview](http://127.0.0.1:5173/?drive), [even
 | M | Pause and choose a road. Shift-click to start facing the other way. M or Esc resumes. |
 | R | Reset to the selected starting point |
 
-Leaving the measured slice resets the car. Buildings and parked vehicles have no collisions. Use `?drive&noTemporal` to skip the driving-only temporal filter. After pulling compiler changes, rerun `bun run compile` before launching the preview.
+Leaving the measured slice resets the car. Building footprints and parked cars stop or deflect the car. The map skips obstructed starts. Kerbs, trees and small props remain passable. Use `?drive&noTemporal` to skip the driving-only temporal filter. After pulling compiler changes, rerun `bun run compile` before launching the preview.
 
 This repository holds the tooling to build one measurably: pinned, checksum-verified data and references, a deterministic map compiler for a 700 × 600 m slice around Kirchplatz, a Three.js renderer with an optional driving preview, a deterministic driving-simulation fixture, headless geography and driving evals, bit-exact software-rendered captures, and baseline comparison with repeat and negative controls.
 

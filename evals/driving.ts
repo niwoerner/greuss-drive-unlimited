@@ -1,6 +1,8 @@
 // Headless driving scenarios on the real terrain and OSM roads. Deterministic (fixed 120 Hz step).
 // Usage: bun evals/driving.ts [--world dir] [--param name=value ...]   prints metrics JSON
 import { advance, type CarParams, createCar, defaultParams, type Input, step, stepCar } from '../src/sim/car.ts'
+import { obstacles, type Obstacles } from '../src/sim/obstacles.ts'
+import { parkedFootprints } from '../src/world/parking.ts'
 import { Heightfield } from '../src/world/heightfield.ts'
 import { loadWorld, type Metrics, r3 } from './lib.ts'
 
@@ -36,10 +38,20 @@ function nearest(pts: number[][], x: number, z: number, from = 0) {
 }
 
 // Pure-pursuit driver with a curvature-limited target speed.
-function followRoute(field: Heightfield, pts: number[][], params: CarParams, maxSpeed = 50 / kmh) {
+function followRoute(field: Heightfield, pts: number[][], params: CarParams, solids: Obstacles, maxSpeed = 50 / kmh) {
   const heading0 = Math.atan2(pts[3][0] - pts[0][0], -(pts[3][2] - pts[0][2]))
   const car = createCar(field, pts[0][0], pts[0][2], heading0)
   let index = 0, sum = 0, max = 0, n = 0
+  // Aim away from close walls. Still score deviations against the original OSM line.
+  const guide = pts.map(([x,y,z],i) => {
+    const a = pts[Math.max(0,i-1)], b = pts[Math.min(pts.length-1,i+1)]
+    const h = Math.atan2(b[0]-a[0], a[2]-b[2])
+    for (const offset of [0,-.4,.4,-.8,.8,-1.2,1.2]) {
+      const px = x + offset*Math.cos(h), pz = z + offset*Math.sin(h)
+      if (!solids.blocked(px,pz,h,.4)) return [px,y,pz]
+    }
+    return pts[i]
+  })
   const end = pts.at(-1)!
   while (car.t < 180) {
     const near = nearest(pts, car.x, car.z, index)
@@ -49,7 +61,7 @@ function followRoute(field: Heightfield, pts: number[][], params: CarParams, max
     const look = Math.max(6, Math.abs(car.u) * 0.9)
     let j = index, acc = 0
     while (j < pts.length - 1 && acc < look) acc += Math.hypot(pts[j + 1][0] - pts[j][0], pts[j + 1][2] - pts[j][2]), j++
-    const [tx, , tz] = pts[j]
+    const [tx, , tz] = guide[j]
     const dx = tx - car.x, dz = tz - car.z
     const lateral = dx * Math.cos(car.heading) + dz * Math.sin(car.heading)
     const ld2 = dx * dx + dz * dz
@@ -68,7 +80,7 @@ function followRoute(field: Heightfield, pts: number[][], params: CarParams, max
     const target = Math.min(maxSpeed, Math.sqrt(4 / Math.max(kmax, 1e-4)))
     const err = target - car.u
     const input: Input = { steer: Math.max(-1, Math.min(1, wheel / lock)), throttle: err > 0 ? Math.min(1, err * 0.5) : 0, brake: err < -1 ? Math.min(1, -err * 0.2) : 0 }
-    stepCar(car, input, field, params)
+    advance(car, input, step, 0, field, params, solids)
   }
   return { car, meanDev: sum / n, maxDev: max, finished: Math.hypot(end[0] - car.x, end[2] - car.z) < 4 }
 }
@@ -76,6 +88,7 @@ function followRoute(field: Heightfield, pts: number[][], params: CarParams, max
 export function runDriving(params: CarParams = defaultParams, worldDir?: string): Metrics {
   const world = loadWorld(worldDir)
   const m: Metrics = {}
+  const solids = obstacles([...world.buildings,...parkedFootprints])
 
   // 0-100 km/h on flat ground, full throttle.
   {
@@ -114,11 +127,24 @@ export function runDriving(params: CarParams = defaultParams, worldDir?: string)
   // Village loop with the pure-pursuit driver on the OSM centreline.
   {
     const pts = routePoints(world.roads, villageRoute)
-    const run = followRoute(world.field, pts, params)
+    const run = followRoute(world.field, pts, params, solids)
+    m['drive.village_loop_contacts'] = { value: solids.contacts, unit: 'contacts', better: 'lower', tolerance: 0, target: { max: 0 } }
     m['drive.village_loop_finished'] = { value: run.finished ? 1 : 0, unit: 'bool', better: 'higher', tolerance: 0, target: { min: 1 } }
     m['drive.village_loop_time_s'] = { value: r3(run.car.t), unit: 's', better: 'lower', tolerance: 1.5 }
     m['drive.village_loop_mean_dev_m'] = { value: r3(run.meanDev), unit: 'm', better: 'lower', tolerance: 0.15, target: { max: 1 } }
     m['drive.village_loop_max_dev_m'] = { value: r3(run.maxDev), unit: 'm', better: 'lower', tolerance: 0.3, target: { max: 2.5 }, note: 'half a residential lane' }
+  }
+  // Turn north at the Kirchplatz spawn and drive directly at the surveyed
+  // wall. Both overshoot and never moving from the spawn must fail.
+  {
+    const car = createCar(world.field, 22, -34, 0)
+    car.u = 20
+    const input = { throttle: 1, brake: 0, steer: 0 }
+    advance(car, input, 1, 0, world.field, params, solids)
+    m['drive.kirchplatz_wall_stop_m'] = { value: r3(-34-car.z), unit: 'm', better: 'none', tolerance: .03,
+      target: { min: 1.94, max: 2.02 }, note: 'Travel from spawn north to first facade with coupé clearance' }
+    m['drive.wall_contact_speed_mps'] = { value: r3(Math.hypot(car.u,car.v)), unit: 'm/s', better: 'lower', tolerance: .05,
+      target: { max: .1 }, note: 'One second after a 20 m/s approach under power' }
   }
   // Frame-rate independence: same 6 s input at 30, 60 and 144 FPS must end in the same state.
   {

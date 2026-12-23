@@ -2,6 +2,7 @@
 // no randomness, fixed 120 Hz step. Ideas borrowed from Fuji Drift's driving.ts (MIT, pinned in
 // references/refs.json): fixed step, tanh tires inside a friction circle, filtered load transfer,
 // speed-dependent steering lock and a kinematic blend near rest. The code here is our own.
+import type { Obstacles } from './obstacles.ts'
 import type { Heightfield } from '../world/heightfield.ts'
 
 export const step = 1 / 120
@@ -113,10 +114,12 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
 }
 
 // Advance by a variable frame time in fixed steps. Returns leftover time to carry to the next frame.
-export function advance(car: Car, input: Input, frameDt: number, carry: number, field: Heightfield, p?: CarParams) {
+export function advance(car: Car, input: Input, frameDt: number, carry: number, field: Heightfield, p?: CarParams, solids?: Obstacles) {
   let t = carry + frameDt
   while (t >= step - 1e-12) {
+    const { x, z, heading } = car
     stepCar(car, input, field, p)
+    solids?.resolve(car, field, x, z, heading)
     t -= step
   }
   return t

@@ -168,8 +168,8 @@ function placeCarMesh() {
 }
 
 const chaseTarget = new THREE.Vector3()
-function chase() {
-  const back = new THREE.Vector3(-Math.sin(car.heading) * 7, 0, Math.cos(car.heading) * 7)
+function chase(distance = 7) {
+  const back = new THREE.Vector3(-Math.sin(car.heading) * distance, 0, Math.cos(car.heading) * distance)
   const want = new THREE.Vector3(car.x, 0, car.z).add(back)
   want.y = Math.max(world.field.sample(want.x, want.z) + 1.5, car.y + 2.6)
   camera.position.copy(want)
@@ -269,6 +269,9 @@ if (!params.has('drive')) {
 } else {
   const { drive } = await import('./drive.ts')
   const { createRide } = await import('./ride.ts')
+  const { obstacles } = await import('./sim/obstacles.ts')
+  const { parkedFootprints } = await import('./world/parking.ts')
+  const solids = obstacles([...await world.footprints(), ...parkedFootprints])
   const ride = createRide()
   const { createWheelMotion } = await import('./wheelMotion.ts')
   const wheels = createWheelMotion(carMesh)
@@ -279,7 +282,7 @@ if (!params.has('drive')) {
     temporal = temporalResolve(camera, finish)
   }
   setView('chase-kirchplatz')
-  drive(car, world, setTime, (firstPerson, dt, braking) => {
+  drive(car, world, solids, setTime, (firstPerson, dt, braking) => {
     placeCarMesh()
     ride(car, carMesh, dt)
     wheels(car, dt)
@@ -299,7 +302,7 @@ if (!params.has('drive')) {
       }
     } else {
       sun.shadow.autoUpdate = true
-      chase()
+      chase(solids.chaseDistance(car))
     }
     render()
     if (!document.body.dataset.ready) document.body.dataset.ready = '1'
