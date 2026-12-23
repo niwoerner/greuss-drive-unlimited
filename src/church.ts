@@ -3,7 +3,7 @@
 // Positions were measured by resecting Wikimedia Commons photos against LoD2 corners (see docs/EXPERIMENTS.md).
 import * as THREE from 'three'
 
-const stone = 0xcf8f78, moulding = 0xbd7a66, glass = 0x27313b, lead = 0x77808a, louvre = 0x6b5a4c, slate = 0x3a4048, gold = 0xd9a441
+const stone = 0xcf8f78, moulding = 0xbd7a66, glass = 0x455362, lead = 0x52565b, louvre = 0x6b5a4c, slate = 0x3a4048, gold = 0xd9a441
 
 // Wall lines [x, z] in game metres with the outside on the right-hand side seen from above, so the outward
 // normal of a -> b is (-dz, dx). The tower outline is the hull of the small LoD2 jogs (up to 0.3 m).
@@ -18,13 +18,19 @@ const spireTip = [19.14, 45.08, 0.26]
 type Shape = 'rect' | 'arch' | 'oval'
 
 export function churchObject() {
-  const pos: number[] = [], col: number[] = []
+  const pos: number[] = [], col: number[] = [], surface: number[] = []
   const c = new THREE.Color()
-  const fan = (color: number, points: number[][]) => {
+  // surface.xy are local metres and zw half extents for glass. Other surfaces use
+  // world coordinates, with a negative z marking timber and zero marking stone.
+  const fan = (color: number, points: number[][], local?: number[][]) => {
     c.set(color)
     for (let i = 1; i < points.length - 1; i++) {
       pos.push(...points[0], ...points[i], ...points[i + 1])
-      for (let k = 0; k < 3; k++) col.push(c.r, c.g, c.b)
+      for (const k of [0, i, i + 1]) {
+        col.push(c.r, c.g, c.b)
+        if (local) surface.push(...local[k])
+        else surface.push(0, 0, 0, 0)
+      }
     }
   }
 
@@ -44,7 +50,7 @@ export function churchObject() {
       const a = rows[i], b = rows[(i + 1) % n]
       for (let k = 0; k < profile.length - 1; k++) fan(profile[k][2], [a[k], b[k], b[k + 1], a[k + 1]])
     }
-    if (!closed) for (const end of [rows[0], rows[n - 1]]) fan(moulding, end)
+    if (!closed) for (const end of [rows[0], rows[n - 1]]) fan(profile[0][2], end)
   }
 
   // Maps [along wall, height, outset] to the world for one wall.
@@ -70,7 +76,8 @@ export function churchObject() {
       ? outline(shape, 2, 2).map(([x, y]) => [x, y - 1]).map(([x, y]) => [x / Math.max(Math.abs(x), Math.abs(y)), y / Math.max(Math.abs(x), Math.abs(y))]).map(([x, y]) => [(x * w) / 2, ((y + 1) * h) / 2])
       : outline(shape, w, h)
     const ring = (points: number[][], out: number) => points.map(([x, y]) => at(u + x, sill + y, out))
-    const back = ring(outer, -0.3), front = ring(outer, 0.12), rim = ring(inner, 0.12), deep = ring(inner, 0.04)
+    const back = ring(outer, -0.3), front = ring(outer, 0.12), rim = ring(inner, 0.155), deep = ring(inner, 0.04)
+    const bevel = ring(inner.map(([x, y], i) => [x * 0.78 + outer[i][0] * 0.22, y * 0.78 + outer[i][1] * 0.22]), 0.12)
     const side = squareFrame ? 3 : 1 // points per straight outer side
     for (let i = 0; i < outer.length; i += side) {
       const j = (i + side) % outer.length
@@ -78,10 +85,21 @@ export function churchObject() {
     }
     for (let i = 0; i < outer.length; i++) {
       const j = (i + 1) % outer.length
-      fan(stone, [front[i], front[j], rim[j], rim[i]])
-      fan(moulding, [rim[i], rim[j], deep[j], deep[i]])
+      fan(stone, [front[i], front[j], bevel[j], bevel[i]])
+      fan(0xc5836b, [bevel[i], bevel[j], rim[j], rim[i]])
+      fan(0x935848, [rim[i], rim[j], deep[j], deep[i]])
     }
-    fan(pane, deep)
+    const glazed = pane === glass && !(shape === 'arch' && h > 3)
+    fan(pane, deep, glazed ? inner.map(([x, y]) => [x, y - h / 2, w / 2 - border, h / 2 - border]) : undefined)
+    if (h > 3) {
+      // Drip edge and sloping top surface. The two portals are directly underneath windows.
+      const y = h > 4 || shape === 'arch' ? sill : sill + h - 0.14
+      const line = [-1, 1].map((sign) => {
+        const [x, , z] = at(u + sign * (w / 2 + 0.085), y, 0)
+        return [x, z]
+      })
+      band(line, false, [[-0.1, y - 0.06, 0x854d40], [0.16, y - 0.06, moulding], [0.25, y, stone], [0.25, y + 0.07, 0xd49982], [-0.1, y + 0.13, stone]])
+    }
   }
   const bar = (wall: number[][], color: number, u0: number, y0: number, u1: number, y1: number, out: number) => {
     const at = onWall(wall)
@@ -97,7 +115,11 @@ export function churchObject() {
   // (the nave roof covers the north one).
   for (const [wall, u] of [[towerWest, 3.7], [towerSouth, 2.8], [towerEast, 3.45], [towerNorth, 3]] as [number[][], number][]) {
     opening(wall, u, 28.33, 1.85, 3.47, 0.33, 'arch')
-    for (let i = 0; i < 4; i++) bar(wall, louvre, u - 0.58, 28.85 + i * 0.5, u + 0.58, 29.07 + i * 0.5, 0.06)
+    const shutter = onWall(wall)
+    for (let i = 0; i < 11; i++) {
+      const y = 28.7 + i * 0.18
+      fan(louvre, [shutter(u - 0.58, y, 0.097), shutter(u + 0.58, y, 0.097), shutter(u + 0.58, y + 0.135, 0.045), shutter(u - 0.58, y + 0.135, 0.045)])
+    }
     bar(wall, stone, u - 0.06, 28.66, u + 0.06, 30.7, 0.1)
     const at = onWall(wall)
     for (const s of [-1, 1]) fan(stone, [at(u, 30.55, 0.1), at(u, 30.75, 0.1), at(u + s * 0.42, 31.2, 0.1), at(u + s * 0.5, 31.05, 0.1)])
@@ -122,14 +144,73 @@ export function churchObject() {
   const half = Math.tan(Math.PI / 12)
   for (let i = 0; i < 12; i++) {
     radial(0x274b78, (i * Math.PI) / 6, 0.44, 0.7, 0.44 * half, 0.7 * half, 0.33)
-    if (i % 3 === 0) radial(gold, (i * Math.PI) / 6, 0.5, 0.65, 0.04, 0.04, 0.36)
+    const wt = i % 3 === 0 ? 0.038 : 0.022
+    radial(gold, (i * Math.PI) / 6, 0.49, 0.65, wt, wt, 0.36)
+    radial(gold, (i * Math.PI) / 6, 0.68, 0.7, 0.68 * half, 0.7 * half, 0.35)
   }
   radial(gold, (10 * Math.PI) / 6, -0.08, 0.36, 0.05, 0.03, 0.38)
   radial(gold, (2 * Math.PI) / 6, -0.08, 0.56, 0.04, 0.02, 0.38)
 
   // Nave and choir: moulded eaves and tall leaded windows.
-  for (const [line, y] of [[naveSouth, 22.36], [naveNorth, 22.36], [choir, 24.87]] as [number[][], number][])
-    band(line, false, [[0, y - 0.45, moulding], [0.36, y - 0.12, slate], [0.36, y, slate], [0, y + 0.06, slate]])
+  for (const [line, y] of [[naveSouth, 22.36], [naveNorth, 22.36], [choir, 24.87]] as [number[][], number][]) {
+    band(line, false, [
+      [-0.06, y - 0.46, moulding], [0.13, y - 0.46, stone], [0.13, y - 0.38, moulding],
+      [0.29, y - 0.24, stone], [0.32, y - 0.16, slate], [0.4, y - 0.16, 0x514b44],
+      [0.46, y - 0.09, 0x665f53], [0.46, y, slate], [-0.06, y + 0.06, slate]
+    ])
+  }
+  // Inferred folded metal downpipes, jogged out around the projecting cornice.
+  const pipe = (wall: number[][], u: number, y: number) => {
+    const at = onWall(wall)
+    const ring = (h: number, out: number, radius: number) => Array.from({ length: 8 }, (_, j) => {
+      const t = j * Math.PI / 4
+      return at(u + radius * Math.cos(t), h, out + radius * Math.sin(t))
+    })
+    const join = (a: number[][], b: number[][], color: number) => {
+      for (let j = 0; j < 8; j++) fan(color, [a[j], a[(j + 1) % 8], b[(j + 1) % 8], b[j]])
+    }
+    const a = ring(y - 0.8, 0.152, 0.065), b = ring(y - 0.47, 0.395, 0.065)
+    join(ring(11, 0.152, 0.065), a, 0x72685b)
+    join(a, b, 0x72685b)
+    join(b, ring(y - 0.07, 0.395, 0.067), 0x72685b)
+    for (let h = y - 1; h > 13.7; h -= 2.45) {
+      join(ring(h, 0.152, 0.075), ring(h + 0.045, 0.152, 0.075), 0x4a4039)
+      fan(0x413b36, [at(u, h, -0.02), at(u, h + 0.045, -0.02), at(u, h + 0.045, 0.1), at(u, h, 0.1)])
+    }
+  }
+  for (const wall of [naveNorth, naveSouth]) {
+    pipe(wall, 0.55, 22.36)
+    pipe(wall, 24.5, 22.36)
+  }
+  pipe(choir.slice(1, 3), 0.35, 24.87)
+  pipe(choir.slice(2, 4), 3.55, 24.87)
+
+  // A low splash course, stepped at the portals as the paved levels change.
+  const base = (wall: number[][], a: number, b: number, y: number) => {
+    const at = onWall(wall), n = Math.ceil((b - a) / 1.4)
+    for (let i = 0; i < n; i++) {
+      const line = [a + i * (b - a) / n, a + (i + 1) * (b - a) / n - 0.009].map((u) => {
+        const [x, , z] = at(u, y, 0)
+        return [x, z]
+      })
+      const grey = [0x938575, 0x968777, 0x8c8173, 0x92867a][i % 4]
+      band(line, false, [[-0.045, 11.4, grey], [0.059, 11.4, grey], [0.059, y - 0.04, 0xa99986], [-0.03, y, grey]])
+    }
+  }
+  base(naveSouth, 0.02, 4.25, 13.69)
+  base(naveSouth, 6.75, 24.9, 13.69)
+  base(naveNorth, 0, 17.8, 14.43)
+  base(naveNorth, 19.8, 25, 13.93)
+
+  // Lower attached wings. Wall ends and roof levels are LoD2 controls, the
+  // flashing and splash courses continue the finishes of the nave.
+  const northWing = [[16.98, -10.64], [14.61, -15.26], [9.3, -12.52], [10.61, -10.05]]
+  const leanTo = [[4.08, -6.58], [3.73, -7.21], [0.61, -5.51], [0.935, -4.909]]
+  const southWing = [[19.82, 4.53], [21.25, 7.1], [24.85, 5.09], [23.24, 2.06]]
+  for (const [line, eave, foot] of [[northWing, 17.68, 14.65], [leanTo, 16.18, 14.43], [southWing, 16.41, 13.43]] as const) {
+    band(line, false, [[-0.045, eave - 0.19, moulding], [0.14, eave - 0.11, slate], [0.155, eave - 0.012, slate], [-0.05, eave + 0.025, slate]])
+    band(line, false, [[-0.025, 12, 0x867a6d], [0.054, 12, 0x938575], [0.054, foot - 0.04, 0xa99986], [-0.03, foot, 0x938575]])
+  }
   const tall: [number[][], number, number, number][] = [
     ...[5.5, 11.8, 16.7, 21.2].map((u) => [naveSouth, u, 16.95, 4.6] as [number[][], number, number, number]),
     ...[3.95, 8.8, 13.5].map((u) => [naveNorth, u, 16.95, 4.6] as [number[][], number, number, number]),
@@ -141,11 +222,59 @@ export function churchObject() {
     bar(wall, lead, u - 0.025, sill + 0.24, u + 0.025, sill + h - 0.24, 0.07)
     for (let i = 1; i < 3; i++) bar(wall, lead, u - 0.66, sill + (h * i) / 3 - 0.025, u + 0.66, sill + (h * i) / 3 + 0.025, 0.07)
   }
-  opening(naveSouth, 5.5, 13, 2.5, 3.95, 0.36, 'rect', false, 0x3b2a22) // south door under the first window
-  opening(naveNorth, 18.8, 13, 2, 3.92, 0.3, 'rect', false, 0x3b2a22)
+  // Inferred oak joinery within the two documented openings. The broad rail and
+  // raised panels stand clear of the surveyed shell but behind the stone reveal.
+  const portal = (wall: number[][], u: number, width: number, h: number, border: number) => {
+    opening(wall, u, 13, width, h, border, 'rect', false, 0x271b15)
+    const at = onWall(wall), leaf = width / 2 - border
+    for (const sign of [-1, 1]) {
+      const mid = u + sign * leaf / 2
+      const panel = (y: number, w: number, height: number, profile: number[][]) => {
+        const rings = profile.map(([inset, out]) => outline('rect', w - 2 * inset, height - 2 * inset)
+          .map(([x, dy]) => at(mid + x, y + dy + inset, out)))
+        const face = (color: number, points: number[][]) =>
+          fan(color, points, points.map(([x, y, z]) => [x + z * 0.65, y, -1, 0]))
+        for (let k = 1; k < rings.length; k++) {
+          const a = rings[k - 1], b = rings[k]
+          for (let j = 0; j < 4; j++) {
+            const next = (j + 1) % 4
+            face(profile[k - 1][2], [a[j], a[next], b[next], b[j]])
+          }
+        }
+        face(profile[profile.length - 1][2], rings[rings.length - 1])
+      }
+      panel(13 + border, leaf - 0.02, h - 2 * border, [[0, 0.042, 0x391c12], [0.008, 0.055, 0x704128]])
+      const bottom = 13 + border + 0.13, pitch = (h - 2 * border - 0.2) / 3
+      for (let i = 0; i < 3; i++) {
+        const y = bottom + i * pitch
+        panel(y, leaf - 0.17, pitch - 0.12, [
+          [0, 0.054, 0x462413], [0.021, 0.078, 0x955939], [0.038, 0.081, 0x4c2919],
+          [0.055, 0.062, 0x633924], [0.083, 0.082, 0x7b432a]
+        ])
+      }
+      const x = u + sign * 0.067
+      bar(wall, 0x30271f, x - 0.034, 14.54, x + 0.034, 14.79, 0.092)
+      for (const y of [14.59, 14.74])
+        fan(gold, [at(x - 0.015, y, 0.055), at(x + 0.015, y, 0.055), at(x + 0.015, y, 0.123), at(x - 0.015, y, 0.123)])
+      bar(wall, 0xc49956, x - 0.016, 14.59, x + 0.016, 14.74, 0.123)
+    }
+  }
+  portal(naveSouth, 5.5, 2.5, 3.95, 0.36)
+  portal(naveNorth, 18.8, 2, 3.92, 0.3)
   opening(gable, 6.2, 18.9, 1.2, 2.3, 0.2, 'arch', false, moulding)
   opening(gable, 6.2, 23, 1.6, 2, 0.24, 'oval')
-  bar(gable, stone, 5.5, 13.9, 6.5, 15.3, 0.05) // memorial tablet
+  // Memorial tablet. The raised cross and base are inferred, no invented inscription.
+  const tablet = onWall(gable)
+  const plaque = [5.5, 6.5].map((u) => {
+    const [x, , z] = tablet(u, 14, 0)
+    return [x, z]
+  })
+  band(plaque, false, [[-0.04, 13.9, moulding], [0.09, 13.9, stone], [0.09, 15.3, stone], [-0.04, 15.3, stone]])
+  bar(gable, 0x844e3c, 5.58, 13.99, 6.42, 15.21, 0.093)
+  bar(gable, 0xb5785d, 5.61, 14.02, 6.39, 15.18, 0.097)
+  bar(gable, 0x593e32, 5.968, 14.29, 6.032, 14.99, 0.104)
+  bar(gable, 0x593e32, 5.78, 14.75, 6.22, 14.82, 0.104)
+  bar(gable, 0x744733, 5.83, 14.2, 6.17, 14.29, 0.104)
   band(gable, false, [[0, 13.42, stone], [0.1, 13.38, stone], [0.1, 13.2, 0x8d8474], [0.1, 11.9, 0x8d8474]])
 
   // Finial on the LoD2 spire tip: gilded ball and patriarchal cross facing west.
@@ -160,9 +289,52 @@ export function churchObject() {
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+  geo.setAttribute('surface', new THREE.Float32BufferAttribute(surface, 4))
   geo.computeVertexNormals() // non-indexed: flat shading per triangle
   const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide }))
-  obj.receiveShadow = true // no castShadow: a second pass would double the draw call and triangles
+  obj.material.onBeforeCompile = (shader) => {
+    const varyings = 'varying vec4 vSurface; varying vec3 vStone;\n'
+    shader.vertexShader = varyings + 'attribute vec4 surface;\n' +
+      shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSurface = surface; vStone = position;')
+    shader.fragmentShader = varyings + `
+      float grit(vec2 p) {
+        vec3 q = fract(vec3(p.xyx) * vec3(0.1031,0.1030,0.0973));
+        q += dot(q, q.yzx + 33.33);
+        return fract((q.x + q.y) * q.z);
+      }
+      float stipple(vec2 p) {
+        vec2 i = floor(p), f = smoothstep(vec2(0.), vec2(1.), fract(p));
+        return mix(mix(grit(i), grit(i + vec2(1,0)), f.x), mix(grit(i + vec2(0,1)), grit(i + 1.), f.x), f.y);
+      }
+    ` + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      vec2 local = vSurface.xy;
+      if (vSurface.z > 0.0) {
+        // Diamond lead cames and faint cool reflected light, attenuated at the reveals.
+        vec2 tile = vec2(local.x / 0.205 + local.y / 0.31, local.x / 0.205 - local.y / 0.31);
+        vec2 lattice = abs(fract(tile) - 0.5);
+        vec2 aa = max(fwidth(tile), vec2(0.02));
+        vec2 came = 1.0 - smoothstep(vec2(0.0), aa + 0.032, lattice);
+        float lines = max(came.x, came.y) * (1.0 - smoothstep(0.24, 0.74, max(aa.x, aa.y)));
+        float facet = grit(floor(tile + 0.5));
+        float angle = dot(normalize(-vViewPosition), viewMatrix[1].xyz);
+        vec2 edge = vSurface.zw - abs(local);
+        diffuseColor.rgb *= (0.64 + 0.37 * facet + angle * 0.62);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.015,0.019,0.023), lines * 0.68);
+        diffuseColor.rgb *= mix(0.32, 1.0, smoothstep(0.0, 0.15, min(edge.x,edge.y)));
+      } else if (vSurface.z < 0.0) {
+        diffuseColor.rgb *= 0.69 + 0.46 * stipple(local * vec2(93.,3.)) + 0.16 * stipple(local * vec2(250.,7.));
+      } else {
+        vec2 rock = vec2(vStone.x + vStone.z * 1.36, vStone.y + vStone.z * 0.12);
+        diffuseColor.rgb *= 0.68 + 0.36 * stipple(rock * 3.4) + 0.28 * stipple(rock * 82.);
+      }
+    `).replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      if (vSurface.z > 0.0) roughnessFactor = 0.32;
+    `)
+  }
+  obj.castShadow = true
+  obj.receiveShadow = true
   obj.name = 'church'
   return obj
 }

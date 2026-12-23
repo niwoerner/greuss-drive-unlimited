@@ -204,3 +204,7 @@ Preview-only night pass — checked both camera modes and a nearby wall. The ini
 ## 2026-12-23 · wooded-horizon
 
 Hypothesis — empty hillsides and edge-on tree planes expose the end of the survey. Add woodland silhouettes, stagger stands and field patterns and fade fine canopy edges at grazing angles. Checked hilltop and road exits as well as fixed views. Aerial changes 8.22%, Birkenfelder descent 0.158%. All 1,296 measured perimeter heights match, five extra views repeated byte-identically. Keep at 45 → 46 draws and 704,813 → 718,519 triangles. Exterior terrain, lanes and woods are visual estimates only.
+
+## 2026-12-23 · church-stone
+
+Hypothesis — blurry mortar and flat opaque windows lose depth at driver height. Added leaded glazing, bevelled oak portals, masonry courses, contact shading and drainage detail without moving surveyed controls. Reviewed nine extra views and all benchmark views. Church approach changes 1.251%, Kirchplatz 0.65%. Keep at 46 → 47 draws and 718,519 → 726,434 triangles. Fine finishes are inferred.

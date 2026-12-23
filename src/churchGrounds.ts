@@ -67,7 +67,7 @@ function noise(x: number, y: number) {
 type Stone = [x: number, y: number, w: number, h: number]
 
 // Bakes stones (pixel rectangles that tile a w x h image) to colour and normal maps with recessed joints.
-function bakeStones(w: number, h: number, stones: Stone[], palette: number[], joint: number, mortar: number, relief: number) {
+function bakeStones(w: number, h: number, stones: Stone[], palette: number[], joint: number, mortar: number, relief: number, sediment = false) {
   const color = new Uint8Array(w * h * 4), normal = new Uint8Array(w * h * 4), height = new Float32Array(w * h)
   const c = new THREE.Color(), m = new THREE.Color(mortar)
   const srgb = Uint8Array.from({ length: 1024 }, (_, i) => Math.round(new THREE.Color(i / 1023, 0, 0).convertLinearToSRGB().r * 255))
@@ -86,7 +86,10 @@ function bakeStones(w: number, h: number, stones: Stone[], palette: number[], jo
         const inset = ex < corner && ey < corner ? corner - Math.hypot(corner - ex, corner - ey) : Math.min(ex, ey)
         const face = joint ? THREE.MathUtils.smoothstep(inset + coarse * joint * 0.9, joint * 0.4, joint * 1.8) : 1
         height[k] = face * (1 + tiltX * ((x - sx) / sw - 0.5) + tiltY * ((y - sy) / sh - 0.5)) + 0.22 * coarse + 0.1 * fine
-        const shade = 1 + 0.13 * coarse + 0.12 * fine, dirt = 0.74 + 0.26 * face
+        // Sedimentary streaks and chipped faces on the retaining walls.
+        const strata = sediment ? noise(px / 32, py / 4 + coarse) * 0.16 + noise(px / 16, py / 16) * 0.17 : 0
+        height[k] += strata * 0.6
+        const shade = 1 + 0.13 * coarse + 0.12 * fine + strata, dirt = 0.74 + 0.26 * face
         color[k * 4] = srgb[Math.min(1023, Math.max(0, (m.r + (c.r * shade - m.r) * face) * dirt * 1023)) | 0]
         color[k * 4 + 1] = srgb[Math.min(1023, Math.max(0, (m.g + (c.g * shade - m.g) * face) * dirt * 1023)) | 0]
         color[k * 4 + 2] = srgb[Math.min(1023, Math.max(0, (m.b + (c.b * shade - m.b) * face) * dirt * 1023)) | 0]
@@ -118,21 +121,36 @@ function bakeStones(w: number, h: number, stones: Stone[], palette: number[], jo
   return { map, normalMap }
 }
 
-// Random rubble: greedily packs stones of 1-4 x 1-3 units on a wrapping grid.
-function rubble(cols: number, rows: number, unit: number) {
-  const used = new Uint8Array(cols * rows), stones: Stone[] = []
-  let k = 0
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) {
-      if (used[r * cols + c]) continue
-      const wantW = 1 + Math.floor((table[k++ & 65535] + 1) * 1.9), wantH = 1 + Math.floor((table[k++ & 65535] + 1) * 1.2)
-      let w = 1
-      while (w < wantW && !used[r * cols + ((c + w) % cols)]) w++
-      let h = 1
-      while (h < wantH && Array.from({ length: w }, (_, i) => used[((r + h) % rows) * cols + ((c + i) % cols)]).every((u) => !u)) h++
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used[((r + j) % rows) * cols + ((c + i) % cols)] = 1
-      stones.push([c * unit, r * unit, w * unit, h * unit])
+// Irregular, roughly coursed rubble. Stones bridge pairs of courses and the
+// smaller infill offsets the bed joints, with no fractional stones at the seam.
+function rubble(width: number, height: number) {
+  const stones: Stone[] = []
+  let k = 17
+  const next = (base: number, range: number) => base + Math.floor((table[k++] + 1) * 0.5 * range)
+  for (let y = 0; y < height; ) {
+    const pitch = Math.min(next(80, 38), height - y)
+    const h = height - y - pitch < 70 ? height - y : pitch
+    const start = next(0, width)
+    const course = (x: number, y: number, w: number, h: number) => {
+      while (w > 0) {
+        const length = next(54, 84), size = w - length < 46 ? w : length
+        stones.push([start + x, y, size, h])
+        x += size
+        w -= size
+      }
     }
+    for (let x = 0; x < width; ) {
+      const span = next(225, 286)
+      const w = width - x - span < 160 ? width - x : span
+      const split = next(Math.round(h * 0.38), Math.round(h * 0.25))
+      const bridge = w > 210 && next(0, 4) === 0 ? next(74, 56) : 0
+      if (bridge) stones.push([start + x, y, bridge, h])
+      course(x + bridge, y, w - bridge, split)
+      course(x + bridge, y + split, w - bridge, h - split)
+      x += w
+    }
+    y += h
+  }
   return stones
 }
 
@@ -241,6 +259,7 @@ type Part = { position: number[]; normal: number[]; uv: number[]; color: number[
 export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry) {
   refineTerrain(field, terrain)
   const ground = (x: number, z: number) => groundHeight(field, x, z)
+  const wallEdges: number[] = []
   const masonry: Part = { position: [], normal: [], uv: [], color: [] }
   const stone: Part = { position: [], normal: [], uv: [], color: [] }
   const metal: Part = { position: [], normal: [], uv: [], color: [] }
@@ -310,9 +329,8 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
           masonry.position.push(e.x, y, e.z)
           masonry.normal.push(-(b[1] - a[1]) / l, 0, (b[0] - a[0]) / l)
           masonry.uv.push(e.u, y)
-          // Damp, darker stone at the foot.
-          const damp = hi ? 1 : 0.8
-          masonry.color.push(damp, damp, damp)
+          wallEdges.push(y - e.lo - 0.6, e.hi - y)
+          masonry.color.push(1, 1, 1)
         }
       }
     }
@@ -340,7 +358,13 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
     for (let i = 0; i < f.risers; i++) {
       const worn = [0x7d7468, 0x857b6e, 0x776e63][i % 3]
       box(stone, worn, m, (i + 0.5) * f.tread + 0.1, (i + 1) * rise - 0.2, 0, f.tread + 0.2, 0.4 - 0.045, f.width)
-      box(stone, worn, m, (i + 0.5) * f.tread - 0.01, (i + 1) * rise - 0.022, 0, f.tread + 0.02, 0.045, f.width)
+      // Split the tread into broad slabs. The worn nosing slightly overhangs its riser.
+      const pieces = Math.max(1, Math.round(f.width / 1.05)), width = f.width / pieces
+      for (let j = 0; j < pieces; j++) {
+        const shade = 1.06 + 0.12 * table[i * 16 + j]
+        box(stone, new THREE.Color(worn).multiplyScalar(shade).getHex(), m, (i + 0.5) * f.tread - 0.015,
+          (i + 1) * rise - 0.022, (j + 0.5) * width - f.width / 2, f.tread + 0.03, 0.045, width - 0.008)
+      }
     }
   }
 
@@ -364,7 +388,9 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
   posts.forEach((p, i) => {
     const q = posts[Math.min(bays, i + 1)], o = posts[Math.max(0, i - 1)]
     const m = at(p.x, p.y, p.z, q.x - o.x, q.z - o.z)
-    box(stone, 0x9a8d7d, m, 0, 0.08, 0, 0.34, 0.16, 0.34)
+    // Seat the level post base inside the sloped coping on both sides.
+    box(stone, 0x877967, m, 0, 0.062, 0, 0.34, 0.196, 0.34)
+    box(stone, 0x875546, m, 0, 0.19, 0, 0.31, 0.06, 0.31)
     box(stone, sandstone, m, 0, 0.44, 0, 0.27, 0.56, 0.27)
     box(stone, sandstone, m, 0, 0.745, 0, 0.33, 0.05, 0.33)
     box(stone, 0x86604f, m, 0, 0.8, 0, 0.4, 0.06, 0.4)
@@ -404,6 +430,34 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
     }
   }
 
+  // Contact on the paving, using soft distance falloff from actual church edges,
+  // retaining walls and furniture. Bake once on the half-metre paving vertices.
+  const contacts: number[][] = []
+  const contact = (line: number[][], width: number, strength: number) => {
+    for (let i = 1; i < line.length; i++) {
+      const [x, z] = line[i - 1], dx = line[i][0] - x, dz = line[i][1] - z
+      contacts.push([x, z, dx, dz, 1 / (dx * dx + dz * dz), width, strength])
+    }
+  }
+  contact([[-5.69, 12.89], [-11.53, 1.75], [10.61, -10.05]], 0.02, 0.63)
+  contact([[-5.69, 12.89], [16.45, 1.19], [18.74, 5.43], [23.3, 2.16]], 0.02, 0.63)
+  for (const { line, depth = thickness } of walls) contact(line, depth / 2, 0.5)
+  contact([[4.08, -6.58], [3.73, -7.21], [0.61, -5.51], [0.935, -4.909]], 0.04, 0.48)
+  contact(bedEdge, 0.06, 0.22)
+  contact(terrace.slice(9), 0.06, 0.22)
+  contact([[-14.3, -9.1], [-14.9, -7.4]], 0.12, 0.3)
+  contact([[-4.8, -9.8], [-4.6, -9.8]], 0.18, 0.65)
+  const occlusion = (x: number, z: number) => {
+    let shade = 0
+    for (const [ax, az, dx, dz, inv, width, strength] of contacts) {
+      const u = x - ax, v = z - az
+      if (Math.abs(u) > Math.abs(dx) + 1.5 || Math.abs(v) > Math.abs(dz) + 1.5) continue
+      const t = THREE.MathUtils.clamp((u * dx + v * dz) * inv, 0, 1)
+      const d2 = (u - t * dx) ** 2 + (v - t * dz) ** 2
+      if (d2 < 2) shade = Math.max(shade, strength / (1 + 12 * Math.max(0, Math.sqrt(d2) - width) ** 2))
+    }
+    return 1 - shade
+  }
   // ---------- Paving, clipped to half-metre cells so it follows the ground.
   const clip = (points: P2[], axis: 0 | 1, limit: number, sign: 1 | -1) => points.flatMap((p, i) => {
     const q = points[(i + 1) % points.length], a = (p[axis] - limit) * sign, b = (q[axis] - limit) * sign
@@ -424,7 +478,8 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
           paving.normal.push(-gx, 1, -gz)
           // Courses run along the nave wall.
           paving.uv.push(px * 0.884 - pz * 0.467, px * 0.467 + pz * 0.884)
-          paving.color.push(1, 1, 1)
+          const shade = occlusion(px, pz) * (0.95 + 0.13 * noise(px * 0.65, pz * 0.65) + 0.08 * noise(px, pz))
+          paving.color.push(shade, shade, shade)
         }
       }
     }
@@ -442,10 +497,26 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
   const westWall = at(-3.55, 0, 16.75, 0.44, 0.898)
   box(metal, 0x8a5a2c, westWall, 0, 12.72, thickness / 2 + 0.05, 1.2, 0.95, 0.08)
   for (const [x, y, w, h] of [[0, 13.21, 1.3, 0.05], [0, 12.23, 1.3, 0.05], [-0.625, 12.72, 0.05, 0.98], [0.625, 12.72, 0.05, 0.98]]) box(metal, 0x5a3a20, westWall, x, y, thickness / 2 + 0.07, w, h, 0.12)
-  for (const [x, y, w, h, color] of [[-0.35, 12.85, 0.21, 0.3, 0xe8e6df], [-0.08, 12.8, 0.26, 0.42, 0xf1f0ea], [0.2, 12.95, 0.12, 0.18, 0x3c6fae]]) box(metal, color, westWall, x, y, thickness / 2 + 0.095, w, h, 0.004)
+  box(metal, 0x3c6fae, westWall, 0.2, 12.95, thickness / 2 + 0.095, 0.12, 0.18, 0.004)
   const naveNorth = at(-8.55, 0, 0.16, -0.8825, 0.4704)
   box(metal, 0xc9ccce, naveNorth, 0, 15.0, 0.06, 0.95, 1.2, 0.1)
   box(metal, 0xe9e7de, naveNorth, 0, 15.0, 0.115, 0.83, 1.08, 0.01)
+
+  // Small layered notices with coloured headers and irregular lines of print.
+  const notice = (m: THREE.Matrix4, x: number, y: number, z: number, w: number, h: number, ink: number) => {
+    box(metal, 0xe9e6d9, m, x, y, z, w, h, 0.006)
+    box(metal, ink, m, x, y + h * 0.33, z + 0.004, w * 0.86, h * 0.14, 0.002)
+    for (let i = 0; i < 7; i++) {
+      const length = w * (0.69 + table[i + 6] * 0.14)
+      box(metal, 0x837f76, m, x - w * 0.4 + length / 2, y + h * (0.14 - 0.08 * i), z + 0.004, length, h * 0.024, 0.002)
+    }
+  }
+  notice(westWall, -0.35, 12.85, thickness / 2 + 0.095, 0.21, 0.3, 0x7d4740)
+  notice(westWall, -0.08, 12.8, thickness / 2 + 0.095, 0.26, 0.42, 0x536673)
+  notice(westWall, 0.29, 12.6, thickness / 2 + 0.095, 0.36, 0.22, 0x616d4b)
+  notice(naveNorth, -0.18, 15.18, 0.126, 0.31, 0.49, 0x345268)
+  notice(naveNorth, 0.18, 15.24, 0.126, 0.28, 0.36, 0x98482c)
+  notice(naveNorth, 0.1, 14.72, 0.126, 0.47, 0.35, 0x65705d)
 
   // ---------- 1779 crucifix against the south nave wall: scrolled pedestal, sandstone cross, metal hood.
   const naveSouth = [14.25 * 0.884 - 5.69, 12.89 - 14.25 * 0.467]
@@ -526,8 +597,10 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
   for (const [x, z, dx, dz] of [[-14.3, -9.1, 0.62, -0.78], [-14.9, -7.4, 0.95, -0.3]]) {
     const m = at(x, ground(x, z), z, dx, dz)
     for (const s of [-0.7, 0.7]) {
-      bar(metal, iron, m, [s, 0, -0.2], [s, 0.43, -0.16], 0.022)
-      bar(metal, iron, m, [s, 0, 0.26], [s, 0.43, 0.2], 0.022)
+      for (const [d, upper] of [[-0.2, -0.16], [0.26, 0.2]]) {
+        const foot = new THREE.Vector3(s, 0, d).applyMatrix4(m)
+        bar(metal, iron, m, [s, ground(foot.x, foot.z) - foot.y - 0.05, d], [s, 0.43, upper], 0.022)
+      }
       bar(metal, iron, m, [s, 0.42, -0.2], [s, 0.42, 0.24], 0.022)
       bar(metal, iron, m, [s, 0.4, 0.2], [s, 0.86, 0.32], 0.022)
     }
@@ -569,8 +642,8 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
       x += w
     }
   }
-  const rubbleMaps = bakeStones(1536, 768, rubble(64, 32, 24), [0xb8a283, 0xa89679, 0xc0a273, 0xa3988a, 0xae9067, 0x968a7c, 0xc4b08e, 0xad9b80, 0x9c8371], 3.4, 0xb3a997, 1.3)
-  const settMaps = bakeStones(512, 512, setts, [0xa79c8b, 0x9b9182, 0xb0a493, 0x948a7c], 1.4, 0x827c68, 0.6)
+  const rubbleMaps = bakeStones(1536, 768, rubble(1536, 768), [0xb29e87, 0xa99680, 0xb39c7c, 0xa3988a, 0xa79075, 0x968a7c, 0xbcab96, 0xad9b80, 0x9c8471], 2.25, 0x918675, 1.36, true)
+  const settMaps = bakeStones(512, 512, setts, [0xa79c8b, 0x9b9182, 0xb0a493, 0x948a7c], 1.25, 0x756d5e, 0.85)
   const grainMaps = bakeStones(256, 256, [[0, 0, 256, 256]], [0xffffff], 0, 0xffffff, 0.35)
   const group = new THREE.Group()
   group.name = 'church-grounds'
@@ -587,6 +660,26 @@ export function churchGrounds(field: Heightfield, terrain: THREE.BufferGeometry)
     geo.setAttribute('color', new THREE.Float32BufferAttribute(part.color, 3))
     if (name === 'paving') geo.normalizeNormals()
     const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, ...maps, ...settings }))
+    if (name === 'walls') {
+      // Distances in metres to the terrain and underside of the overhanging coping.
+      geo.setAttribute('edgeDistances', new THREE.Float32BufferAttribute(wallEdges, 2))
+      mesh.material.onBeforeCompile = (shader) => {
+        shader.vertexShader = 'attribute vec2 edgeDistances; varying vec2 vEdge;\n' +
+          shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vEdge = edgeDistances;')
+        shader.fragmentShader = 'varying vec2 vEdge;\n' +
+          shader.fragmentShader.replace('#include <map_fragment>', `
+            #include <map_fragment>
+            // Reuse the stone texture to break up splash-back, runoff and patina.
+            float patchiness = texture2D(map, vMapUv * 0.36).r - 0.39;
+            float streak = texture2D(map, vMapUv * vec2(2.6, 0.19)).g - 0.3;
+            float moss = 1.0 - smoothstep(0.01, 0.54, vEdge.x + patchiness + streak * 0.6);
+            diffuseColor.rgb *= mix(vec3(1.0), vec3(0.58,0.66,0.53), moss);
+            diffuseColor.rgb *= 0.97 + 0.38 * patchiness + 0.32 * streak;
+            diffuseColor.rgb *= mix(0.49, 1.0, smoothstep(0.0, 0.13, vEdge.x));
+            diffuseColor.rgb *= mix(0.48, 1.0, smoothstep(0.0, 0.12, vEdge.y));
+          `)
+      }
+    }
     mesh.name = `church-grounds-${name}`
     mesh.receiveShadow = true
     // The railing is thinner than a shadow texel, so its shadow would only flicker.
