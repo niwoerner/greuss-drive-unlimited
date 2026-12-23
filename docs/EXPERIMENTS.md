@@ -2,6 +2,12 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: St. Bartholomäus (`church-final`)
+
+**Local prototype.** To distinguish the church from other shells, fit sandstone courses, openings, clock and finial to DEBY_LOD2_433949. Six photos aligned to LoD2 corners informed placement. References included Wikimedia Commons “Greußenheim, Kirchplatz 4” 001–004, D-6-79-141-3 views and WürzburgWiki “Greussenheim Sankt Bartholomaeus 01 20250513”. Photos suggest a taller spire, but we retained the source apex rather than extrapolate. Trim receives shadows without casting its own.
+
+Against `village`, calls rose 15 → 16 and triangles 266,366 → 267,861. Kirchplatz changed about 1.44%. Against the original map the combined prototype adds 497,462 world bytes, saves 8,207 triangles and keeps every original geography and driving metric unchanged. SwiftShader p50 rose 185.9 → 299.1 ms. Hardware cost remains unknown.
+
 ## 2026-12-23: terrain and façades over paved streets (`village`)
 
 **Local prototype.** All seven views changed (8.183–24.103%) versus `street-frontages`. Draw calls stayed at 15 and triangles at 266,366. SwiftShader p50 went from 245.5 to 316.7 ms. The village reads better from above than from street level: the flat, repeated openings and lack of depth at the kerb remain visible. This is a checkpoint for comparison, not the visual target.

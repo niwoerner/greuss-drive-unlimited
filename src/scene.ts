@@ -1,6 +1,7 @@
 // Builds the Three.js scene from the compiled world: terrain, roads, LoD2 buildings, sky, sun and the car.
 import * as THREE from 'three'
 import { buildingMaterial } from './buildingMaterial.ts'
+import { churchObject } from './church.ts'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
 import { terrainMesh } from './world/terrainMesh.ts'
 import { paintStreets } from './streets.ts'
@@ -126,7 +127,7 @@ export function buildScene(world: World) {
   scene.add(sun, sun.target)
   const terrain = terrainObject(world.field, world.orthophoto)
   paintStreets(world, terrain.material)
-  scene.add(terrain, buildingsObject(world))
+  scene.add(terrain, buildingsObject(world), churchObject())
   const car = carObject()
   scene.add(car)
   return { scene, sun, car }
