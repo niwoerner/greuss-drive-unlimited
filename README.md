@@ -1,5 +1,7 @@
 # Greuß Drive Unlimited
 
+[Building survey](docs/survey/README.md) · Run `bun run survey:dev` and open the [coverage map and comparisons](http://127.0.0.1:5176/tools/survey/).
+
 The foundation for an original browser racing game in a 1:1 Greußenheim, built from Bavarian open geodata (DGM1 terrain, DOP20 aerial imagery, LoD2 buildings) and OpenStreetMap roads.
 
 Start Vite, then open the [driving preview](http://127.0.0.1:5173/?drive), [evening chase camera](http://127.0.0.1:5173/?drive&chase&time=19:30) or [aerial map](http://127.0.0.1:5173/?drive&map). The default URL remains the benchmark.

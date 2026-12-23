@@ -22,6 +22,17 @@ bun run survey:capture --all
 
 The standard game and the survey share one local server. Generated aerial tiles, game captures, source data and recordings belong under `.cache/survey/`. Never stage them. The municipal extension has its own checksum manifest and does not expand the game world. Run the fetch once for roughly 1.4 GB of supplemental data. The build rechecks hashes offline.
 
+## Photo measurements
+
+See [geographic matching](geography.md) and [comparison checks](qa.md). For an owner recording or photograph, open the exact façade in the dashboard and select **Annotate**. Media stays in the browser. The editor exports only the public credit, licence, date, optional frame time, observations and calibration coordinates. Never enter private notes. Keep the original media separate from this public repository.
+
+1. Choose one flat wall and one image or paused frame. Match its slope and edges to the displayed profile.
+2. Enter the attribution, capture date and permission for reuse. Use a descriptive feature for colours or details when you cannot determine dimensions.
+3. For an opening, mark four corresponding wall controls, then four opening corners. Adjust control coordinates in metres when the defaults do not correspond to identifiable landmarks. Control heights use the LoD2 base as zero, which can differ from visible terrain. Use a nonzero uncertainty estimate. Large perspective distortion or unknown corner heights should be left unmeasured.
+4. Check the projected rectangle and add the observation. The same controls can be reused for another opening on that plane. Export one JSON file per frame and wall and inspect it before adding it to data/survey. Rebuild and review the resulting overlays.
+
+Run `bun run survey:smoke` with Vite running after generating previews to exercise both interfaces. The measurement test uses disposable marks on an in-game image and does not add survey evidence.
+
 ## Data contract
 
 | File under data/survey | How to use it |

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Measure a façade · Greußenheim</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./dashboard.css">
+  <link rel="stylesheet" href="./annotate.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><div><h1>Measure a façade</h1><span>Greußenheim · Owner media</span></div></div>
+    <a id="back" href="./">← Survey</a>
+  </header>
+  <div id="error" role="alert" hidden></div>
+  <main hidden>
+    <section>
+      <p class="eyebrow" id="id"></p>
+      <h2 id="address"></h2>
+      <div id="stage">
+        <p id="empty">Choose a local photo or video to begin.<br>Media stays on this device.</p>
+        <video id="video" muted controls playsinline hidden></video>
+        <canvas id="photo" hidden></canvas>
+      </div>
+      <div class="row">
+        <label class="picker">Choose media<input type="file" id="file" accept="image/jpeg,image/png,image/webp,video/*"></label>
+        <button id="freeze" hidden>Use this frame</button>
+        <button id="undo" disabled>Undo point</button>
+        <button id="clear" disabled>Clear points</button>
+      </div>
+      <p id="step" role="status"></p>
+      <h3>Wall profile</h3>
+      <canvas id="section" width="1000" height="300"></canvas>
+      <p id="dimensions"></p>
+      <p class="note">Profile from LoD2 and DGM1. Check that the wall faces you. Use the same four positions on the image and the wall. Skip measurements if corners are hidden, curved or on different planes.</p>
+    </section>
+    <aside>
+      <h3>1 · Credit the source</h3>
+      <p>Use your own media cleared for reuse. Never import Google imagery. Only enter public attribution and building details.</p>
+      <div class="pair">
+        <label>Public credit<input id="author" autocomplete="off"></label>
+        <label>Capture date<input id="date" type="date"></label>
+      </div>
+      <label>Reuse licence<input id="license" placeholder="Enter the granted licence"></label>
+      <h3>2 · Describe a feature</h3>
+      <div class="pair">
+        <label>Feature<select id="feature"></select></label>
+        <label>Confidence<select id="confidence"><option>low</option><option>medium</option><option>high</option></select></label>
+      </div>
+      <label>Visible details<input id="value" maxlength="400" placeholder="Colour, material or arrangement"></label>
+      <div id="calibration">
+        <p>Control coordinates in metres from the start of the wall and the LoD2 base. Adjust if using different landmarks.</p>
+        <table>
+          <thead><tr><th>Point</th><th>Along wall</th><th>Above base</th></tr></thead>
+          <tbody id="controls"></tbody>
+        </table>
+        <label>Estimated uncertainty in metres<input type="number" step="0.01" min="0.01" id="uncertainty"></label>
+        <output id="result"></output>
+      </div>
+      <button class="primary" id="add">Add observation</button>
+      <p id="message" role="alert"></p>
+      <div class="row"><h3 id="count">0 observations</h3><button id="remove" disabled>Remove last</button></div>
+      <ol id="items"></ol>
+      <button id="export" disabled>Export evidence JSON</button>
+      <p class="note">Review the JSON, then put it under data/survey/ and run bun run survey:build. Only metadata and point coordinates are exported.</p>
+    </aside>
+  </main>
+  <footer>Datenquelle: Bayerische Vermessungsverwaltung · LoD2 and DGM1 adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>
+  <script type="module" src="./annotate.ts"></script>
+</body>
+</html>

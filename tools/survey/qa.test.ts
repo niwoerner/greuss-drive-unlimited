@@ -40,3 +40,12 @@ test('cached captures are pose-specific and stay inside their output folder', ()
   expect(frameFile(f)).toEndWith('/DEBY_LOD2_1-0.webp')
   expect(() => frameFile({...f, id: '../escape'})).toThrow()
 })
+
+test('surface heights subtract terrain, ignore unknown cells and exclude the edge', async () => {
+  const { surfaceEvidence } = await import('./qa-geometry.ts')
+  expect(surfaceEvidence(ring, () => 10, () => null)).toBeNull()
+  const valid = surfaceEvidence(ring, x => x, x => x < 0.6 ? 500 : x + 3.2)
+  expect(valid?.medianHeightM).toBe(3.2)
+  expect(valid?.aboveTwoMFraction).toBe(1)
+  expect(valid?.unknown).toBe(0)
+})

@@ -7,7 +7,7 @@
     "eligible": 2568,
     "clipped": 245,
     "clippedPrimary": 124,
-    "missingCandidates": 25
+    "missingCandidates": 23
   },
   "alignment": {
     "maxCameraErrorM": 0.001,
@@ -47,42 +47,19 @@
           112.951
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5518"
+        ],
+        "assessment": "no-clear-roof",
+        "note": "Light disturbed ground between larger rectangular roofs.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 1711,
         "unknown": 0,
         "medianHeightM": 0.054,
         "aboveTwoMFraction": 0
-      }
-    },
-    {
-      "wayId": 127002533,
-      "building": "house",
-      "areaM2": 271.357,
-      "lod2Coverage": 0,
-      "nearestId": "DEBY_LOD2_21551186",
-      "footprint": [
-        [
-          -1662.054,
-          -2915.798
-        ],
-        [
-          -1641.628,
-          -2936.504
-        ],
-        [
-          -1634.97,
-          -2929.976
-        ],
-        [
-          -1655.395,
-          -2909.259
-        ]
-      ],
-      "surface": {
-        "samples": 1435,
-        "unknown": 0,
-        "medianHeightM": 6.459,
-        "aboveTwoMFraction": 1
       }
     },
     {
@@ -109,42 +86,20 @@
           -125.156
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518",
+          "dop20-555-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Paving and several small pale shapes. The western corner overlaps a larger roof.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 1314,
         "unknown": 0,
         "medianHeightM": 0.857,
         "aboveTwoMFraction": 0.231
-      }
-    },
-    {
-      "wayId": 127009006,
-      "building": "house",
-      "areaM2": 251.989,
-      "lod2Coverage": 0,
-      "nearestId": "DEBY_LOD2_21551188",
-      "footprint": [
-        [
-          -1631.567,
-          -2956.718
-        ],
-        [
-          -1619.744,
-          -2968.921
-        ],
-        [
-          -1609.065,
-          -2958.642
-        ],
-        [
-          -1620.888,
-          -2946.427
-        ]
-      ],
-      "surface": {
-        "samples": 1345,
-        "unknown": 0,
-        "medianHeightM": 4.958,
-        "aboveTwoMFraction": 1
       }
     },
     {
@@ -171,6 +126,14 @@
           118.518
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-553-5518"
+        ],
+        "assessment": "no-clear-roof",
+        "note": "A paved route and planted verge cross the outline.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 1225,
         "unknown": 0,
@@ -202,6 +165,14 @@
           238.109
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Broad uniform grey rectangle extends past the outline. No distinct roof edge inside.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 968,
         "unknown": 0,
@@ -233,6 +204,14 @@
           40.379
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Vegetation and a grid of pale lines. No continuous roof visible.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 808,
         "unknown": 0,
@@ -264,6 +243,14 @@
           38.27
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "roof-like",
+        "note": "Red roof-like surface with trees obscuring part of the eastern edge.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 462,
         "unknown": 0,
@@ -295,6 +282,14 @@
           139.678
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5518"
+        ],
+        "assessment": "roof-like",
+        "note": "Adjacent light grey and reddish planes with dark shadow between them.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 248,
         "unknown": 0,
@@ -326,6 +321,14 @@
           -374.792
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-556-5518"
+        ],
+        "assessment": "no-clear-roof",
+        "note": "Grass and vegetation dominate the outlined area.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 235,
         "unknown": 0,
@@ -357,6 +360,14 @@
           -37.597
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "roof-like",
+        "note": "Bright rectangular plane adjoining the red roof to the east.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 167,
         "unknown": 0,
@@ -388,6 +399,14 @@
           265.46
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Narrow grey strip shifted west of the outline.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 101,
         "unknown": 0,
@@ -419,6 +438,14 @@
           161.462
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "no-clear-roof",
+        "note": "Small light spot in a green patch west of a larger roof.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 106,
         "unknown": 0,
@@ -450,6 +477,14 @@
           -252.749
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "The edge of a pale rectangular object extends well south of the outline.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 91,
         "unknown": 0,
@@ -481,6 +516,14 @@
           62.521
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Grey strip beside a similarly coloured structure. No distinct roof break.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 82,
         "unknown": 0,
@@ -512,6 +555,14 @@
           249.54
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "roof-like",
+        "note": "Narrow grey rectangular plane with a shaded northern edge.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 66,
         "unknown": 0,
@@ -543,6 +594,14 @@
           -101.917
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Pale rectangular object extends southwest of the outline.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 68,
         "unknown": 0,
@@ -574,6 +633,14 @@
           410.644
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5517"
+        ],
+        "assessment": "roof-like",
+        "note": "Long red plane following the edge of the field.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 52,
         "unknown": 0,
@@ -605,6 +672,14 @@
           540.044
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5517"
+        ],
+        "assessment": "no-clear-roof",
+        "note": "Green patch beside trees and an existing shell.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 58,
         "unknown": 0,
@@ -636,6 +711,14 @@
           98.107
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Narrow wedge between buildings partly obscured by shadow.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 43,
         "unknown": 0,
@@ -675,6 +758,14 @@
           -37.318
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Bright L-shaped surface alongside the larger building.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 38,
         "unknown": 0,
@@ -722,6 +813,14 @@
           53.309
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5518"
+        ],
+        "assessment": "no-clear-roof",
+        "note": "Small circular area with mixed paving and vegetation.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 38,
         "unknown": 0,
@@ -753,6 +852,14 @@
           205.397
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "roof-like",
+        "note": "Small bright rectangular surface beside the northwestern corner of a long roof.",
+        "confidence": "medium"
+      },
       "surface": {
         "samples": 32,
         "unknown": 0,
@@ -784,6 +891,14 @@
           51.481
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-554-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Reddish patch extends south of the polygon. Northern edge in shadow.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 27,
         "unknown": 0,
@@ -815,12 +930,46 @@
           56.751
         ]
       ],
+      "aerialReview": {
+        "source": [
+          "dop20-555-5518"
+        ],
+        "assessment": "inconclusive",
+        "note": "Small bright spot among dark vegetation.",
+        "confidence": "low"
+      },
       "surface": {
         "samples": 25,
         "unknown": 0,
         "medianHeightM": 2.229,
         "aboveTwoMFraction": 0.56
       }
+    }
+  ],
+  "neighbouringMunicipalities": [
+    {
+      "wayId": 127002533,
+      "covered": 0.926,
+      "matches": [
+        {
+          "id": "DEBY_LOD2_422448",
+          "municipality": "09677119"
+        },
+        {
+          "id": "DEBY_LOD2_422452",
+          "municipality": "09677119"
+        }
+      ]
+    },
+    {
+      "wayId": 127009006,
+      "covered": 0.984,
+      "matches": [
+        {
+          "id": "DEBY_LOD2_8395024",
+          "municipality": "09677119"
+        }
+      ]
     }
   ]
 }

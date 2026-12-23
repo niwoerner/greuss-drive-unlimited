@@ -6,6 +6,7 @@ import type { Sightlines } from './geo-visibility.ts'
 import type { Sample } from './municipality.ts'
 import type { Station } from './profile.ts'
 import { inSlice, priority, project } from './capture-view.ts'
+import { aerialReview, excludeNeighbours } from './qa-review.ts'
 import { missingCandidates, spatialChecks, surfaceEvidence } from './qa-geometry.ts'
 
 type Context = { sample: Sample, surface?: Sample, roads: Road[], osmXml: string }
@@ -138,14 +139,15 @@ export function qaReport(buildings: (Entry & {qa: SurveyQA})[], facades: Front[]
     }
   }
   if (!(maxCameraErrorM <= 0.01 && maxHeadingErrorDeg <= 0.01)) throw Error('Camera coordinates or heading drift')
-  const missing = missingCandidates(buildings, osmXml).map(m => ({
-    ...m, surface: surface ? surfaceEvidence(m.footprint, sample, surface) : null
+  const {retained, rejected} = excludeNeighbours(missingCandidates(buildings, osmXml))
+  const missing = retained.map(m => ({
+    ...m, aerialReview: aerialReview(m), surface: surface ? surfaceEvidence(m.footprint, sample, surface) : null
   }))
   return {
     worldHash: world.manifest.worldHash as string,
     counts: { buildings: buildings.length, inWorld: compiled.size, facades: facades.length, eligible,
       clipped, clippedPrimary, missingCandidates: missing.length },
     alignment: { maxCameraErrorM: r3(maxCameraErrorM), maxHeadingErrorDeg: r3(maxHeadingErrorDeg) },
-    flags, missing
+    flags, missing, neighbouringMunicipalities: rejected
   }
 }
