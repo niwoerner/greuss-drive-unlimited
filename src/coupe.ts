@@ -63,6 +63,10 @@ const body: Surface = (u, v) => {
   // Rolled lips around the wheel openings.
   const axle = z < 0 ? FRONT : REAR
   x += .017 * Math.exp(-(((Math.hypot(z - axle, y - WHEEL_Y) - ARCH) / .045) ** 2)) * smoothstep(x, .5, .8)
+  // A pressed ridge over each wing catches the sky along the bonnet
+  // and rear haunches. Fade it out before the bumpers and doors.
+  const wing = 1 - smoothstep(Math.abs(z - axle), .18, .64)
+  y += .021 * wing * smoothstep(v, .61, .74) * (1 - smoothstep(v, .74, .86))
   const inset = r * (1 - Math.cos(turn))
   x -= inset * smoothstep(x, 0, .8)
   y -= inset * (nose ? .41 : .11) * (y - .5) / .4
@@ -82,7 +86,10 @@ const cabin: Surface = (u, v) => {
   const [x, y] = section([[bx, base], [bx - .012, base + h * .25], [lerp(bx, rx, .55), base + h * .66], [rx + .035, base + h * .95],
     [rx - .09, base + h * .995], [rx * .5, base + h], [0, base + h]], v)
   const wrap = .22 * (1 - smoothstep(u, -.45, .4)) - .13 * smoothstep(u, .6, 1.3)
-  return new THREE.Vector3(x, y, u + wrap * (x / .72) ** 2)
+  // Raised buttresses frame the rear screen between its seal and the side glass.
+  const rail = smoothstep(v, .44, .5) * (1 - smoothstep(v, .5, .565))
+  const height = .019 * smoothstep(u, .3, .95) * (1 - smoothstep(u, 1.35, 1.8))
+  return new THREE.Vector3(x, y + rail * height, u + wrap * (x / .72) ** 2)
 }
 
 // Position and outward normal, lifted off the surface so that lines and lenses sit on the paint.
@@ -219,7 +226,7 @@ function shell(paint: Part, trim: Part) {
   }, 0x0b0c0e)
 
   const roof = [-.86, -.7, -.52, -.34, -.18, -.04, .1, .28, .48, .7, .92, 1.14, 1.36, 1.56, 1.76, 1.92]
-  const pillars = [.02, .16, .3, .42, .5, .58, .67, .8, 1]
+  const pillars = [.02, .16, .3, .435, .47, .5, .535, .565, .67, .8, 1]
   grid(paint, roof.length - 1, pillars.length - 1, (i, j) => at(cabin, roof[i], pillars[j]), 0xffffff)
 }
 
@@ -264,8 +271,10 @@ function details(paint: Part, trim: Part, metal: Part, lamp: Part) {
   // Lamp panel, diffuser and the lower grille.
   const panel = [3, 2.7, 2.4, 2.15, 1.95, 1.75, 1.55, 1.36]
   grid(trim, 7, 3, (i, j) => at(body, ...around(panel[i], lerp(.648, .806, j / 3)), .009), black)
-  const skirt = [3, 2.75, 2.5, 2.25, 2.0, 1.75]
-  grid(trim, 5, 2, (i, j) => at(body, ...around(skirt[i], lerp(.212, i < 4 ? .385 : .31, j / 2)), .009), black)
+  // Rise between the tailpipes to expose the central diffuser.
+  const skirt = [3, 2.75, 2.54, 2.42, 2.25, 2.0, 1.75]
+  const crest = [.447, .447, .428, .385, .385, .31, .31]
+  grid(trim, skirt.length - 1, 3, (i, j) => at(body, ...around(skirt[i], lerp(.212, crest[i], j / 3)), .013), black)
   // Grilles, turning vanes and splitter follow the radiused front bumper.
   const intake = [-3, -2.84, -2.67, -2.53, -2.41, -2.28, -2.20]
   const grille = (path: number[], low: number, high: number, lift: number, shade: number, part = trim) => {
@@ -352,7 +361,19 @@ function details(paint: Part, trim: Part, metal: Part, lamp: Part) {
     p.p.z += [.045, .053, 0][j]
     return p
   }, 0x13181e)
-  ribbon(metal, body, valance.map(u => around(u, .392)), .008, .014, 0x44484e)
+  ribbon(metal, body, skirt.map((u, i) => around(u, crest[i])), .013, .021, 0x707781)
+  // Four swept vanes with a narrow polished leading edge. The inner
+  // ends disappear into the valance, clear of the paired tailpipes.
+  for (const x of [.113, .283]) {
+    const profile = [[.155, 2.051], [.18, 2.10], [.305, 2.134], [.421, 2.139]]
+    grid(trim, profile.length - 1, 3, (i, j) => {
+      const [y, z] = profile[i]
+      const dx = [-.017, -.009, .009, .017][j]
+      const p = new THREE.Vector3(x + dx + .11 * (.42 - y), y, z - .22 * x * x - (j === 0 || j === 3 ? .13 : 0))
+      const n = new THREE.Vector3([-1, -.4, .4, 1][j], -.18, j === 0 || j === 3 ? .08 : 1).normalize()
+      return { p, n }
+    }, 0x4a535e)
+  }
   const outlet = [1.85, 1.75, 1.65, 1.55, 1.45, 1.35]
   grid(trim, 5, 2, (i, j) => at(body, ...around(outlet[i], lerp(.406 + .032 * i / 5, .549 - .039 * i / 5, j / 2)), .006), 0x11151b)
   for (const y of [.449, .47, .491]) ribbon(trim, body, outlet.slice(0, 5).map(u => around(u, y)), .011, .012, 0x44464b)
@@ -376,27 +397,34 @@ function details(paint: Part, trim: Part, metal: Part, lamp: Part) {
     vertex.n.y += (j - 1) * .3
     vertex.n.normalize()
     return vertex
-  }, 0x72070a)
-  const guide: [number, number][] = [2.56, 2.36, 2.16, 1.98, 1.78, 1.55].map((u) => around(u, .767))
-  for (const u of [1.55, 1.78, 1.98, 2.16, 2.36, 2.56]) guide.push(around(u, .688))
-  guide.push(guide[0])
+  }, 0x500509)
+  // Two swept guides per side. The outer one turns with the body;
+  // keep its corner samples close so the chord clears the fluted lens.
   const guideStart = lamp.position.length / 3
-  ribbon(lamp, body, guide, .013, .023, 0xff2a20)
-  // Short polished ribs behind the wraparound light guides.
-  for (const u of [2.50, 2.445, 2.39, 2.10, 2.047, 1.705, 1.63]) {
-    ribbon(lamp, body, [around(u, .707), around(u - .018, .743)], .012, .026, 0xd22923)
+  const guides: [number, number][][] = [
+    [[2.55,.768], [2.41,.768], [2.25,.768], [2.18,.768], [2.20,.746], [2.255,.687],
+      [2.40,.687], [2.535,.687], [2.565,.705], [2.58,.750]],
+    [[2.13,.768], [2.01,.768], [1.87,.768], [1.73,.768], [1.56,.768], [1.54,.748],
+      [1.65,.700], [1.72,.687], [1.87,.687], [2.01,.687], [2.20,.687]]
+  ]
+  for (const path of guides) {
+    const guide = path.map(([u, y]) => around(u, y))
+    ribbon(lamp, body, [...guide, guide[0]], .016, .026, 0xff3224)
+  }
+  for (const u of [2.50, 2.45, 2.40, 2.08, 2.03]) {
+    ribbon(lamp, body, [around(u, .708), around(u + .036, .746)], .014, .026, 0xe22317)
   }
   const guideEnd = lamp.position.length / 3
   const reverseStart = metal.position.length / 3
-  grid(metal, 2, 1, (i, j) => at(body, ...around(lerp(2.32, 2.16, i / 2), lerp(.704, .751, j)), .025), 0xe8ecee)
+  grid(metal, 2, 1, (i, j) => at(body, ...around(lerp(2.36, 2.267 - .035 * j, i / 2), lerp(.707, .747, j)), .025), 0xe8ecee)
   const reverseEnd = metal.position.length / 3
-  for (const u of [2.28, 2.24, 2.20, 1.93, 1.88, 1.83]) {
+  for (const u of [2.34, 2.31, 2.28, 1.93, 1.88, 1.83]) {
     ribbon(trim, body, [around(u, .704), around(u - .006, .752)], .003, .028, 0x621310)
   }
   ribbon(trim, body, lens.map(u => around(u, .791)), .012, .016, 0x4c0d0e)
   ribbon(metal, body, lens.map(u => around(u, .656)), .006, .013, 0x68676a)
   grid(lamp, 2, 1, (i, j) => at(body, ...around(lerp(1.98, 1.76, i / 2), lerp(.704, .751, j)), .025), 0xe85a08)
-  for (const u of [2.44, 2.34, 2.14, 2.02, 1.72]) ribbon(trim, body, [around(u, .696), around(u, .759)], .007, .026, 0x140203)
+  for (const u of [2.38, 2.00, 1.72]) ribbon(trim, body, [around(u, .696), around(u, .759)], .007, .026, 0x140203)
   grid(lamp, 2, 1, (i, j) => at(body, ...around(lerp(2.17, 1.9, i / 2), lerp(.410, .430, j)), .012), 0xa00a0c)
   const centreStart = lamp.position.length / 3
   grid(lamp, 2, 1, (i, j) => at(body, ...around(lerp(3, 2.64, i / 2), lerp(.839, .855, j)), .011), 0x9c0709)
@@ -430,7 +458,7 @@ function details(paint: Part, trim: Part, metal: Part, lamp: Part) {
   const beamEnd = metal.position.length / 3
   const pilot = front.map((u, i) => around(u, high(i) - .008))
   pilot.unshift(around(-2.46, .532))
-  ribbon(metal, body, pilot, .009, .023, 0xc4d1da)
+  ribbon(metal, body, pilot, .012, .023, 0xd7e9f4)
   const pilotEnd = metal.position.length / 3
   // Shut lines.
   ribbon(trim, body, [[-.571, .826], [-.575, .798], [-.578, .763], [-.58, .73], [-.58, .7], [-.583, .64], [-.585, .58], [-.583, .51], [-.58, .45], [-.56, .345], [-.52, .30], [.1, .295], [.58, .305],
@@ -538,36 +566,46 @@ function wheels(trim: Part, metal: Part) {
   for (const { z, face, width } of wheelAxles) {
     const centre: [number, number, number] = [face, WHEEL_Y, z]
     lathe(trim, [[-width, .25], [-width, .305], [-width + .025, .33], [-.03, .33], [-.006, .315], [0, .285], [-.012, .243]], centre, 'x', 32, 0x242529)
-    lathe(metal, [[-.014, .247], [-.004, .240], [-.012, .226], [-.11, .215]], centre, 'x', 32, 0x8e949c)
-    lathe(metal, [[-.085, .188], [-.085, .082]], centre, 'x', 24, 0x686663)
+    // A bright turned lip catches the sky above a darker recessed barrel.
+    lathe(metal, [[-.012, .243], [-.004, .239], [-.008, .226]], centre, 'x', 32, 0xd5d9dc)
+    lathe(metal, [[-.008, .226], [-.11, .215]], centre, 'x', 32, 0x383c43)
+    lathe(metal, [[-.085, .188], [-.085, .082]], centre, 'x', 24, 0x85817c)
     lathe(metal, [[-.085, .084], [-.066, .068], [-.066, .041]], centre, 'x', 16, 0x47474a)
     // Radially drilled rotors behind the spokes.
-    for (let i = 0; i < 24; i++) {
-      const a = i * Math.PI / 12, r = i % 2 ? .164 : .141
+    for (let i = 0; i < 20; i++) {
+      const a = i * Math.PI / 10, r = i % 2 ? .164 : .141
       lathe(trim, [[0, .0055], [.0005, 0]], [face - .084, WHEEL_Y + r * Math.cos(a), z + r * Math.sin(a)], 'x', 4, 0x080808)
     }
     lathe(trim, [[-.115, .222], [-.115, 0]], centre, 'x', 12, 0x050505)
-    lathe(metal, [[-.03, .058], [-.018, .045], [-.016, 0]], centre, 'x', 10, 0x777a7d)
-    lathe(trim, [[-.015, .023], [-.014, 0]], centre, 'x', 12, 0x1c2024)
+    lathe(metal, [[-.039, .058], [-.029, .045], [-.027, 0]], centre, 'x', 10, 0x92979d)
+    lathe(trim, [[-.026, .023], [-.025, 0]], centre, 'x', 12, 0x153051)
     for (let i = 0; i < 5; i++) {
       const a = i * Math.PI * .4
-      lathe(trim, [[0, .008], [.002, 0]], [face - .015, WHEEL_Y + .036 * Math.cos(a), z + .036 * Math.sin(a)], 'x', 6, 0x282c30)
-    }
-    // Five twin spokes, dished towards the hub, with shaded flanks.
-    for (let s = 0; s < 10; s++) {
-      const angle = (Math.floor(s / 2) + (s % 2 ? .155 : -.155)) / 5 * 2 * Math.PI
-      const root = (Math.floor(s / 2) + (s % 2 ? .08 : -.08)) / 5 * 2 * Math.PI
-      const edge = (t: number, across: number, depth: number) => {
-        const r = lerp(.04, .23, t), a = lerp(root, angle, t), w = (.011 + .009 * (2 * t - 1) ** 2) * across
-        return new THREE.Vector3(face - lerp(.03, .012, t * t) - depth, WHEEL_Y + r * Math.cos(a) - w * Math.sin(a), z + r * Math.sin(a) + w * Math.cos(a))
+      lathe(trim, [[0, .009], [.002, 0]], [face - .027, WHEEL_Y + .036 * Math.cos(a), z + .036 * Math.sin(a)], 'x', 6, 0x181b1e)
+      // Join both arms along the stem, then branch out to the rim.
+      for (const side of [-1, 1]) {
+        const edge = (j: number, across: number, depth: number) => {
+          const [r, spread, w, inset] = [
+            [.043, .012, .012, .041], [.092, .009, .009, .029],
+            [.162, .033, .010, .013], [.225, .063, .014, .009]
+          ][j]
+          const offset = side * (spread + w * across)
+          return new THREE.Vector3(face - inset - depth,
+            WHEEL_Y + r * Math.cos(a) - offset * Math.sin(a), z + r * Math.sin(a) + offset * Math.cos(a))
+        }
+        grid(metal, 2, 3, (k, j) => {
+          const tilt = [-.25, -.24, -.14, .06][j], bevel = side * .32 * (k - 1)
+          const n = new THREE.Vector3(1, tilt * Math.cos(a) - bevel * Math.sin(a), tilt * Math.sin(a) + bevel * Math.cos(a))
+          return { p: edge(j, k - 1, k === 1 ? -.003 : 0), n: n.normalize() }
+        }, 0xd2d6d9)
+        for (const across of [-1, 1]) {
+          const start = across < 0 ? 1 : 0
+          grid(metal, 1, 3 - start, (k, j) => ({
+            p: edge(j + start, across * (1 + k * .35), k * .028),
+            n: new THREE.Vector3(.16, -Math.sin(a) * across * side, Math.cos(a) * across * side).normalize()
+          }), 0x373c43)
+        }
       }
-      grid(metal, 2, 3, (i, j) => {
-        const c = Math.cos(angle), d = Math.sin(angle), k = .23 * (i - 1), tilt = .18 - .12 * j
-        return { p: edge(j / 3, i - 1, i === 1 ? -.004 : 0), n: new THREE.Vector3(1, tilt * c - k * d, tilt * d + k * c).normalize() }
-      }, s % 2 ? 0xa9afb5 : 0xbfc4c8)
-      for (const across of [-1, 1]) grid(metal, 1, 3, (i, j) => ({
-        p: edge(j / 3, across * (1 + i * .36), i * .031), n: new THREE.Vector3(.26, -Math.sin(angle) * across, Math.cos(angle) * across).normalize()
-      }), 0x44484c)
     }
   }
 }
@@ -584,17 +622,21 @@ function tintedWindows(material: THREE.MeshStandardMaterial) {
     `)
     shader.fragmentShader = `
       varying vec3 pane, sight;
-      float seat(vec3 o, vec3 ray) {
+      // Distance from the sightline to a padded seat element, in car space.
+      float cushion(vec3 o, vec3 ray, vec3 halfSize) {
         vec3 q = o-ray*max(dot(o,ray),0.);
-        float pad = length(max(abs(q)-vec3(.078,.046,.026),0.));
-        float back = length(max(abs(q+vec3(0.,.235,.035))-vec3(.164,.146,.046),0.));
+        return length(max(abs(q)-halfSize,0.));
+      }
+      float seat(vec3 o, vec3 ray) {
+        float pad = cushion(o,ray,vec3(.076,.047,.03));
+        float back = cushion(o+vec3(0.,.256,.064),ray,vec3(.167,.136,.046));
         return min(pad,back);
       }
     ` + shader.fragmentShader.replace('#include <opaque_fragment>', `
       vec3 local = normalize(sight);
-      vec3 from = pane-vec3(.354,1.02,.52);
-      float silhouette = min(seat(from,local),seat(from+vec3(.708,0.,0.),local));
-      float cabin = smoothstep(.031,.077,silhouette)*smoothstep(.85,1.016,pane.y);
+      vec3 from = pane-vec3(.341,1.084,.556);
+      float silhouette = min(seat(from,local),seat(from+vec3(.682,0.,0.),local));
+      float cabin = smoothstep(.032,.054,silhouette)*smoothstep(.87,1.04,pane.y);
       float grazing = pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),4.);
       vec3 coat = outgoingLight * (.31 + .19*grazing);
       #ifdef ENVMAP_TYPE_PMREM
@@ -603,11 +645,18 @@ function tintedWindows(material: THREE.MeshStandardMaterial) {
         vec3 view = textureLod(envMap,envMapRotation*dir,0.).rgb;
         coat += min(view,vec3(2.5)) * (.072+.135*grazing);
       #endif
-      outgoingLight = coat + cabin * vec3(.008,.010,.012)*(1.-grazing);
-      if (pane.z > .6 && abs(pane.x)<.56) {
-        float line = abs(fract((pane.z-.66)*15.)-.5);
-        outgoingLight *= 1.-.19*(1.-smoothstep(.0,.052,line))*min(1.,.004/max(.0001,fwidth(pane.z)));
+      // Use the available reflected light as a proxy for cabin daylight.
+      // Keep the outside reflection continuous across the silhouettes.
+      float fill = min(.037, dot(coat,vec3(.19,.42,.09)));
+      vec3 interior = cabin * vec3(.70,.87,1.) * fill;
+      if (pane.z > .57 && abs(pane.x)<.56) {
+        // Bow the demister wires with the rear screen. Fade below pixel size.
+        float wire = (pane.z+.235*pane.x*pane.x-.66)*13.;
+        float aa = max(.01,fwidth(wire));
+        float trace = 1.-smoothstep(.0,.022+aa*.5,abs(fract(wire)-.5));
+        interior *= 1.-.7*trace*min(1.,.04/aa);
       }
+      outgoingLight = coat * (.79+.21*grazing) + interior*(1.-grazing);
       #include <opaque_fragment>`)
   }
 }
@@ -624,12 +673,12 @@ function tread(material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeome
   }
   geometry.setAttribute('tyre', local)
   material.onBeforeCompile = shader => {
-    shader.vertexShader = 'attribute vec3 tyre; varying vec3 rubber;\n' + shader.vertexShader.replace(
-      '#include <begin_vertex>', '#include <begin_vertex>\n rubber = tyre;')
-    shader.fragmentShader = 'varying vec3 rubber;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
+    shader.vertexShader = 'attribute vec3 tyre; varying vec4 rubber;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n rubber = vec4(tyre,position.y);')
+    shader.fragmentShader = 'varying vec4 rubber;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       float radius = length(rubber.yz);
-      float footprint = max(.0001,length(fwidth(rubber)));
+      float footprint = max(.0001,length(fwidth(rubber.xyz)));
       if (radius > .225) {
         float a = atan(rubber.z,rubber.y)/6.2831853;
         float lateral = abs(rubber.x);
@@ -638,11 +687,15 @@ function tread(material: THREE.MeshStandardMaterial, geometry: THREE.BufferGeome
         float longitudinal = 1.-smoothstep(.002,.005,ribs);
         float cut = abs(fract(63.*a+6.*lateral+.06*sin(145.*lateral))-.5);
         float sipe = 1.-smoothstep(.025,.12,cut);
-        float mould = min(abs(radius-.258),abs(radius-.293));
+        float mould = min(abs(radius-.258),abs(radius-.296));
         float rim = 1.-smoothstep(.0008,.0027,mould);
         float knurl = (.5+.5*cos(a*6.2831853*152.))*smoothstep(.293,.303,radius);
-        float detail = mix(.66*rim-.21*knurl,-.72*max(longitudinal,sipe),rolling);
-        diffuseColor.rgb *= (1.+detail*min(1.,.006/footprint))*(1.-.52*smoothstep(.14,.28,rubber.y));
+        float band = smoothstep(.260,.265,radius)*(1.-smoothstep(.288,.293,radius));
+        float hatch = smoothstep(.3,.8,cos(6.2831853*(96.*a+9.*radius)));
+        float wall = .70*rim-.24*knurl+band*(.12+.30*hatch);
+        float detail = mix(wall,-.72*max(longitudinal,sipe),rolling);
+        // Keep the wheel arch shadow overhead while the moulding rotates.
+        diffuseColor.rgb *= (1.+detail*min(1.,.006/footprint))*(1.-.52*smoothstep(.47,.61,rubber.w));
       }
     `)
   }
@@ -659,7 +712,7 @@ export function carObject() {
   wheels(trim, metal)
   const car = new THREE.Group()
   for (const [part, material] of [
-    [paint, new THREE.MeshPhysicalMaterial({ name: 'paint', color: 0x123764, roughness: .285, metalness: .66, clearcoat: 1, clearcoatRoughness: .078 })],
+    [paint, new THREE.MeshPhysicalMaterial({ name: 'paint', color: 0x104a87, roughness: .32, metalness: .6, clearcoat: 1, clearcoatRoughness: .105 })],
     [glass, new THREE.MeshStandardMaterial({ name: 'glass', color: 0x0b1015, roughness: .08, metalness: .1 })],
     [trim, new THREE.MeshStandardMaterial({ name: 'trim', vertexColors: true, roughness: .72 })],
     [metal, new THREE.MeshStandardMaterial({ name: 'metal', vertexColors: true, roughness: .26, metalness: .86 })],

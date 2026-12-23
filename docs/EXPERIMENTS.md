@@ -300,3 +300,11 @@ A single frame after a reset must show the correct boom, field of view and full 
 ## 2026-12-23 · roadside-depth
 
 Test a steadier driver view, less repetitive tree silhouettes and smoother Hauptstraße paving. At 50 km/h driver braking pitch peak changed 1.64° → 1.02° with 2.64° maximum turn lead. Mesh poses remained identical over 630 simulated drives. Grove profiles vary across all 890 fixed roots. Close asphalt patch mean intensity 72.86 → 67.74 with granite joints retained. Reviewed isolated views, the flagged aerial and Chrome drive. 52 draws and 770,226 triangles unchanged. 45 tests passed. Keep the more distinct crowns, controlled camera and smoother surface.
+
+## 2026-12-23 · coupe-detail
+
+Hypothesis — separating the rear light guides, seat silhouettes and diffuser vanes should make the coupé easier to read at chase distance without another draw. Integrated three isolated prototypes into the original procedural car. Raised the wing creases and rear screen shoulders, revised the blue clearcoat finish, cut forked spokes into recessed wheels and kept arch shading above the rotating sidewalls. Split the rear guides, reshaped the reverse lenses and adjusted cabin shading and demister wires.
+
+Compared front, rear, side and close chase at 15:00 and 21:25, including separate brake and reverse frames at dusk. The headrests and split guides remain distinct in the standard chase image (0.195% changed). Seven other captures are byte-identical. Car triangles 12,502 → 12,594. Benchmark including shadows 770,226 → 770,410 at 52 → 52 draws. Geography and driving metrics unchanged. Typecheck and 47 tests passed, including steering, rotation, contacts and lens masks. Chrome drive passed both impact and reset views.
+
+Fresh 90-frame SwiftShader p50/p95/p99 in ms went from 966.7/1,826.1/2,390.3 to 2,746.6/5,338.8/6,393.6 with competing Chrome renderers during the second run. A separate alternating comparison of the first chase frame in one browser (two warm-up pairs then 12 pairs, reversing order each pair) gave medians of 2,806.4 → 2,539.7 ms. The slowdown did not repeat under paired sampling. No hardware performance conclusion. Keep for the clearer rear silhouette and lamps at unchanged draw count.
