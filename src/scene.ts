@@ -17,10 +17,15 @@ export async function loadWorld(base: string) {
     return r
   })
   const manifest = await (await get('manifest.json')).json()
-  const [terrain, orthophoto, clouds, buildings, ids, roads] = await Promise.all([
+  const loader = new THREE.TextureLoader()
+  const [terrain, orthophoto, clouds, asphalt, asphaltNormal, pavers, paversNormal, buildings, ids, roads] = await Promise.all([
     get('terrain.bin').then((r) => r.arrayBuffer()),
-    new THREE.TextureLoader().loadAsync(`${base}/terrain.webp`),
-    new THREE.TextureLoader().loadAsync(`${base}/clouds.webp`),
+    loader.loadAsync(`${base}/terrain.webp`),
+    loader.loadAsync(`${base}/clouds.webp`),
+    loader.loadAsync(`${base}/asphalt.webp`),
+    loader.loadAsync(`${base}/asphalt-normal.webp`),
+    loader.loadAsync(`${base}/pavers.webp`),
+    loader.loadAsync(`${base}/pavers-normal.webp`),
     get('buildings.bin').then((r) => r.arrayBuffer()),
     get('buildings.ids.bin').then((r) => r.arrayBuffer()),
     get('roads.json').then((r) => r.json() as Promise<Road[]>)
@@ -31,6 +36,7 @@ export async function loadWorld(base: string) {
     bytes,
     orthophoto,
     clouds,
+    asphalt, asphaltNormal, pavers, paversNormal,
     field: new Heightfield(manifest.terrain as HeightfieldInfo, new Float32Array(terrain)),
     triangles: new Float32Array(buildings),
     ids: new Uint16Array(ids),
@@ -56,8 +62,9 @@ function terrainObject(field: Heightfield, map: THREE.Texture) {
   const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.95 }))
   obj.receiveShadow = true
   obj.name = 'terrain'
-  obj.add(vegetation(field, mesh))
-  return obj
+  const { group, turf } = vegetation(field, mesh)
+  obj.add(group)
+  return { terrain: obj, turf }
 }
 
 function buildingsObject(world: World) {
@@ -166,8 +173,8 @@ export function buildScene(world: World) {
   sun.shadow.bias = -0.00006
   sun.shadow.normalBias = 0.095
   scene.add(sun, sun.target)
-  const terrain = terrainObject(world.field, world.orthophoto)
-  scene.add(paintStreets(world, terrain.material))
+  const { terrain, turf } = terrainObject(world.field, world.orthophoto)
+  scene.add(paintStreets(world, terrain.material, turf))
   scene.add(terrain, buildingsObject(world), churchObject(), churchGrounds(world.field, terrain.geometry))
   const car = carObject()
   scene.add(car)

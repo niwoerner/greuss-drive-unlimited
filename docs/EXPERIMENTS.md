@@ -2,6 +2,16 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: street materials and frontage depth (`street-depth`)
+
+**Kept locally for review.** Flat asphalt, identical doorways and smooth grass made the village look uniform from a car. Compared with `6a8678f`, the finished pass changed 5.432% of Kirchplatz, 20.211% of the church approach and 1.785% of Hauptstraße. All eight PNGs repeated exactly. Two compiles gave `d6c39be848fe` and geography and driving metrics stayed identical.
+
+- `stone-scans`: Poly Haven colour and normal maps added 457,442 bytes without geometry. The first trial carried the same joints across the kerb. Turned the road courses across the street, kept the footway separate and toned down the brown tint. Median software frame time went from 1,479.2 to 1,852.1 ms.
+- Frontages: varied entrances, timber gates and projecting eaves. The stepped gable and yellow walls near the memorial follow the [local photograph](https://commons.wikimedia.org/wiki/File:D-6-79-141-4_Greu%C3%9Fenheim_20220106_0038.jpg). Their placement and dimensions are inferred. Fewer shutters meant a net reduction of 1,904 triangles.
+- Lawn: added soil at two tree bases and short grass at the church bank (+6,565 triangles, one draw). The terrain shader paints the worn border before paving so the grass texture cannot spill onto paving.
+
+Combined: 30 → 31 draws, 659,846 → 664,507 triangles, 3,801,745 → 4,259,187 bytes. SwiftShader p50 rose to 1,959.3 ms, p95 from 1,761.1 to 3,964.2 ms. The additional street survey overlapped the benchmark, so the timing includes CPU contention. No GPU result or tolerance changes.
+
 ## 2026-12-23: daylight and materials (`clear-day`)
 
 **Kept locally for visual review.** Hard edges, black windows and saturated foliage made the centre look illustrated. Compared with `52d1bc6` at the same 15:00 sun angle, Kirchplatz changed 36.091% and the church approach 43.750%. Geography and driving stayed unchanged. A second capture matched all eight PNGs byte for byte.

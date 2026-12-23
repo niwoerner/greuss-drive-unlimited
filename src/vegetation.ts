@@ -209,5 +209,70 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     obj.castShadow = obj.receiveShadow = true
     group.add(obj)
   }
-  return group
+
+  // Short intersecting strokes at several scales, filtered by the texture mips.
+  const mat = document.createElement('canvas')
+  mat.width = mat.height = 256
+  const grass = mat.getContext('2d')!
+  grass.fillStyle = '#777'
+  grass.fillRect(0, 0, 256, 256)
+  for (let i = 0; i < 24000; i++) {
+    const x = random() * 256, y = random() * 256
+    const shade = Math.floor(20 + random() * 215)
+    grass.strokeStyle = `rgb(${shade},${shade},${shade})`
+    grass.lineWidth = 0.6 + random() * 1.2
+    grass.beginPath()
+    grass.moveTo(x, y)
+    grass.lineTo(x + random() * 8 - 4, y + random() * 8 - 4)
+    grass.stroke()
+  }
+  const turf = new THREE.CanvasTexture(mat)
+  turf.wrapS = turf.wrapT = THREE.RepeatWrapping
+  turf.anisotropy = 4
+
+  // Clipped bank along Kirchplatz and Birkenfelder Straße, then the two tree pits.
+  // The short blades receive tree shadows but do not render into the sun map.
+  const blades: number[] = [], shades: number[] = []
+  for (let i = 0; i < 1350; i++) {
+    let x = 8 + random() * 12.8, z = -21.43 - 0.362 * x
+    if (i < 450) {
+      x = 8 + random() * 10.4
+      z = -21.43 - 0.362 * x + 0.04 + random() ** 2 * 0.64
+    } else if (i < 750) {
+      z = -27.4 + random() * 7.6
+      x = 26.15 + 0.26 * z - 0.1 - random() ** 2 * 0.64
+    } else if (i < 1150) {
+      z += 0.45 + random() * 8
+      if (x > 26.15 + 0.26 * z - 0.1 || z > -16.8) continue
+    } else {
+      const [cx, cz] = trees[i < 1280 ? 0 : 1]
+      const radius = i < 1280 ? 0.59 : 0.39
+      const angle = random() * Math.PI * 2, r = radius * (0.65 + random() * 0.35)
+      x = cx + Math.cos(angle) * r
+      z = cz + Math.sin(angle) * r
+    }
+    const y = meshHeight(mesh, field, x, z)
+    const h = (0.035 + random() * 0.075) * (i < 1150 ? 1 : 1.65)
+    const green = new THREE.Color(0x627535).lerp(new THREE.Color(0xb4ac61), random() * 0.78)
+    for (let j = 0; j < 5; j++) {
+      const a = random() * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a)
+      const px = x + dx * 0.024, pz = z + dz * 0.024
+      blades.push(
+        px - dz * 0.009, y - 0.025, pz + dx * 0.009,
+        px + dz * 0.009, y - 0.025, pz - dx * 0.009,
+        px + dx * h * 0.52, y + h * (0.5 + random() * 0.5), pz + dz * h * 0.52
+      )
+      for (const f of [0.45, 0.45, 1.4]) shades.push(green.r * f, green.g * f, green.b * f)
+    }
+  }
+  const grassGeo = new THREE.BufferGeometry()
+  grassGeo.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3))
+  grassGeo.setAttribute('color', new THREE.Float32BufferAttribute(shades, 3))
+  grassGeo.computeVertexNormals()
+  const tufts = new THREE.Mesh(grassGeo, new THREE.MeshLambertMaterial({
+    vertexColors: true, side: THREE.DoubleSide, emissive: 0x292e10
+  }))
+  tufts.receiveShadow = true
+  group.add(tufts)
+  return { group, turf }
 }

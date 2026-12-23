@@ -1,13 +1,13 @@
 {
   "env": {
-    "worldHash": "f07615d70339de1ee8d771e392568e3d1323c9d6632fdef67d68fa3bc318cf00",
+    "worldHash": "d6c39be848fe715424a5d868e6032dd97a5007e3deb43d45ba5aa2ec92c5260c",
     "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
     "chrome": "159.0.8154.112",
     "viewport": {
       "width": 960,
       "height": 540
     },
-    "commit": "52d1bc6",
+    "commit": "6a8678f",
     "dirty": true
   },
   "metrics": {
@@ -230,7 +230,7 @@
       }
     },
     "perf.draw_calls": {
-      "value": 30,
+      "value": 31,
       "unit": "calls",
       "better": "lower",
       "tolerance": 5,
@@ -239,14 +239,14 @@
       }
     },
     "perf.triangles": {
-      "value": 659846,
+      "value": 664507,
       "unit": "tris",
       "better": "lower",
       "tolerance": 20000,
       "note": "chase view, includes shadow pass"
     },
     "perf.world_bytes": {
-      "value": 3801745,
+      "value": 4259187,
       "unit": "bytes",
       "better": "lower",
       "tolerance": 500000,
@@ -255,7 +255,7 @@
       }
     },
     "perf.frame_ms_p50": {
-      "value": 1479.2,
+      "value": 1959.3,
       "unit": "ms",
       "better": "lower",
       "tolerance": 10,
@@ -263,7 +263,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p95": {
-      "value": 1761.1,
+      "value": 3964.2,
       "unit": "ms",
       "better": "lower",
       "tolerance": 15,
@@ -271,7 +271,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p99": {
-      "value": 2126.6,
+      "value": 4307.7,
       "unit": "ms",
       "better": "lower",
       "tolerance": 20,
@@ -279,7 +279,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.load_ms": {
-      "value": 5841.398,
+      "value": 7455.192,
       "unit": "ms",
       "better": "lower",
       "tolerance": 2000,

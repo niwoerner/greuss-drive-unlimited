@@ -9,6 +9,10 @@ All datasets are pinned in `data/sources.json` with their URL, checksum, CRS, bo
 | LoD2 CityGML 554_5518 (Bayern) | buildings with real roof shapes | CC BY 4.0 | same |
 | OpenStreetMap, Overpass snapshot 2026-12-01 | roads, names, landmarks | ODbL 1.0 | © OpenStreetMap contributors |
 | [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy) | sky above 2.8° only, rotated to the local sun | [CC0](https://polyhaven.com/license) | Poly Haven |
+| [Concrete Pavers 02](https://polyhaven.com/a/concrete_pavers_02) | paving colour and surface normals, 2 m repeat | [CC0](https://polyhaven.com/license) | Amal Kumar, Poly Haven |
+| [Asphalt 04](https://polyhaven.com/a/asphalt_04) | asphalt colour and surface normals, 4.04 m repeat | [CC0](https://polyhaven.com/license) | Sergej Majboroda and Jenelle van Heerden, Poly Haven |
+
+These are representative street materials, not scans of Greußenheim. The compiler converts the 1K JPEGs to WebP (1024 px colour, 768 px OpenGL normals). The renderer adjusts the paving colour toward the pale stone at Kirchplatz. The normal maps affect lighting only, never terrain heights or tyre contact.
 
 **CC BY 4.0** allows commercial use with attribution. **ODbL** also asks that a public *derived database* be offered under ODbL. Rendered images and the game itself are a "Produced Work", which only needs the attribution. The compiled `roads.json` is a derived database: if it is ever published separately, publish it under ODbL.
 

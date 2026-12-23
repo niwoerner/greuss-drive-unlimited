@@ -3,7 +3,7 @@ import type { World } from './scene.ts'
 import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
 
 // Paint on the rendered ground itself: no lifted ribbons or terrain poking through on slopes.
-export function paintStreets(world: World, material: THREE.MeshStandardMaterial) {
+export function paintStreets(world: World, material: THREE.MeshStandardMaterial, turf: THREE.Texture) {
   const { cols, rows, x0, z0 } = world.field.info
   const width = cols * 2, height = rows * 2
   // Half-metre grid. Road, dirt and footpath edge distances use 5 cm steps with zero at byte 80.
@@ -75,9 +75,20 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
   noise.magFilter = THREE.LinearFilter
   noise.needsUpdate = true
 
+  const { asphalt, asphaltNormal, pavers, paversNormal } = world
+  asphalt.colorSpace = pavers.colorSpace = THREE.SRGBColorSpace
+  for (const map of [asphalt, asphaltNormal, pavers, paversNormal]) {
+    map.wrapS = map.wrapT = THREE.RepeatWrapping
+    map.anisotropy = 4
+  }
   const previous = material.onBeforeCompile
   material.onBeforeCompile = function (shader, renderer) {
     previous.call(this, shader, renderer)
+    shader.uniforms.tarMap = { value: asphalt }
+    shader.uniforms.tarNormal = { value: asphaltNormal }
+    shader.uniforms.settMap = { value: pavers }
+    shader.uniforms.settNormal = { value: paversNormal }
+    shader.uniforms.turf = { value: turf }
     shader.uniforms.streetDistances = { value: distances }
     shader.uniforms.aggregate = { value: noise }
     shader.uniforms.streetGrid = { value: new THREE.Vector4(x0 - 0.25, z0 - 0.25, cols, rows) }
@@ -86,13 +97,9 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
     shader.fragmentShader = `
       varying vec2 streetXZ;
       uniform sampler2D streetDistances;
-      uniform sampler2D aggregate;
+      uniform sampler2D aggregate, turf;
+      uniform sampler2D tarMap, tarNormal, settMap, settNormal;
       uniform vec4 streetGrid;
-      float grain(vec2 p) {
-        vec3 q = fract(vec3(p.xyx) * .1031);
-        q += dot(q, q.yzx + 33.33);
-        return fract((q.x + q.y) * q.z) - .5;
-      }
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       vec4 sampleGrid = texture2D(streetDistances, (streetXZ - streetGrid.xy) / streetGrid.zw);
@@ -100,45 +107,50 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
       float wall = sampleGrid.g * 255. / 16.;
       float aa = clamp(.5 * fwidth(d.r), .015, .45);
       float footprint = length(fwidth(streetXZ));
-      float grit = grain(floor(streetXZ * 55.)) * (1. - smoothstep(.01,.06,footprint));
       vec3 ground = diffuseColor.rgb;
       // Replace the photographed crown shadows on the planted church bank.
       vec2 bank = (streetXZ - vec2(15.,-20.)) / vec2(7.6,10.);
       float lawn = 1. - smoothstep(.86,1.15,length(bank));
-      float grass = texture2D(aggregate,streetXZ/29.).r + .5*texture2D(aggregate,streetXZ/220.).r;
-      ground = mix(ground, vec3(.13,.195,.049)*(.38 + .83*grass + .33*grit), lawn);
+      vec2 dx = dFdx(streetXZ), dy = dFdy(streetXZ);
+      vec2 p = streetXZ;
+      float pit = min(distance(p,vec2(11.6,-35.1))-.68,distance(p,vec2(-7.7,-26.1))-.46);
+      float soil = 0., blade = 0., clump = 0.;
+      if (lawn > 0. || pit < .1) {
+        blade = textureGrad(turf,p/2.7,dx/2.7,dy/2.7).r;
+        clump = textureGrad(turf,p.yx/37.,dx.yx/37.,dy.yx/37.).r - .5;
+        float dry = textureGrad(turf,p/154.,dx/154.,dy/154.).r - .5;
+        float edge = min(p.y + 21.43 + .362*p.x, 26.15 - p.x + .26*p.y);
+        float worn = 1. - smoothstep(.0,.32,edge + .2*clump + .08*dry);
+        vec3 sod = mix(vec3(.065,.112,.026),vec3(.152,.174,.053),clamp(.42 + 1.7*dry + clump,0.,1.));
+        sod *= .32 + 1.55*blade + .55*clump;
+        sod = mix(sod,vec3(.098,.067,.034)*(.55+blade),.68*worn);
+        ground = mix(ground,sod,lawn);
+        soil = 1. - smoothstep(-.04,.025,pit + .07*clump + .045*blade);
+      }
       ground = mix(ground, vec3(.27,.22,.135), 1. - smoothstep(-aa,aa,d.b));
       ground = mix(ground, vec3(.28,.255,.22), 1. - smoothstep(-aa,aa,d.a));
 
       // Only bridge short gaps between a road edge and a facade. Leave open verges alone.
       float village = 1. - smoothstep(12.,14.,wall);
       float apron = clamp(7.5 - wall * .7, 1.65, 5.);
-      vec2 block = streetXZ * vec2(3.,6.);
-      block.x += .5 * mod(floor(block.y),2.);
-      vec2 joint = abs(fract(block) - .5);
-      float seam = smoothstep(.45,.5,max(joint.x,joint.y)) * (1. - smoothstep(.01,.08,footprint));
-      vec3 stone = vec3(.325,.295,.252) * (1. + .13 * grain(floor(block)) - .32 * seam + .16 * grit);
-      stone *= .72 + .28 * smoothstep(0.,.65,wall);
-      stone = mix(vec3(.43,.41,.37),stone,smoothstep(.25-aa,.25+aa,d.r));
-      stone = mix(vec3(.095,.09,.085),stone,smoothstep(.095-aa,.095+aa,d.r));
-      vec3 asphalt = vec3(.091,.09,.092) * (1. + .36 * grit);
-      asphalt *= 1. - .26 * smoothstep(-.48,0.,d.r);
-      float local = 1. - smoothstep(62.,72.,length(streetXZ));
+      float verge = village * (1. - smoothstep(apron-aa,apron+aa,d.r));
+      float road = 1. - smoothstep(-aa,aa,d.r);
       // DOP20: the living street west of Birkenfelder is pale stone, not tar.
-      vec2 plaza = mat2(-.946,.324,.324,.946) * (streetXZ - vec2(22.098,-33.557));
-      vec2 course = plaza * vec2(4.7,6.5);
-      vec2 span = fwidth(course);
-      if (local > 0. && d.r < 6.) {
-        vec2 p = streetXZ;
-        float chip = texture2D(aggregate,p / 5.1).r - .5;
-        float sand = texture2D(aggregate,p / 18.).r - .5;
-        float stain = texture2D(aggregate,p / 210.).r - .5;
-        float repair = texture2D(aggregate,p / 1240.).r - .5;
-        float fleck = texture2D(aggregate,p / 62.).r - .5;
+      mat2 axes = mat2(-.946,.324,.324,.946);
+      vec2 plaza = axes * (streetXZ - vec2(22.098,-33.557));
+      vec2 relief = vec2(0.);
+      if (road + verge > 0.) {
+        float chip = textureGrad(aggregate,p/5.1,dx/5.1,dy/5.1).r - .5;
+        float sand = textureGrad(aggregate,p/18.,dx/18.,dy/18.).r - .5;
+        float stain = textureGrad(aggregate,p/210.,dx/210.,dy/210.).r - .5;
+        float repair = textureGrad(aggregate,p/1240.,dx/1240.,dy/1240.).r - .5;
+        float fleck = textureGrad(aggregate,p/62.,dx/62.,dy/62.).r - .5;
         float wear = .76*chip + .35*sand + .24*fleck + .29*stain + .22*repair;
         float edge = d.r + .055*stain + .024*sand;
         float track = smoothstep(.12,.48,abs(edge + 1.42));
-        vec3 tar = vec3(.099,.103,.106) * (.91 + wear + .09*track);
+        vec2 tarUV = p/4.04 + vec2(repair,stain)*.11;
+        vec3 tar = textureGrad(tarMap,tarUV,dx/4.04,dy/4.04).rgb;
+        tar *= vec3(.38,.42,.46) * (.89 + wear*.52 + .11*track);
         float silt = (1. - smoothstep(.12,.78,abs(edge+.09) + .21*fleck))
                    * smoothstep(-.31,.32,stain + repair + .36*sand);
         tar *= 1. - .13 * smoothstep(.12,.24,repair + .15*stain + .06*sand);
@@ -146,25 +158,22 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
 
         float square = smoothstep(2.55,2.68,plaza.x) * (1. - smoothstep(54.,54.2,plaza.x))
                      * (1. - smoothstep(5.,7.,abs(plaza.y)));
-        // Staggered, uneven courses as in the Kirchplatz 4-002 photo.
-        course += vec2(.28*stain + .08*sand, .16*repair + .09*fleck) + .025*chip;
-        float row = floor(course.y);
-        course.x *= 1. + .31*grain(vec2(row,3.));
-        course.x += .5*mod(row,2.) + .38*grain(vec2(row));
-        vec2 id = floor(course), f = fract(course) - .5;
-        float tint = grain(id);
-        // At a shallow angle the cross joints disappear before the long ones.
-        vec2 clarity = 1. - smoothstep(vec2(.12),vec2(.93),span);
-        vec2 gap = .5 - abs(f) - .022*tint - .029*sand;
-        vec2 joints = (1. - smoothstep(vec2(0.),.042 + .36*span,gap)) * clarity / (1. + 5.*span);
-        float mortar = max(joints.x,joints.y);
-        float visible = sqrt(clarity.x * clarity.y);
-        vec3 cobble = mix(vec3(.245,.241,.219),vec3(.326,.299,.257),.5 + tint*visible);
-        cobble *= .87 + .08*grain(id+19.)*visible + wear*.69 - (.43+.29*stain)*mortar;
+        // Neutralise the brown scan to match the pale local stone. Keep its joint relief.
+        // Lay the roadway across the direction of travel, separately from the pavement.
+        mat2 courses = d.r < 0. ? mat2(axes[0].yx,axes[1].yx) : axes;
+        vec2 uv = courses*p/2. + .012*vec2(stain,repair);
+        vec2 sx = courses*dx/2., sy = courses*dy/2.;
+        vec3 cobble = textureGrad(settMap,uv,sx,sy).rgb * vec3(1.43,1.91,2.48);
+        cobble *= 1. + wear*.79;
         cobble *= .66 + .34*smoothstep(.0,.7,wall);
         cobble *= 1. - .31*silt - .07*smoothstep(.55,1.2,-edge)*track;
-        stone = mix(stone, cobble, local);
-        asphalt = mix(asphalt, mix(tar, cobble * .89, square), local);
+        float sidewalk = smoothstep(.25-aa,.25+aa,d.r);
+        vec3 stone = mix(vec3(.34,.32,.29),cobble,sidewalk);
+        stone = mix(vec3(.095,.09,.085),stone,smoothstep(.095-aa,.095+aa,d.r));
+        vec3 asphalt = mix(tar, cobble * .89, square);
+        vec2 tarSlope = textureGrad(tarNormal,tarUV,dx/4.04,dy/4.04).rg * 2. - 1.;
+        vec2 settSlope = transpose(courses) * (textureGrad(settNormal,uv,sx,sy).rg * 2. - 1.);
+        relief = mix(settSlope*sidewalk*verge, mix(tarSlope,settSlope,square), road);
         // Flush iron cover with a stone collar, recessed rings and a diamond tread.
         vec2 lid = plaza - vec2(4.85,-.54);
         float r = length(lid);
@@ -172,13 +181,20 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial)
         float rimGap = smoothstep(.008,.022,abs(r-.302));
         vec2 tread = fract(vec2(lid.x+lid.y,lid.x-lid.y)*16.) - .5;
         float stud = smoothstep(.22,.4,max(abs(tread.x),abs(tread.y)));
+        float visible = 1. - smoothstep(.015,.06,footprint);
         vec3 iron = vec3(.078,.068,.058) * (.64 + .38*stud*visible + wear + .22*rimGap);
         iron *= .45 + .55*smoothstep(.002,.012,abs(r-.254));
         vec3 cover = mix(iron, vec3(.195,.182,.156)*(.9+wear), smoothstep(.32,.335,r));
-        asphalt = mix(cover, asphalt, smoothstep(.37-filterWidth,.37+filterWidth,r));
+        float outside = smoothstep(.37-filterWidth,.37+filterWidth,r);
+        relief *= outside;
+        ground = mix(ground, stone, verge);
+        ground = mix(ground, mix(cover, asphalt, outside), road);
       }
-      ground = mix(ground, stone, village * (1. - smoothstep(apron-aa,apron+aa,d.r)));
-      diffuseColor.rgb = mix(ground, asphalt, 1. - smoothstep(-aa,aa,d.r));
+      diffuseColor.rgb = mix(ground,vec3(.105,.068,.037)*(.19+1.4*blade+.45*clump),soil);
+      relief *= 1. - soil;
+    `).replace('#include <normal_fragment_maps>', `
+      #include <normal_fragment_maps>
+      normal = normalize(normal + mat3(viewMatrix) * vec3(relief.x,0.,relief.y) * .78);
     `).replace('#include <aomap_fragment>', `
       #include <aomap_fragment>
       // Walls screen the diffuse sky. Keep direct sun separate so lit paving stays bright.

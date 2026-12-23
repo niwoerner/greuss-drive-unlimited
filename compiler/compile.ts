@@ -198,6 +198,10 @@ const outputs: Record<string, Uint8Array | string> = {
   'roads.json': JSON.stringify(o.roads),
   'landmarks.json': JSON.stringify(o.landmarks, null, 1)
 }
+for (const id of ['asphalt', 'pavers', 'asphalt-normal', 'pavers-normal']) {
+  const size = id.endsWith('-normal') ? 768 : 1024
+  outputs[`${id}.webp`] = await new Bun.Image(file(id)).resize(size, size).webp({ quality: 78 }).bytes()
+}
 mkdirSync(outDir, { recursive: true })
 for (const [name, bytes] of Object.entries(outputs)) writeFileSync(join(outDir, name), bytes)
 const files = Object.fromEntries(Object.entries(outputs).map(([k, v]) => [k, { sha256: sha(v), bytes: typeof v === 'string' ? Buffer.byteLength(v) : v.byteLength }]))

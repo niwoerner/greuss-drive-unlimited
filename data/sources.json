@@ -9,6 +9,46 @@
   },
   "datasets": [
     {
+      "id": "pavers",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavers_02/concrete_pavers_02_diff_1k.jpg",
+      "file": "pavers.jpg",
+      "sha256": "483c284c13153b8a8d010dbc58b4e52e65ad2525ddc69b3daf8722c70731730f",
+      "bytes": 699805,
+      "retrieved": "2026-12-23",
+      "license": "CC0",
+      "attribution": "Poly Haven: Concrete Pavers 02, Amal Kumar"
+    },
+    {
+      "id": "pavers-normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavers_02/concrete_pavers_02_nor_gl_1k.jpg",
+      "file": "pavers-normal.jpg",
+      "sha256": "54eeb307a2f028134382b5e02d4d66b3272d10b8531e6f2b0d59fc466f560d67",
+      "bytes": 704346,
+      "retrieved": "2026-12-23",
+      "license": "CC0",
+      "attribution": "Poly Haven: Concrete Pavers 02, Amal Kumar"
+    },
+    {
+      "id": "asphalt",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_diff_1k.jpg",
+      "file": "asphalt.jpg",
+      "sha256": "837a78bb1e94864c221f847c85480484e953a9ee958772481dd2c501e18def2e",
+      "bytes": 880083,
+      "retrieved": "2026-12-23",
+      "license": "CC0",
+      "attribution": "Poly Haven: Asphalt 04, Sergej Majboroda and Jenelle van Heerden"
+    },
+    {
+      "id": "asphalt-normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/asphalt_04/asphalt_04_nor_gl_1k.jpg",
+      "file": "asphalt-normal.jpg",
+      "sha256": "18b91c2a6d83a8fbaa8d7fe84e80a66bd6451e4ec2774a09bf4429498c8f3912",
+      "bytes": 986045,
+      "retrieved": "2026-12-23",
+      "license": "CC0",
+      "attribution": "Poly Haven: Asphalt 04, Sergej Majboroda and Jenelle van Heerden"
+    },
+    {
       "id": "kloofendal-sky",
       "use": "clouds above the horizon only, not geographic data",
       "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/kloofendal_48d_partly_cloudy.jpg",
