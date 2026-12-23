@@ -200,3 +200,7 @@ Hypothesis — shaded streets lose texture and houses read as empty at dusk. Adj
 Hypothesis — reject invisible heightfield spans before submitting them to the GPU. Keep full geometry for reflection probes. All eight PNGs compared byte-identically, draws unchanged at 45, triangles 822,589 → 704,813. Keep. This measures submitted geometry only.
 
 Preview-only night pass — checked both camera modes and a nearby wall. The initial beam left a concentrated pool close to the car. Redistributed its projected intensity down the road and added the raised right shoulder, a shadow map and dim tail lights. Checked 21:30 and 22:00 again. Keep both new T presets. One projector approximates both lamps. The daylight benchmark does not include its nighttime shadow cost.
+
+## 2026-12-23 · wooded-horizon
+
+Hypothesis — empty hillsides and edge-on tree planes expose the end of the survey. Add woodland silhouettes, stagger stands and field patterns and fade fine canopy edges at grazing angles. Checked hilltop and road exits as well as fixed views. Aerial changes 8.22%, Birkenfelder descent 0.158%. All 1,296 measured perimeter heights match, five extra views repeated byte-identically. Keep at 45 → 46 draws and 704,813 → 718,519 triangles. Exterior terrain, lanes and woods are visual estimates only.

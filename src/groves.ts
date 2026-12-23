@@ -76,8 +76,10 @@ function sites(world: World, random: () => number) {
 // Keep small gaps between sprays so the sky shows through at street height.
 function canopy(random: () => number) {
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 512
-  const ctx = canvas.getContext('2d')!
+  canvas.width = canvas.height = 1024
+  // Batch on the CPU, then upload one finished texture to WebGL.
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  ctx.scale(2, 2)
   for (let tile = 0; tile < 4; tile++) {
     ctx.save()
     ctx.translate(tile % 2 * 256, Math.floor(tile / 2) * 256)
@@ -88,18 +90,18 @@ function canopy(random: () => number) {
     const sprays = []
     // Stagger the forks along a central leader. Broad orchard trees, high
     // oval crowns and low spreading trees each have their own branch habit.
-    for (let i = 0; i < 16; i++) {
-      const t = i / 16, side = i % 2 ? 1 : -1
+    for (let i = 0; i < 19; i++) {
+      const t = i / 19, side = i % 2 ? 1 : -1
       const angle = i * 2.4
-      const width = tile === 1 ? 67 : 92
-      const spread = Math.sqrt(1 - (t - .2) ** 2)
-      const endpoint = (tile === 2 ? 177 : 154) - t * (tile === 2 ? 150 : 127)
+      const width = tile === 1 ? 71 : 93
+      const spread = Math.sqrt(1 - ((t - .38)*1.51) ** 2)
+      const endpoint = (tile === 2 ? 177 : 154) - t * (tile === 2 ? 138 : 117)
       const x = 128 + (cap ? Math.cos(angle) * 86 : width * side * spread) * (.61 + .39 * random())
       const y = cap ? 128 + Math.sin(angle) * 84 : endpoint + random() * 15 - 8
-      const fork = 210 - t * 119
+      const fork = 205 - t * 119 + 8*Math.sin(i)
       if (!cap) {
         ctx.strokeStyle = '#5c5044'
-        ctx.lineWidth = 2.8 - t
+        ctx.lineWidth = 2.5 - t
         ctx.beginPath()
         ctx.moveTo(128, fork)
         ctx.lineTo(128 + .29 * (x - 128), fork - 22)
@@ -115,24 +117,32 @@ function canopy(random: () => number) {
       }
     }
     if (!cap) {
-      ctx.fillStyle = '#715e49'
+      const bark = ctx.createLinearGradient(122, 0, 134, 0)
+      bark.addColorStop(0, '#463828')
+      bark.addColorStop(.24, '#8e7c6a')
+      bark.addColorStop(.36, '#74624e')
+      bark.addColorStop(.6, '#978471')
+      bark.addColorStop(1, '#4b3929')
+      ctx.fillStyle = bark
       ctx.beginPath()
-      ctx.moveTo(122, 251)
+      ctx.moveTo(120, 251)
+      ctx.lineTo(123, 245)
       ctx.lineTo(126, 181)
       ctx.lineTo(128, 57)
       ctx.lineTo(132, 182)
-      ctx.lineTo(134, 251)
+      ctx.lineTo(133, 245)
+      ctx.lineTo(136, 251)
       ctx.fill()
     }
     for (const { x, y, depth, size } of sprays.sort((a,b) => b.depth - a.depth)) {
-      const light = 1.14 - .33 * depth + random() * .28 - .0015 * y
-      for (let j = 0; j < 118; j++) {
+      const light = 1.12 - .18 * depth + random() * .31 - .0017 * y
+      for (let j = 0; j < 173; j++) {
         const angle = random() * Math.PI * 2, r = Math.sqrt(random())
         const dx = Math.cos(angle) * r, dy = Math.sin(angle) * r
-        const shade = light * (.72 + random() * .45 - .22 * dy)
+        const shade = light * (.71 + random() * .49 - .31 * dy)
         ctx.fillStyle = `rgb(${91*shade},${114*shade},${63*shade})`
         ctx.beginPath()
-        ctx.ellipse(x + size * dx, y + size * dy, 3.8 - r, 3.5 - 2*r, angle, 0, Math.PI * 2)
+        ctx.ellipse(x + size * dx, y + size * dy, 2.18 - .52*r, 1.91 - .72*r, angle, 0, Math.PI * 2)
         ctx.fill()
       }
     }
@@ -159,16 +169,16 @@ export function groves(world: World): THREE.Object3D {
     // views. Outward normals soften the seam where the two profiles meet.
     for (let i = 0; i < 3; i++) {
       const start = positions.length / 3, cap = i === 2
-      const angle = phase + i * Math.PI / 2
+      const angle = phase + (cap ? .78 : i * Math.PI / 2)
       const dx = Math.cos(angle), dz = Math.sin(angle)
       const tile = cap ? 3 : profile
       for (const v of [-1, 1]) for (const u of [-1, 1]) {
-        const across = cap ? v * (profile === 1 ? .57 : .8) : 0
-        const span = cap ? u * (profile === 1 ? .65 : .88) : u
-        const rise = cap ? height * (.66 + .11 * v) : v < 0 ? -.38 : height
+        const across = cap ? v * (profile === 1 ? .47 : .61) : (v+1)*.067
+        const span = cap ? u * (profile === 1 ? .65 : .86) : u
+        const rise = cap ? height * (.68 + .025 * v) : v < 0 ? -.38 : height * (1 - .058*i)
         positions.push(x + radius * (span*dx - across*dz), y + rise, z + radius * (span*dz + across*dx))
         new THREE.Vector3(u*dx - across*dz, cap ? 2 : v + .57, u*dz + across*dx).normalize().toArray(normals, normals.length)
-        tint.clone().multiplyScalar(cap ? .82 : v < 0 ? .39 : 1.15).toArray(colors, colors.length)
+        tint.clone().multiplyScalar(v < 0 ? (cap ? .73 : .44) : 1.07).toArray(colors, colors.length)
         uv.push((tile % 2 + (u+1)*.5)*.5, (1 - Math.floor(tile/2) + (v+1)*.5)*.5)
       }
       indices.push(start, start+1, start+2, start+2, start+1, start+3)
@@ -186,7 +196,17 @@ export function groves(world: World): THREE.Object3D {
   mat.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb /= max(diffuseColor.a, .68);')
+      // Suppress any paper-thin edge in the crown as it turns away.
+      .replace('#include <alphatest_fragment>', `
+        vec3 axis = normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+        float facing = dot(normalize(vViewPosition),axis);
+        // Keep the top cap visible only from above, even on steep slopes.
+        if (vMapUv.x > .5 && vMapUv.y < .5 && gl_FrontFacing) diffuseColor.a = 0.;
+        // Leaf luminance breaks up the transition without screen noise.
+        diffuseColor.a *= smoothstep(.21,.76,abs(facing) + min(.17,diffuseColor.g));
+        #include <alphatest_fragment>
+      `)
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb /= max(diffuseColor.a, .55);')
   }
   const mesh = new THREE.Mesh(geo, mat)
   mesh.castShadow = mesh.receiveShadow = true
