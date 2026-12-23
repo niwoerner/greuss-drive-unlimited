@@ -1,3 +1,4 @@
+import { bridgeSupport, deckY } from './world/bridge.ts'
 import { water } from './water.ts'
 import { streetLighting } from './streetLighting.ts'
 import { streetFurniture } from './furniture.ts'
@@ -50,16 +51,21 @@ export async function loadWorld(base: string) {
     get('roads.json').then((r) => r.json() as Promise<Road[]>)
   ])
   const bytes = Object.values(manifest.files as Record<string, { bytes: number }>).reduce((s, f) => s + f.bytes, 0)
+  const field = new Heightfield(manifest.terrain as HeightfieldInfo, new Float32Array(terrain))
+  const bridge = bridgeSupport(field, roads, manifest.buildings.ids)
   return {
-    manifest,
-    footprints: () => get('buildings.json').then(r => r.json() as Promise<{ footprint: number[][] }[]>),
+    manifest, bridge,
+    footprints: async () => {
+      const records: { id: string, footprint: number[][] }[] = await (await get('buildings.json')).json()
+      return bridge ? records.flatMap(bridge.sides) : records
+    },
     bytes,
     skylight,
     orthophoto,
     clouds,
     asphalt, asphaltNormal, pavers, paversNormal,
     clay, clayNormal, stucco, stuccoNormal,
-    field: new Heightfield(manifest.terrain as HeightfieldInfo, new Float32Array(terrain)),
+    field,
     triangles: new Float32Array(buildings),
     ids: new Uint16Array(ids),
     roofFloats: manifest.buildings.roofFloats as number,
@@ -338,6 +344,24 @@ export function buildScene(world: World) {
     scene.add(backdrop, eaves(world), groves(world, photo, roots), covers, vines(world), glow)
   } else {
     scene.add(kerbs, terrain, buildings, backdrop, eaves(world), groves(world, photo, roots))
+  }
+  if (world.bridge) {
+    // Inferred concrete upstands mark the two solid shoulders. Match their
+    // inside faces to the collision limits and sink the bases into the deck.
+    const { west, east, axis, half } = world.bridge
+    const edges = [-1, 1].map(side => {
+      const strip = new THREE.BoxGeometry(east - west, .44, .2)
+      const p = strip.getAttribute('position')
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i) + (west + east) / 2
+        p.setXYZ(i, x, deckY(x) + .11 + p.getY(i), axis(x) + side * (half + .1) + p.getZ(i))
+      }
+      strip.computeVertexNormals()
+      return strip
+    })
+    const curbs = new THREE.Mesh(mergeGeometries(edges), new THREE.MeshStandardMaterial({ color: 0xaaa79c }))
+    curbs.receiveShadow = true
+    scene.add(curbs)
   }
   scene.add(water(world))
   const car = carObject()

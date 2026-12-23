@@ -483,3 +483,9 @@ Hypothesis. The assisted rack already reduces steering lock and travel at speed.
 At 80 km/h the first A/D reversal after a 300 ms hold took 133 → 108 ms, release to 10% took 125 → 100 ms and a 100 ms tap retained 0.356° total heading. 30 and 50 km/h unchanged. Across 680 slalom reversals average delay fell 124 → 106 ms. Tradeoff at 80 km/h is a sharper peak lateral acceleration of 9.01 versus 8.80 m/s². Straight Space stop unchanged at 16.617 m. 3,240 evasive stops retained stop ticks, with at most 2 cm path length change. 1,680 hard impacts cleared without penetration.
 
 Keep. 131 tests passed including the new keyboard regression. Eight captures, gated metrics and driving fixture unchanged. All ten areas passed start, brake and reset. Concurrent software median 760.8 → 868.3 ms is informational.
+
+## 2026-12-23 · service-bridge
+
+A low LoD2 shell blocked mapped service bridge 38913580. Use its top as the inferred deck, keep solid shoulders, and redrape the runtime road in village and village-south only. The identity, alignment and width checks protect other structures. DGM source samples remain unchanged on disk. A 2 m grid raises the abutment beside one nearby house by up to 1.45 m. The crossing has no drivable underpass.
+
+Keep. Previously the car hit the footprint within 3.9 m. Both directions and modes now clear 24 m on both maps. All 406 shoulder probes per map still block. 1,008 additional steering cases completed, with one extra scrape per area under a 300 ms steering input toward the shoulder at 72 km/h after the steering change. Metal crossing views showed the tyres seated. 134 tests, ten area launches and drive smoke passed. Eight benchmark captures and gated metrics unchanged.
