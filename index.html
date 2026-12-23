@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Greußenheim benchmark renderer</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #a9c6e3; font: 11px system-ui, sans-serif; }
+      canvas { display: block; }
+      #credits { position: fixed; right: 8px; bottom: 6px; color: #fff; text-shadow: 0 1px 2px #000c; }
+      #credits a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <div id="credits">
+      Gelände, Gebäude: <a href="https://www.geodaten.bayern.de">Bayerische Vermessungsverwaltung</a> (CC BY 4.0) ·
+      Straßen: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL)
+    </div>
+    <script type="module" src="/src/bench.ts"></script>
+  </body>
+</html>

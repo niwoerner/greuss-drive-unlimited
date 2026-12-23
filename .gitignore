@@ -1,0 +1,8 @@
+node_modules/
+.cache/
+dist/
+public/world/
+public/world-*/
+evals/runs/
+.amp/portals/
+.amp/in/

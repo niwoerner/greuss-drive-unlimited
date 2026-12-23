@@ -1,0 +1,76 @@
+{
+  "slice": {
+    "name": "kirchplatz-700x600",
+    "crs": "EPSG:25832 (ETRS89 / UTM 32N), heights DHHN2016",
+    "origin": { "e": 555023, "n": 5518319, "note": "Kirchplatz render centre; game (0,0,0) = this E/N at height baseHeight" },
+    "baseHeight": 250,
+    "bounds": { "minE": 554673, "maxE": 555373, "minN": 5518019, "maxN": 5518619 },
+    "axes": "game x = E - origin.e, game y = height - baseHeight, game z = -(N - origin.n); 1 unit = 1 m; north is -z"
+  },
+  "datasets": [
+    {
+      "id": "dgm1-554-5518",
+      "use": "terrain (bare-earth elevation)",
+      "url": "https://download1.bayernwolke.de/a/dgm/dgm1/554_5518.tif",
+      "file": "dgm1_554_5518.tif",
+      "sha256": "1bdc59b5818e4d38abe6907eb4152d6aa3646686c3ff639d62ae3ec03117372d",
+      "bytes": 3455812,
+      "upstreamLastModified": "2024-04-30T09:30:29Z",
+      "retrieved": "2026-12-23",
+      "format": "GeoTIFF, 1000x1000 float32, LZW, 1 m grid",
+      "crs": "EPSG:25832, heights DHHN2016",
+      "bounds": { "minE": 554000, "maxE": 555000, "minN": 5518000, "maxN": 5519000 },
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "info": "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1"
+    },
+    {
+      "id": "dgm1-555-5518",
+      "use": "terrain (bare-earth elevation)",
+      "url": "https://download1.bayernwolke.de/a/dgm/dgm1/555_5518.tif",
+      "file": "dgm1_555_5518.tif",
+      "sha256": "c60741a37d1c351813da072d9344304996fafcf8cfd191177b26766685fa0f47",
+      "bytes": 3537974,
+      "upstreamLastModified": "2024-04-30T09:30:35Z",
+      "retrieved": "2026-12-23",
+      "format": "GeoTIFF, 1000x1000 float32, LZW, 1 m grid",
+      "crs": "EPSG:25832, heights DHHN2016",
+      "bounds": { "minE": 555000, "maxE": 556000, "minN": 5518000, "maxN": 5519000 },
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "info": "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=dgm1"
+    },
+    {
+      "id": "lod2-554-5518",
+      "use": "buildings (walls, roofs, ground surfaces)",
+      "url": "https://download1.bayernwolke.de/a/lod2/citygml/554_5518.gml",
+      "file": "lod2_554_5518.gml",
+      "sha256": "cdebb731a73fd6a5c355ee6843a9810209719fb5cf90eee520ad36482bc5bfc7",
+      "bytes": 21630932,
+      "upstreamLastModified": "2026-10-20T21:11:00Z",
+      "retrieved": "2026-12-23",
+      "format": "CityGML 1.0 LoD2, 1414 buildings, one exterior ring per surface",
+      "crs": "EPSG:25832, heights DHHN2016 (urn:adv:crs:ETRS89_UTM32*DE_DHHN2016_NH)",
+      "bounds": { "minE": 553991.042, "maxE": 555640.59, "minN": 5517995, "maxN": 5519733.08 },
+      "license": "CC BY 4.0",
+      "attribution": "Datenquelle: Bayerische Vermessungsverwaltung – www.geodaten.bayern.de",
+      "info": "https://geodaten.bayern.de/opengeodata/OpenDataDetail.html?pn=lod2"
+    },
+    {
+      "id": "osm-greussenheim",
+      "use": "roads, names, land use",
+      "url": "https://overpass-api.de/api/interpreter",
+      "overpassQuery": "[out:xml][timeout:60][date:\"2026-12-01T00:00:00Z\"][bbox:49.810,9.755,49.822,9.775];(way[\"highway\"];way[\"building\"];way[\"landuse\"];way[\"natural\"];way[\"waterway\"];node[\"name\"];node[\"amenity\"];);(._;>;);out meta;",
+      "file": "osm_greussenheim.xml",
+      "canonicalSha256": "5256972027cc499d7f702d629eea28874ee80f325ba189522cf540b41c1399f1",
+      "canonicalHash": "sha256 of the sorted lines 'type id version' for every node, way and relation. Overpass backends format the same snapshot differently, so raw bytes are not stable; this is.",
+      "snapshot": "OSM state at 2026-12-01T00:00:00Z (Overpass attic query)",
+      "retrieved": "2026-12-23",
+      "crs": "EPSG:4326",
+      "bounds": { "minLon": 9.755, "minLat": 49.81, "maxLon": 9.775, "maxLat": 49.822 },
+      "license": "ODbL 1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "info": "https://www.openstreetmap.org/copyright"
+    }
+  ]
+}

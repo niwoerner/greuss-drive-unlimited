@@ -1,0 +1,31 @@
+{
+  "note": "Engineering references, pinned by commit. `bun run fetch` checks out the listed paths into .cache/refs/<id> (blobless, sparse). Read them; do not copy them into this repo without following their license (see INDEX.md).",
+  "repos": [
+    {
+      "id": "fuji-drift",
+      "url": "https://github.com/diffusionstudio/fuji-drift",
+      "commit": "43dff10698df63ffdc493991bd97478dec55041d",
+      "committed": "2026-12-22",
+      "license": "MIT (code). Vehicle models, textures and branding need their own rights check.",
+      "paths": ["src", "test", "scripts", "AGENTS.md", "DEVELOPMENT.md", "PRECOMPUTATION.md", "CONCEPT.md", "README.md", "LICENSE", "package.json"]
+    },
+    {
+      "id": "osm2world",
+      "url": "https://github.com/tordanik/OSM2World",
+      "commit": "8a1c17e6a25f5238ca532c9460f69401151b4fd7",
+      "committed": "2026-12",
+      "license": "MIT (LICENSE.txt, checked 2026-12-23)",
+      "paths": ["README.md", "LICENSE.txt", "core/src/main/java/org/osm2world/world/modules/RoadModule.java"],
+      "onDemand": true
+    },
+    {
+      "id": "meshoptimizer",
+      "url": "https://github.com/zeux/meshoptimizer",
+      "commit": "67a14bf4845963b35b67f857234ab3baf62260d9",
+      "committed": "2026-12",
+      "license": "MIT",
+      "paths": ["README.md", "js", "src/simplifier.cpp", "LICENSE.md"],
+      "onDemand": true
+    }
+  ]
+}

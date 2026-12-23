@@ -1,0 +1,11 @@
+services:
+  bench:
+    command: bunx vite --host 0.0.0.0 --port "$PORT" --strictPort
+    portal:
+      url: /?view=aerial
+      title: Benchmark renderer
+      description: Static capture view of the Kirchplatz slice; change ?view= to any id in evals/viewpoints.json. No gameplay.
+    portals:
+      - url: /evals/runs/index.html
+        title: Eval reports
+        description: Baseline vs run comparisons written by bun run evaluate.

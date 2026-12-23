@@ -1,0 +1,13 @@
+{
+  "note": "Fixed camera views on real streets, game coordinates (x east, z south, metres from Kirchplatz). eyeHeight is above DGM1 terrain. heading: degrees clockwise from north. heldOut views are captured and compared but must not be used to tune looks.",
+  "time": "15:00",
+  "viewpoints": [
+    { "id": "kirchplatz", "eye": [22, -34], "eyeHeight": 1.6, "heading": 252, "pitch": 3, "fov": 60, "about": "driver eye on Kirchplatz looking west past the church square" },
+    { "id": "hauptstrasse", "eye": [-24, 81], "eyeHeight": 1.6, "heading": 268, "pitch": 0, "fov": 60, "about": "Hauptstraße looking west out of the centre" },
+    { "id": "wuerzburger-strasse", "eye": [63, 101], "eyeHeight": 1.6, "heading": 79, "pitch": 0, "fov": 60, "about": "Würzburger Straße heading east" },
+    { "id": "birkenfelder-descent", "eye": [2, -95], "eyeHeight": 1.6, "heading": 164, "pitch": -4, "fov": 60, "about": "coming down Birkenfelder Straße into the village" },
+    { "id": "aerial", "eye": [230, 260], "eyeHeight": 170, "lookAt": [0, 0], "fov": 55, "about": "oblique aerial over the slice from the south-east" },
+    { "id": "chase-kirchplatz", "car": [22, -34, 252], "chase": true, "fov": 65, "about": "default chase camera behind the car at Kirchplatz" },
+    { "id": "pfarrgasse", "eye": [-32, -15], "eyeHeight": 1.6, "heading": 269, "pitch": 0, "fov": 60, "heldOut": true, "about": "held out: Pfarrgasse heading west" }
+  ]
+}

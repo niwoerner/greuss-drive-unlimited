@@ -1,0 +1,12 @@
+{
+  "source": "pyproj 3.7.1 (PROJ 9.5.1), Transformer.from_crs(4326, 25832, always_xy=True), computed 2026-12-23",
+  "command": "uvx --with pyproj==3.7.1 python -I -c \"import pyproj; t=pyproj.Transformer.from_crs(4326,25832,always_xy=True); print(t.transform(9.7659738, 49.8157651))\"",
+  "points": [
+    { "name": "village-node (OSM place=village)", "lon": 9.7659738, "lat": 49.8157651, "e": 555104.3214, "n": 5518428.3597 },
+    { "name": "bbox-sw", "lon": 9.755, "lat": 49.81, "e": 554321.3242, "n": 5517779.3939 },
+    { "name": "bbox-ne", "lon": 9.775, "lat": 49.822, "e": 555746.4976, "n": 5519128.2236 },
+    { "name": "bbox-nw", "lon": 9.755, "lat": 49.822, "e": 554307.8923, "n": 5519113.547 },
+    { "name": "bbox-se", "lon": 9.775, "lat": 49.81, "e": 555760.2853, "n": 5517794.0715 },
+    { "name": "kirchplatz (inverse)", "lon": 9.764828, "lat": 49.81478903, "e": 555023, "n": 5518319 }
+  ]
+}

@@ -1,0 +1,281 @@
+{
+  "env": {
+    "worldHash": "9bd4daa4c69eb7cdf9cf2760bf74039cb87091e9a4868f621835e0ec0d64055a",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "chrome": "159.0.8154.112",
+    "viewport": {
+      "width": 960,
+      "height": 540
+    },
+    "commit": "none",
+    "dirty": true
+  },
+  "metrics": {
+    "geo.coord_error_max_m": {
+      "value": 0,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.01,
+      "target": {
+        "max": 0.1
+      }
+    },
+    "geo.building_vertex_error_max_m": {
+      "value": 0,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.05,
+      "target": {
+        "max": 0.05
+      },
+      "note": "Float32 game coords; 99 = no source vertex within 4 m"
+    },
+    "geo.building_alignment_max_m": {
+      "value": 0,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.05,
+      "target": {
+        "max": 0.5
+      }
+    },
+    "geo.building_count": {
+      "value": 977,
+      "unit": "buildings",
+      "better": "none",
+      "tolerance": 0
+    },
+    "geo.building_floating_count": {
+      "value": 0,
+      "unit": "buildings",
+      "better": "lower",
+      "tolerance": 0,
+      "note": "LoD2 ground > 1 m above DGM1 at footprint median"
+    },
+    "geo.building_buried_count": {
+      "value": 210,
+      "unit": "buildings",
+      "better": "lower",
+      "tolerance": 0,
+      "note": "LoD2 ground > 1 m below DGM1 (slopes: uphill side is buried)"
+    },
+    "geo.building_base_gap_median_abs_m": {
+      "value": 0.434,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.05
+    },
+    "geo.terrain_mesh_rms_m": {
+      "value": 0.065,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.01,
+      "target": {
+        "max": 0.25
+      }
+    },
+    "geo.terrain_mesh_max_m": {
+      "value": 1.617,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.1,
+      "note": "max at walls, kerbs and embankments"
+    },
+    "geo.road_centreline_dev_max_m": {
+      "value": 0.001,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.05,
+      "target": {
+        "max": 0.5
+      }
+    },
+    "geo.road_height_error_max_m": {
+      "value": 0.001,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.05,
+      "target": {
+        "max": 0.25
+      }
+    },
+    "geo.road_inside_buildings_m": {
+      "value": 11.126,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 1,
+      "note": "source disagreement to review, not necessarily a bug"
+    },
+    "drive.accel_0_100_s": {
+      "value": 6.925,
+      "unit": "s",
+      "better": "lower",
+      "tolerance": 0.3,
+      "target": {
+        "min": 6,
+        "max": 12
+      },
+      "note": "compact 110 kW hatch: 7-11 s"
+    },
+    "drive.brake_100_0_m": {
+      "value": 39.758,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 1,
+      "target": {
+        "min": 33,
+        "max": 48
+      },
+      "note": "road cars on dry asphalt: about 35-45 m"
+    },
+    "drive.skidpad_lat_g": {
+      "value": 0.559,
+      "unit": "g",
+      "better": "none",
+      "tolerance": 0.05,
+      "target": {
+        "min": 0.3,
+        "max": 0.95
+      }
+    },
+    "drive.skidpad_radius_m": {
+      "value": 40.341,
+      "unit": "m",
+      "better": "none",
+      "tolerance": 2
+    },
+    "drive.skidpad_understeer_ratio": {
+      "value": 1.409,
+      "unit": "x",
+      "better": "none",
+      "tolerance": 0.1,
+      "target": {
+        "min": 1,
+        "max": 2
+      },
+      "note": ">1 = stable understeer; <1 = oversteer/spin"
+    },
+    "drive.coast_birkenfelder_10s_kmh": {
+      "value": 36.212,
+      "unit": "km/h",
+      "better": "none",
+      "tolerance": 2,
+      "note": "gravity only, straight steer"
+    },
+    "drive.coast_birkenfelder_drop_m": {
+      "value": 6.02,
+      "unit": "m",
+      "better": "none",
+      "tolerance": 0.5
+    },
+    "drive.village_loop_finished": {
+      "value": 1,
+      "unit": "bool",
+      "better": "higher",
+      "tolerance": 0,
+      "target": {
+        "min": 1
+      }
+    },
+    "drive.village_loop_time_s": {
+      "value": 85.625,
+      "unit": "s",
+      "better": "lower",
+      "tolerance": 1.5
+    },
+    "drive.village_loop_mean_dev_m": {
+      "value": 0.13,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.15,
+      "target": {
+        "max": 1
+      }
+    },
+    "drive.village_loop_max_dev_m": {
+      "value": 1.109,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0.3,
+      "target": {
+        "max": 2.5
+      },
+      "note": "half a residential lane"
+    },
+    "drive.framerate_position_spread_m": {
+      "value": 0,
+      "unit": "m",
+      "better": "lower",
+      "tolerance": 0,
+      "target": {
+        "max": 0.001
+      }
+    },
+    "drive.framerate_tick_spread": {
+      "value": 0,
+      "unit": "ticks",
+      "better": "lower",
+      "tolerance": 0,
+      "target": {
+        "max": 0
+      }
+    },
+    "perf.draw_calls": {
+      "value": 16,
+      "unit": "calls",
+      "better": "lower",
+      "tolerance": 5,
+      "target": {
+        "max": 500
+      }
+    },
+    "perf.triangles": {
+      "value": 276068,
+      "unit": "tris",
+      "better": "lower",
+      "tolerance": 20000,
+      "note": "chase view, includes shadow pass"
+    },
+    "perf.world_bytes": {
+      "value": 3120081,
+      "unit": "bytes",
+      "better": "lower",
+      "tolerance": 500000,
+      "target": {
+        "max": 50000000
+      }
+    },
+    "perf.frame_ms_p50": {
+      "value": 185.9,
+      "unit": "ms",
+      "better": "lower",
+      "tolerance": 10,
+      "informational": true,
+      "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
+    },
+    "perf.frame_ms_p95": {
+      "value": 207.5,
+      "unit": "ms",
+      "better": "lower",
+      "tolerance": 15,
+      "informational": true,
+      "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
+    },
+    "perf.frame_ms_p99": {
+      "value": 281.4,
+      "unit": "ms",
+      "better": "lower",
+      "tolerance": 20,
+      "informational": true,
+      "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
+    },
+    "perf.load_ms": {
+      "value": 455.011,
+      "unit": "ms",
+      "better": "lower",
+      "tolerance": 2000,
+      "informational": true,
+      "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
+    }
+  }
+}
