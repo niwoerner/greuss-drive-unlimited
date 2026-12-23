@@ -55,20 +55,25 @@ export function steerWheels(car: Car, input: Input, p: CarParams = defaultParams
   const speedRatio = 1 / (1 + (speed/10)**2)
   const change = intent - car.rack
   const returning = intent === 0 || intent*car.rack < 0
-  const rate = returning ? 9 : 2.4 + 2.8*speedRatio
+  // More initial authority at village speeds. Preserve the high-speed
+  // lock limit and unwind promptly before changing steering direction.
+  const agility = 1 / (1 + (speed / 14) ** 4)
+  const rate = returning ? 17 : 2.6 + 2.8*speedRatio + .9*agility
   car.rack = input.digital ? car.rack + clamp(change, -step*rate, step*rate) : intent
-  const limit = Math.min(lock, .034 + .59 / (1 + (speed/7)**2))
-  const target = input.digital ? car.rack*(.56+.44*Math.abs(car.rack))*limit : intent*lock
+  const limit = Math.min(lock, .034 + .59 / (1 + (speed/(7 + 1.4*agility))**2))
+  const target = input.digital ? car.rack*(.66+.34*Math.abs(car.rack))*limit : intent*lock
   const error = target - car.delta
   if (!input.digital) {
     car.wheelRate = 0
     car.delta += clamp(error, -p.steerRate * step, p.steerRate * step)
     return
   }
-  const desired = clamp(error / step, -p.steerRate, p.steerRate)
+  const unwinding = returning || error * car.delta < 0
+  const wheelSpeed = p.steerRate * (car.u < 0 ? 1 : unwinding ? 1.45 : 1.1)
+  const desired = clamp(error / step, -wheelSpeed, wheelSpeed)
   // Limit steering acceleration on digital input. Reduce angular velocity
   // as the remaining travel approaches the stopping distance.
-  const acceleration = 65
+  const acceleration = 62 + 42 * clamp((car.u - 4) / 5, 0, 1)
   const bound = Math.sqrt(2 * acceleration * Math.abs(error))
   // Stop winding on lock when the key is released before the rack catches up.
   const rateTarget = !intent && error*car.delta > 0 ? 0 : clamp(desired, -bound, bound)
@@ -128,21 +133,25 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   // Keep the rear axle tracking through a brake-and-release manoeuvre.
   // Steering angle alone goes to zero before the car stops rotating.
   const turning = input.digital ? clamp((Math.abs(car.v) + Math.abs(car.r) * L) * 2, 0, 1) : 0
-  const brakeF = dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, mu * loadF * (1 - Math.max(.33*demand*demand, .05*turning)))
-  const brakeR = dir * Math.min(brake * p.maxBrakeForce * (1 - p.brakeFront), grip, mu * loadR * (1 - .20*turning))
+  // Keyboard braking assist: extend the longitudinal axis of the tyre
+  // friction ellipse by up to 18%, backing off in a turn to retain steering.
+  // This is a gameplay assist, separate from the analogue car parameters.
+  const assist = input.digital && !throttle ? 1 + .18 * brake * (1 - .5 * turning) : 1
+  const brakeF = assist * dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, mu * loadF * (1 - Math.max(.33*demand*demand, .095*turning)))
+  const brakeR = assist * dir * Math.min(brake * p.maxBrakeForce * (1 - p.brakeFront), grip, mu * loadR * (1 - .31*turning))
   const fxF = -brakeF
   // Retain some lateral bite under full keyboard throttle on lower-grip
   // surfaces. Otherwise a cross slope alone can spin the car on setts.
   const limitR = input.digital && throttle > 0 && !brake ? Math.min(grip, .94 * mu * loadR) : grip
-  const fxR = clamp(driveR - brakeR, -grip, limitR)
+  const fxR = clamp(driveR - brakeR, -grip * assist, limitR * assist)
 
-  // Lateral tire forces inside each axle's friction circle.
+  // Lateral tire forces inside each axle's friction ellipse.
   // Reversing flips the steering contribution. Both axles still oppose sideways motion.
   const speedU = Math.max(1, Math.abs(car.u))
   const slipF = (car.u < 0 ? -car.delta : car.delta) - Math.atan2(car.v + p.cgToFront * car.r, speedU)
   const slipR = -Math.atan2(car.v - p.cgToRear * car.r, speedU)
-  const capF = Math.sqrt(Math.max(0, (mu * loadF) ** 2 - fxF * fxF))
-  const capR = Math.sqrt(Math.max(0, (mu * loadR) ** 2 - fxR * fxR))
+  const capF = Math.sqrt(Math.max(0, (mu * loadF) ** 2 - (fxF / assist) ** 2))
+  const capR = Math.sqrt(Math.max(0, (mu * loadR) ** 2 - (fxR / assist) ** 2))
   const fyF = capF * Math.tanh(p.stiffnessFront * slipF)
   const fyR = capR * Math.tanh(p.stiffnessRear * slipR)
 
@@ -156,9 +165,14 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const accelV = (fxF * sin + fyF * cos + fyR) / p.mass + slopeR
   // Simplified stability assist. A bounded opposing yaw moment damps a
   // spin once yaw exceeds the lateral grip budget, especially on the brakes.
-  const yawLimit = mu*g * (.93 - .30*brake) / Math.max(2, speed)
+  const brakingYaw = input.digital ? .30 + .16 * clamp((speed-28)/10,0,1) : .30
+  const yawLimit = mu*g * (.93 - brakingYaw*brake) / Math.max(2, speed)
   const excess = car.r - clamp(car.r,-yawLimit,yawLimit)
-  const correction = clamp(excess * 13, -1.7, 1.7)
+  // Dampen residual yaw as the player centres the wheel. Stronger while
+  // actively countersteering. The bounded moment only opposes rotation.
+  const damping = input.steer * car.r < 0 ? 10 : input.steer === 0 ? 3 : 0
+  const counter = input.digital && (!brake || input.steer !== 0) ? clamp((car.u - 3) / 5, 0, 1) * damping : 0
+  const correction = clamp(excess * 13 + counter * car.r, -1.7, 1.7)
   const accelR = (p.cgToFront * (fyF * cos + fxF * sin) - p.cgToRear * fyR) / p.yawInertia - correction
 
   // Dynamic model at speed, kinematic rolling near rest where slip angles are ill-defined.

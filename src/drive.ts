@@ -5,6 +5,7 @@ import type { Obstacles } from './sim/obstacles.ts'
 import { impactMotion, type Motion } from './impact.ts'
 import type { RoadSurface } from './sim/roadSurface.ts'
 import { instruments, previewSound } from './motor.ts'
+import { drivingKeys } from './keyboard.ts'
 import { previewPedals } from './pedals.ts'
 import './drive.css'
 import { orbitCamera, type Orbit } from './orbit.ts'
@@ -17,7 +18,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
   const sound = previewSound()
   const motion = impactMotion()
   const start = { ...car }
-  const keys = new Set<string>()
+  const keys = drivingKeys()
   const controls = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyR', 'KeyC', 'KeyT', 'KeyG', 'KeyH']
   const times = ['08:00', '15:00', '19:30', '20:45', '21:30', '22:00']
   let time = new URLSearchParams(location.search).get('time') ?? '15:00'
@@ -75,10 +76,10 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
       time = times[(times.indexOf(time) + 1) % times.length]
       clock.textContent = time
       setTime(time)
-    } else keys.add(e.code)
+    } else keys.press(e.code)
   })
   window.addEventListener('keyup', e => {
-    if (keys.delete(e.code)) dirty = true
+    if (keys.release(e.code)) dirty = true
   })
   window.addEventListener('focus', () => {
     paused = false
@@ -97,13 +98,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     if (paused || !map.panel.hidden) return void requestAnimationFrame(tick)
     const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 0
     previous = now
-    const forward = keys.has('KeyW') || keys.has('ArrowUp')
-    const reverse = keys.has('KeyS') || keys.has('ArrowDown')
-    const steer = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'))
-    const hold = keys.has('Space') || (forward && reverse)
-    const braking = hold || (reverse && car.u > 0.1) || (forward && car.u < -0.1)
-    // Hold on slopes at rest. Limit reverse to about 18 km/h.
-    const accelerating = (forward || reverse) && !hold
+    const { forward, reverse, steer, braking, accelerating } = keys.read(car.u, dt)
     if (accelerating || Math.hypot(car.u, car.v) > 0.1) {
       dirty = true
       const { throttle, brake } = previewPedals(car.u, forward, reverse, braking)

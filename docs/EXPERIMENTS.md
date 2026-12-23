@@ -274,3 +274,7 @@ Flat windows should read as glass with depth from a moving car. Added local wall
 ## 2026-12-23 · street-compacts
 
 Recheck the parked cars against July 2022 street views. Replaced two long bodies with three shorter hatchbacks, moved the dark pair to the south side of Hauptstraße and placed the red one farther down Würzburger Straße. Matched contact shadows and obstacle extents to each mesh. With a 0.75 m taper, all three clear the asphalt by at least 0.26 m and walls by 0.31 m. Six unchanged images, reviewed both changed streets and closer shots. Chase draws 51 → 52, triangles 762,862 → 766,978. SwiftShader median 992 → 1,408 ms with concurrent browser work. Zero gated failures. Keep the more representative scale and arrangement.
+
+## 2026-12-23 · responsive-keys
+
+Test faster keyboard corrections and stops while preserving short taps. Prioritise the newest held steering key, centre faster, damp residual yaw and pause 0.3 s before a continuous S press changes from braking to reverse. Keyboard brake assist extends longitudinal grip up to 18%, less in turns. Flat model at 50 km/h after 0.5 s of prior lock reversed yaw in 258 → 167 ms, 300 ms turn-in 2.25° → 3.12°. Straight 80 km/h stop 25.43 → 22.15 m, 2.30 → 2.01 s. Keyboard tap 0.058 → 0.056 m and turn 0.725 → 0.724 m. Loop still 85.625 s without contacts. 36 tests passed and all eight captures unchanged. Keep for playability. The assisted stopping distances describe game behaviour only.
