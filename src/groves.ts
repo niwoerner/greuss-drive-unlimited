@@ -135,12 +135,13 @@ function canopy(random: () => number) {
       ctx.fill()
     }
     for (const { x, y, depth, size } of sprays.sort((a,b) => b.depth - a.depth)) {
-      const light = 1.12 - .18 * depth + random() * .31 - .0017 * y
+      const light = 1.09 - .19 * depth + random() * .35 - .0016 * y
       for (let j = 0; j < 173; j++) {
         const angle = random() * Math.PI * 2, r = Math.sqrt(random())
         const dx = Math.cos(angle) * r, dy = Math.sin(angle) * r
-        const shade = light * (.71 + random() * .49 - .31 * dy)
-        ctx.fillStyle = `rgb(${91*shade},${114*shade},${63*shade})`
+        const shade = light * (.67 + random() * .57 - .38 * dy)
+        const tip = .5 - .5*dy
+        ctx.fillStyle = `rgb(${(74+25*tip)*shade},${(107+10*tip)*shade},${(81-22*tip)*shade})`
         ctx.beginPath()
         ctx.ellipse(x + size * dx, y + size * dy, 2.18 - .52*r, 1.91 - .72*r, angle, 0, Math.PI * 2)
         ctx.fill()
@@ -196,7 +197,23 @@ export function groves(world: World, roots: number[][]): THREE.Object3D {
   })
   mat.onBeforeCompile = shader => {
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;')
+      // Round each profile towards the viewer. Retain the original outward
+      // normals on the rim, trunk and overhead cap. This avoids a hard split
+      // in lighting along the centre of each pair of crossed crowns.
+      .replace('#include <normal_fragment_begin>', `
+        #include <normal_fragment_begin>
+        normal *= faceDirection;
+        vec2 q = (fract(2.*vMapUv)-vec2(.5,.57))*vec2(2.35,2.55);
+        float bulge = sqrt(max(0.,1.-dot(q,q)));
+        if (vMapUv.x < .5 || vMapUv.y > .5)
+          normal = normalize(normal + axis*bulge*.96);
+      `)
+      .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
+        'vec3 irradiance = dotNL * directLight.color;', `
+        float cosine = dot(geometryNormal,directLight.direction);
+        float scatter = pow(max(0.,-dot(geometryViewDir,directLight.direction)),4.);
+        vec3 through = vec3(1.04,.93,.49)*max(0.,-cosine)*(.17+.46*scatter);
+        vec3 irradiance = (max(0.,(cosine+.21)/1.21) + through)*directLight.color;`))
       // Suppress any paper-thin edge in the crown as it turns away.
       .replace('#include <alphatest_fragment>', `
         vec3 axis = normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));

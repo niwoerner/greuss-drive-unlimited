@@ -289,7 +289,18 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   // Splash follows the pavement. Rough patches retain more moisture after rain.
   float damp = smoothstep(-.15,.42, wash + .55*cloud + .32*runoff - .45*sand);
   float splash = damp * (1. - smoothstep(.04, .48 + .76*damp, grade));
-  vec3 weather = lime * (1. - .32*exp(-max(grade,0.)*6.) - vec3(.21,.23,.26)*splash);
+  // The foot of a wall dries unevenly. Grade follows the terrain, while
+  // capillary moisture rises in the masonry below the rendered finish.
+  float north = .5 - .5*(normalView * mat3(viewMatrix)).z;
+  float wear = smoothstep(.16,.88,.62*style + .38*north + .24*wash);
+  float detail = 1. - smoothstep(.018,.11,max(aa.x,aa.y));
+  float tide = grade - (.09+.35*wear + .39*wash + .23*cloud + .14*runoff + .47*sand);
+  float wet = 1. - smoothstep(-.17,.13,tide);
+  float salts = detail*(1.-smoothstep(.006,.071,abs(tide)))*wear;
+  float contact = exp(-max(grade,0.)*5.7);
+  float grime = (.10+.26*wear)*wet + .29*contact;
+  vec3 weather = lime * (1. - vec3(.21,.23,.26)*splash - vec3(.87,.81,.94)*grime);
+  weather += vec3(.21,.185,.16)*salts;
   wall *= weather;
   if (vFacade.w < -1.5) {
     // One texel per opening, shared with the geometry. Keep the original
@@ -343,10 +354,14 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     vec2 dist = abs(fract(course)-.5)*vec2(.43,.242);
     float gap = 1.-smoothstep(.004,.004+max(aa.x,aa.y),min(dist.x,dist.y));
     vec3 dado = mix(vec3(.146,.119,.099),vec3(.31,.295,.266),period);
-    dado *= lime*(1.-.56*splash);
+    dado *= weather*(1.-.24*splash);
     if (accent<.6) dado *= 1.-.28*gap*fine+.076*grain(floor(course+.5)+id);
     wall = mix(dado,wall,smoothstep(-aa.y,aa.y,baseEdge));
-    wall *= .65+.35*smoothstep(-.018,.043,abs(baseEdge));
+    // A projecting stone cap collects a dirty line under the lip and
+    // catches daylight along its rounded upper arris.
+    float lip = 1.-smoothstep(.012-aa.y,.012+aa.y,abs(baseEdge+.012));
+    wall *= 1.-.41*exp(-abs(baseEdge+.032)*28.)*fine;
+    wall = mix(wall,stone*weather*(1.16+.2*cloud),lip*fine);
 
     if (pitched && vProfile.y > 1.15 && (period < .35 || style > .74)) {
       // Narrow, partially faded timber boarding with a tucked metal apron.
@@ -427,7 +442,7 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     float vents = boxMask(vec2(mod(g.x+.4,.8)-.4,g.y-3.),vec2(.08,.19),aa);
     if (period > .65) vents = boxMask(vec2(abs(g.x)-.87,g.y-3.1),vec2(.32,.43),aa);
     limewash *= 1.-.91*vents*(1.-smoothstep(1.7,1.9,abs(g.x)));
-    return limewash*(.56+.44*smoothstep(0.,.26,edge));
+    return limewash*(.56+.44*smoothstep(0.,.26,edge))*(1.-.68*grime);
   }
   if (width < 2.1 || eave < 2.15) return wall;
 

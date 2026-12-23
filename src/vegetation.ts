@@ -77,18 +77,28 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
           const t = .19 + random() ** .68 * .81
           const length = (tile === 1 ? 11 : 9) + random() * 10
           const width = length * (tile === 2 ? .33 : .49)
-          const light = 108 + t * 57 + random() * 97
+          const light = 99 + t * 66 + random() * 94
           ctx.save()
           ctx.translate(sx + (x-sx)*t, sy + (y-sy)*t)
           ctx.rotate(direction + (j % 2 ? 1 : -1) * (.28 + random() * 1.92))
           for (const sign of [-1, 1]) {
-            const value = Math.floor(light * (sign > 0 ? 1.03 : .76))
-            ctx.fillStyle = `rgb(${value + t * 12},${value},${value + 19 - t*33})`
+            // Young shoots are warmer than mature foliage. Alternate the
+            // bright half of the blade as the petiole rolls along the stem.
+            const bright = (i + j) % 3 === 0 ? sign < 0 : sign > 0
+            const value = Math.floor(light * (bright ? 1.10 : .74))
+            ctx.fillStyle = `rgb(${value + t * 23 - 7},${value},${value + 27 - t*46})`
             ctx.beginPath()
             ctx.moveTo(0, 0)
             ctx.bezierCurveTo(sign*width, -length*.21, sign*width*.51, -length*.75, 0, -length)
             ctx.fill()
           }
+          ctx.strokeStyle = 'rgba(255,244,172,.52)'
+          ctx.lineWidth = .73
+          ctx.beginPath()
+          ctx.moveTo(0,0)
+          ctx.lineTo(0,-length*.83)
+          ctx.stroke()
+          ctx.strokeStyle = '#937951'
           ctx.restore()
         }
       }
@@ -197,7 +207,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     const woodStart = wood.length, leafStart = leaves.length
     const fold = Math.hypot(x - 5, z + 24) < 23
     const width = height * 0.0195
-    const green = new THREE.Color(tint).lerp(new THREE.Color(0x557868), 0.32)
+    const green = new THREE.Color(tint).lerp(new THREE.Color(0x426858), 0.41)
     const fork = root.clone().add(new Vector3(random() * 0.32 - 0.16, (walls.length ? 2.37 : 1.88) + random() * .46, random() * 0.32 - 0.16))
     const rise = height - fork.y + root.y
     const axis = fork.clone().add(new Vector3(random() - 0.5, rise * 0.81, random() - 0.5))
@@ -233,8 +243,12 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
           const size = Math.min(1.04, radius * (.30 + random() * .14))
           // Interior shoots see less sky. Keep their colour cooler than the outer tips.
           const exposure = Math.min(1, base.distanceTo(crown) / radius * 0.72 + level * 0.5)
-          const c = green.clone().lerp(new THREE.Color(0x4c6a51), (1 - exposure) * 0.65)
-          c.multiplyScalar((0.78 + exposure * 0.52) * (0.76 + random() * 0.58))
+          const c = green.clone().lerp(new THREE.Color(0x375c4b), (1 - exposure) * 0.72)
+          // Clusters ripen together, leaving patches of young yellow-green
+          // tips rather than a constant wash of lime across the silhouette.
+          const flush = .5 + .5*Math.sin(3.1*angle + j*1.72 + x)
+          c.lerp(new THREE.Color(0xabb755), .29 * exposure * flush)
+          c.multiplyScalar((.66 + exposure * .63) * (.79 + random() * .52))
           const outside = base.clone().addScaledVector(direction, size * .45).sub(crown).normalize()
           outside.y += .43
           spray(base, direction, size, c, outside.normalize(), false, fold)
@@ -442,7 +456,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
             diffuseColor.a *= smoothstep(0.14, 0.52, facing);`)
           .replace('#include <lights_fragment_end>', `
             #include <lights_fragment_end>
-            reflectedLight.indirectDiffuse *= 1.24;`)
+            reflectedLight.indirectDiffuse *= vec3(1.13,1.21,1.29);`)
           // Transmitted sunlight through the back of a leaf is warm, strongest
           // towards the sun, and attenuated by the same shadows as direct light.
           .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
@@ -451,7 +465,11 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
             float back = max(0., -cosine);
             float wrapped = max(0., (cosine+.4)/1.4);
             float through = pow(max(0., -dot(geometryViewDir, directLight.direction)), 4.);
-            vec3 tint = vec3(1., .91, .48) * back * (.26 + .56 * through);
+            // Soft reflected sky on the waxy outer surface, warm transmitted
+            // light on the underside. Both vanish in direct shadow.
+            float sheen = pow(max(0.,dot(reflect(-directLight.direction,geometryNormal),geometryViewDir)),9.);
+            vec3 tint = vec3(1.16, .94, .46) * back * (.38 + .82 * through)
+                       + vec3(.21,.18,.31) * sheen * max(cosine,0.);
             vec3 irradiance = (wrapped + tint) * directLight.color;`))
       }
     } else {

@@ -278,3 +278,7 @@ Recheck the parked cars against July 2022 street views. Replaced two long bodies
 ## 2026-12-23 · responsive-keys
 
 Test faster keyboard corrections and stops while preserving short taps. Prioritise the newest held steering key, centre faster, damp residual yaw and pause 0.3 s before a continuous S press changes from braking to reverse. Keyboard brake assist extends longitudinal grip up to 18%, less in turns. Flat model at 50 km/h after 0.5 s of prior lock reversed yaw in 258 → 167 ms, 300 ms turn-in 2.25° → 3.12°. Straight 80 km/h stop 25.43 → 22.15 m, 2.30 → 2.01 s. Keyboard tap 0.058 → 0.056 m and turn 0.725 → 0.724 m. Loop still 85.625 s without contacts. 36 tests passed and all eight captures unchanged. Keep for playability. The assisted stopping distances describe game behaviour only.
+
+## 2026-12-23 · village-materials
+
+Test richer material variation at fixed geometry cost. Add damp and mineral weathering at masonry bases, veins and backlighting on leaves and rounded shading on distant trees. Reviewed all captures and nine plant pairs. Kirchplatz and Birkenfelder changed above the review threshold. Chase stayed at 52 calls and 766,978 triangles. SwiftShader median 1,019 → 1,871 ms under simultaneous Chrome runs. No hardware inference. Keep for the visible detail, zero gated failures.
