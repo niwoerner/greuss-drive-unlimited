@@ -230,15 +230,18 @@ export function streetFurniture({ field }: World, terrain: ReturnType<typeof ter
     face(color, b, grain, rectangle)
     face(color, a.reverse(), grain, rectangle)
   }
-  function tube(color: number, bottom: number, top: number, r: number, r2 = r, n = 6) {
+  function tube(color: number, bottom: number, top: number, r: number, r2 = r, n = 6, cap = false) {
     const ring = (radius: number, h: number): Point[] => Array.from({ length: n }, (_, j) => {
       const t = 2 * Math.PI * j / n
       return [radius * Math.sin(t), h, radius * Math.cos(t)]
     })
-    join(ring(r, bottom), ring(r2, top), color)
+    const upper = ring(r2, top)
+    join(ring(r, bottom), upper, color)
+    if (cap) face(color, upper)
   }
   function pole(top: number) {
-    tube(zinc, -0.07, top, 0.035, 0.035, 5)
+    tube(zinc, 0.2, top - 0.024, 0.035, 0.035, 5)
+    tube(iron, top - 0.024, top, 0.035, 0.031, 5, true)
     tube(edge, -0.25, 0.17, 0.089, 0.069, 5)
     tube(0x747d7c, 0.17, 0.2, 0.069, 0.035, 5)
   }
@@ -256,8 +259,24 @@ export function streetFurniture({ field }: World, terrain: ReturnType<typeof ter
     const a = layer(reverse ? -0.055 : 0.034), b = layer(0.055)
     join(a, b, edge)
     face(0xffffff, b, key, shape)
-    face(reverse ? 0xffffff : 0xa2a39f, a.reverse(), reverse, shape.map(([u, v]): Pair => [1 - u, v]).reverse())
-    if (!reverse) for (const side of [-1, 1]) box(edge, 0, h + height * 0.18 * side, 0.012, w * 0.4, 0.03, 0.056)
+    if (reverse) {
+      face(0xffffff, a.reverse(), reverse, shape.map(([u, v]): Pair => [1 - u, v]).reverse())
+      // Socket under the double-sided casing, including the stop roundel.
+      const base = h - height / 2
+      tube(edge, base - 0.044, base + 0.012, 0.035, 0.052, 5)
+      return
+    }
+    // Turn the rim inward over a recessed galvanized sheet. Match the return
+    // to the outline so it stays inside the yield and priority sign corners.
+    const inset = shape.map(([u, v]): Point => [(u - 0.5) * (w - 0.032), h + (v - 0.5) * (height - 0.032), 0.04])
+    join(inset, a, 0xbfc4c1)
+    face(0x909795, inset.reverse())
+    for (const side of [-1, 1]) {
+      const rail = h + height * 0.18 * side
+      // Shallow cross rail and a strap around the back of the post.
+      box(0xb4bab7, 0, rail, 0.025, w * (shape === triangle ? 0.26 : 0.48), 0.038, 0.034)
+      tube(edge, rail - 0.014, rail + 0.014, 0.042)
+    }
   }
 
   // OSM traffic_sign nodes on road centrelines. Respect signed way direction,
@@ -336,16 +355,27 @@ export function streetFurniture({ field }: World, terrain: ReturnType<typeof ter
   // support and the shelter footings below the visible surface.
   function bench(sheltered = false) {
     const v = sheltered ? -0.17 : 0
+    // Seat rails carry all four boards and meet the uprights at the rear.
     for (const u of [-0.71, 0.71]) {
-      box(iron, u, 0.08, v, 0.085, 0.72, 0.3)
+      // A level seat on unequal legs. Measure each plinth independently.
+      let base = 0
+      if (!sheltered) {
+        base = ground(x + u * c, z - u * s) - y + 0.096
+        box(0x8c867c, u, base - 0.26, 0, 0.23, 0.52, 0.47)
+      }
+      box(0x293535, u, base + 0.013, v, 0.15, 0.03, 0.36)
+      box(iron, u, (base + 0.4) / 2, v, 0.085, 0.4 - base, 0.11)
+      box(iron, u, 0.415, v, 0.074, 0.046, 0.414)
       box(iron, u, 0.66, v - 0.214, 0.065, 0.57, 0.064)
     }
-    for (let i = 0; i < 4; i++) box(i % 2 ? 0x855338 : 0x77452c, 0, 0.46, v + 0.12 * i - 0.18, 1.87, 0.045, 0.105)
-    for (const h of [0.68, 0.85]) box(0x805034, 0, h, v - 0.163, 1.87, 0.14, 0.04, 'oak1')
+    const timber = [0x996748, 0x895737, 0x94613e, 0xa37250]
+    for (let i = 0; i < timber.length; i++)
+      box(timber[i], 0, 0.46, v + 0.12 * i - 0.18, 1.87, 0.045, 0.105, 'oak' + (i % 3))
+    box(timber[1], 0, 0.68, v - 0.163, 1.87, 0.14, 0.04, 'oak1')
+    box(timber[3], 0, 0.85, v - 0.163, 1.87, 0.14, 0.04, 'oak2')
   }
   for (const [a, b, h] of benches) { // 461961737 and 441309576
     site(a, b, h)
-    for (const u of [-0.71, 0.71]) box(0x8c867c, u, -0.164, 0, 0.23, 0.52, 0.47)
     bench()
   }
   // The mapped platforms have shelter=yes. Keep the rear slats and overhang
@@ -398,8 +428,11 @@ export function streetFurniture({ field }: World, terrain: ReturnType<typeof ter
     [-129.36, -64.84, 165],
   ]) {
     site(a, b, bearing)
-    tube(iron, -0.22, 0.63, 0.123, 0.085, 5)
-    tube(zinc, 0.59, 6.18, 0.085, 0.045, 5)
+    // Dark ground sleeve, bevel and cast socket inside the original footprint.
+    tube(0x262e30, -0.22, 0.175, 0.123, 0.123, 5)
+    tube(edge, 0.175, 0.202, 0.123, 0.1, 5)
+    tube(iron, 0.202, 0.63, 0.1, 0.085, 5)
+    tube(zinc, 0.63, 6.18, 0.085, 0.045, 5)
     const bend = (t: number): Point[] => Array.from({ length: 5 }, (_, i) => {
       const angle = 2 * Math.PI * i / 5, r = 0.045 * Math.cos(angle)
       return [0.045 * Math.sin(angle), 6.18 + (0.44 - r) * Math.sin(t), 0.44 - (0.44 - r) * Math.cos(t)]
