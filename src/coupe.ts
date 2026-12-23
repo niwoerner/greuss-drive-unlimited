@@ -255,6 +255,7 @@ function details(paint: Part, trim: Part, metal: Part, lamp: Part) {
   }), 0x17191c)
 
   // Tail lamps: fluted red lens, a brighter light guide around it, clear reversing lens inboard.
+  const brakeStart = lamp.position.length / 3
   const lens = [2.60, 2.50, 2.40, 2.30, 2.20, 2.10, 2.0, 1.87, 1.74, 1.61, 1.48]
   grid(lamp, 10, 2, (i, j) => {
     const vertex = at(body, ...around(lens[i], lerp(.672, .783, j / 2)), j === 1 ? .020 : .015)
@@ -266,11 +267,16 @@ function details(paint: Part, trim: Part, metal: Part, lamp: Part) {
   const guide: [number, number][] = [2.56, 2.36, 2.16, 1.98, 1.78, 1.55].map((u) => around(u, .767))
   for (const u of [1.55, 1.78, 1.98, 2.16, 2.36, 2.56]) guide.push(around(u, .688))
   guide.push(guide[0])
+  const guideStart = lamp.position.length / 3
   ribbon(lamp, body, guide, .013, .023, 0xff2a20)
+  const guideEnd = lamp.position.length / 3
+  const reverseStart = metal.position.length / 3
   grid(metal, 2, 1, (i, j) => at(body, ...around(lerp(2.32, 2.16, i / 2), lerp(.704, .751, j)), .025), 0xe8ecee)
+  const reverseEnd = metal.position.length / 3
   grid(lamp, 2, 1, (i, j) => at(body, ...around(lerp(1.98, 1.76, i / 2), lerp(.704, .751, j)), .025), 0xe85a08)
   for (const u of [2.44, 2.34, 2.14, 2.02, 1.72]) ribbon(trim, body, [around(u, .696), around(u, .759)], .007, .026, 0x140203)
   grid(lamp, 2, 1, (i, j) => at(body, ...around(lerp(2.02, 1.7, i / 2), lerp(.425, .447, j)), .006), 0xa00a0c)
+  const centreStart = lamp.position.length / 3
   grid(lamp, 2, 1, (i, j) => at(body, ...around(lerp(3, 2.78, i / 2), lerp(.842, .853, j)), .008), 0x9c0709)
   // Headlamps with two projectors each.
   const front = [-2.45, -2.25, -2.05, -1.8, -1.55, -1.3]
@@ -329,6 +335,7 @@ function details(paint: Part, trim: Part, metal: Part, lamp: Part) {
       from = to
     }
   }
+  return { brakeStart, guideStart, guideEnd, centreStart, reverseStart, reverseEnd }
 }
 
 export const wheelAxles = [
@@ -369,7 +376,7 @@ export function carObject() {
   const [paint, glass, trim, metal, lamp] = Array.from({ length: 5 }, (): Part => ({ position: [], normal: [], color: [], index: [] }))
   shell(paint, trim)
   glazing(glass, trim, metal)
-  details(paint, trim, metal, lamp)
+  const lenses = details(paint, trim, metal, lamp)
   // Wheels are appended to the existing material batches. The preview can
   // animate just this suffix without splitting the meshes or adding draws.
   const wheelStart = new Map([trim, metal].map(part => [part, part.position.length / 3]))
@@ -393,6 +400,7 @@ export function carObject() {
     mesh.castShadow = mesh.receiveShadow = true
     car.add(mesh)
   }
+  car.userData.lenses = lenses
   car.name = 'car'
   return car
 }

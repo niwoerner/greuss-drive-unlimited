@@ -11,7 +11,7 @@ export function driveMap(world: World, car: Car, relocate: (x: number, z: number
   panel.style.cssText = 'position:fixed;inset:0;background:#101b20;color:white;text-align:center;font:14px system-ui'
   panel.innerHTML = `<header style="height:64px;display:grid;align-content:center">
     <b style="font-size:20px">Greußenheim</b>
-    <span>Pick a road to drive · M / Esc to return</span></header>
+    <span>Pick a road · Shift-click to face the other way · M / Esc to return</span></header>
     <canvas aria-label="North-up road map" style="margin:auto;cursor:crosshair;max-width:100%;max-height:calc(100% - 115px)"></canvas>
     <div style="padding-top:6px"></div>`
   document.body.append(panel)
@@ -28,7 +28,8 @@ export function driveMap(world: World, car: Car, relocate: (x: number, z: number
     for (const [x,,z] of points) paths.lineTo(x,z)
   }
 
-  function draw() {
+  type Destination = { x: number, z: number, heading: number, name?: string, points: number[][] }
+  function draw(target?: Destination) {
     ctx.drawImage(world.orthophoto.image as HTMLImageElement, west, north, cols, rows)
     ctx.fillStyle = '#081e3180'
     ctx.fillRect(west,north,cols,rows)
@@ -39,28 +40,44 @@ export function driveMap(world: World, car: Car, relocate: (x: number, z: number
     ctx.strokeStyle = '#fff3d4d9'
     ctx.lineWidth = 2.4
     ctx.stroke(paths)
+    if (target) {
+      ctx.strokeStyle = '#ffae45'
+      ctx.lineWidth = 4
+      for (const { name, points } of roads) {
+        if (points !== target.points && (!name || name !== target.name)) continue
+        ctx.beginPath()
+        for (const [x,,z] of points) ctx.lineTo(x,z)
+        ctx.stroke()
+      }
+    }
+    marker(car, '#ff602d')
+    if (target) marker(target, '#166d91')
+    label.textContent = target ? target.name || 'Village road' : '↑ N   ·   700 × 600 m'
+  }
+  function marker(p: Pick<Car, 'x' | 'z' | 'heading'>, color: string) {
     ctx.save()
-    ctx.translate(car.x,car.z)
-    ctx.rotate(car.heading)
+    ctx.translate(p.x,p.z)
+    ctx.rotate(p.heading)
+    ctx.lineWidth = 2.4
     ctx.beginPath()
     ctx.moveTo(0,-14)
     ctx.lineTo(9,10)
     ctx.lineTo(0,6)
     ctx.lineTo(-9,10)
     ctx.closePath()
-    ctx.fillStyle = '#ff602d'
+    ctx.fillStyle = color
     ctx.fill()
     ctx.strokeStyle = 'white'
     ctx.stroke()
     ctx.restore()
-    label.textContent = '↑ N   ·   700 × 600 m'
   }
-  function pick(e: MouseEvent) {
+  let pointer: MouseEvent | undefined
+  function pick(e: MouseEvent, reverse = e.shiftKey) {
     const rect = canvas.getBoundingClientRect()
     const x = west + cols * (e.clientX-rect.left)/rect.width
     const z = north + rows * (e.clientY-rect.top)/rect.height
     let best = Math.max(9, 12 * cols / rect.width)
-    let hit
+    let hit: Destination | undefined
     for (const { points, name } of roads) {
       for (let i = 1; i < points.length; i++) {
         const [ax,,az] = points[i-1], [bx,,bz] = points[i]
@@ -71,14 +88,26 @@ export function driveMap(world: World, car: Car, relocate: (x: number, z: number
         if (distance >= best || !(dx || dz)) continue
         best = distance
         const outward = (Math.abs(px) > cols/2-12 && px*dx > 0) || (Math.abs(pz) > rows/2-12 && pz*dz > 0)
-        hit = { x:px, z:pz, heading:Math.atan2(dx,-dz) + (outward ? Math.PI : 0), name }
+        hit = { x:px, z:pz, heading:Math.atan2(dx,-dz) + (outward !== reverse ? Math.PI : 0), name, points }
       }
     }
-    label.textContent = hit ? hit.name || 'Village road' : 'Choose a highlighted road'
+    draw(hit)
     canvas.style.cursor = hit ? 'pointer' : 'crosshair'
     return hit
   }
-  canvas.onmousemove = pick
+  canvas.onmousemove = e => {
+    pointer = e
+    pick(e)
+  }
+  canvas.onmouseleave = () => {
+    pointer = undefined
+    draw()
+  }
+  function updateDirection(e: KeyboardEvent) {
+    if (!panel.hidden && pointer && e.key === 'Shift' && !e.repeat) pick(pointer, e.shiftKey)
+  }
+  window.addEventListener('keydown', updateDirection)
+  window.addEventListener('keyup', updateDirection)
   canvas.onclick = e => {
     const hit = pick(e)
     if (hit) relocate(hit.x, hit.z, hit.heading)

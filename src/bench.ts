@@ -272,16 +272,20 @@ if (!params.has('drive')) {
   const ride = createRide()
   const { createWheelMotion } = await import('./wheelMotion.ts')
   const wheels = createWheelMotion(carMesh)
+  const { createLamps } = await import('./lamps.ts')
+  const lamps = createLamps(carMesh)
   if (hdr && !params.has('noTemporal')) {
     const { temporalResolve } = await import('./temporal.ts')
     temporal = temporalResolve(camera, finish)
   }
   setView('chase-kirchplatz')
-  drive(car, world, setTime, (firstPerson, dt) => {
+  drive(car, world, setTime, (firstPerson, dt, braking) => {
     placeCarMesh()
     ride(car, carMesh, dt)
     wheels(car, dt)
-    if (!car.ticks || carMesh.visible === firstPerson) temporal?.reset()
+    lamps(car, braking)
+    // A stationary car may only draw once after a brake light transition.
+    if (!car.ticks || Math.abs(car.u) < .1 || carMesh.visible === firstPerson) temporal?.reset()
     carMesh.visible = !firstPerson
     if (firstPerson) {
       camera.position.set(car.x, carMesh.position.y + 1.55, car.z)

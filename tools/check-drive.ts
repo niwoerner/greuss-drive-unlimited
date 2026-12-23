@@ -23,9 +23,16 @@ try {
     await map.waitFor()
     const box = (await map.boundingBox())!
     // Near the Hauptstraße evaluation camera on this 700 by 600 m slice.
-    await page.mouse.click(box.x + box.width * 324 / 700, box.y + box.height * 382 / 600)
-    await map.waitFor({ state: 'hidden' })
+    const x = box.x + box.width * 324 / 700, y = box.y + box.height * 382 / 600
+    await page.mouse.move(x, y)
     assert.equal(await page.locator('section div').textContent(), 'Hauptstraße')
+    const forward = await map.screenshot()
+    await page.keyboard.down('Shift')
+    assert.ok(!forward.equals(await map.screenshot()), 'Shift should reverse the preview arrow')
+    await page.keyboard.up('Shift')
+    assert.ok(forward.equals(await map.screenshot()), 'Releasing Shift should restore the arrow')
+    await page.mouse.click(x, y)
+    await map.waitFor({ state: 'hidden' })
     await page.waitForSelector('body[data-ready="1"]')
     const key = page.keyboard
     const waitSpeed = (target: number) => page.waitForFunction(n => {

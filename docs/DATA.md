@@ -39,6 +39,12 @@ The July 2022 [Hauptstraße views](https://www.google.com/maps/@?api=1&map_actio
 - `geo.road_inside_buildings_m`: about 11 m of drivable OSM centreline runs through LoD2 footprints (passages, misaligned ways). Review before adding building collisions.
 - `geo.terrain_mesh_max_m` reaches about 1.6 m at walls and embankments, where 2 m decimation cuts corners.
 
+## Visual estimates
+
+- The compiler rasterizes LoD2 roofs over DGM1 and integrates 32 horizons at each ground sample. `skylight.bin` contains one byte of sky visibility per metre. The warm diffuse fill is an approximation.
+- Trees outside the detailed centre are inferred from green contrast in the compiled aerial photo, with clearance against mapped roads and roofs. These are candidate canopies, not surveyed trees. Gardens, parked cars, projecting eaves and procedural window details are illustrative.
+- The hills and fields beyond the slice are procedural scenery. They meet the rendered terrain boundary but do not extend the geographic data or driving surface.
+
 ## Adding data
 
 Add the entry to `data/sources.json` (url, sha256 or canonical hash, bytes, CRS, bounds, license, attribution, retrieved date), fetch it, use it in the compiler and add a geography metric that would catch a misplacement. Large files never go into Git. The next useful datasets:

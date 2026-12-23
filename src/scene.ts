@@ -5,6 +5,8 @@ import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
 import { churchGrounds } from './churchGrounds.ts'
 import { parkedCar } from './parked.ts'
+import { eaves } from './eaves.ts'
+import { groves } from './groves.ts'
 import { horizon } from './horizon.ts'
 import { applySkylight } from './skylight.ts'
 import { carObject } from './coupe.ts'
@@ -297,7 +299,7 @@ export function buildScene(world: World) {
   scene.add(hauptstrasseDetails(world.field))
   scene.add(terrain, buildingsObject(world), churchObject(), churchGrounds(world.field, terrain.geometry))
   const backdrop = horizon(world)
-  scene.add(backdrop)
+  scene.add(backdrop, eaves(world), groves(world))
   const car = carObject()
   scene.add(car)
   return { scene, sun, fill, backdrop, car, footprint, mesh }

@@ -3,7 +3,7 @@ import { advance, createCar, type Car } from './sim/car.ts'
 import type { World } from './scene.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number) => void) {
+export function drive(car: Car, world: World, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean) => void) {
   const { field } = world
   const start = { ...car }
   const keys = new Set<string>()
@@ -18,7 +18,7 @@ export function drive(car: Car, world: World, setTime: (time: string) => void, d
   hud.append(speed, '  ·  WASD / ↑←↓→   ·   Space brake   ·   C camera   ·   R reset   ·   M map   ·   T ', clock)
   document.body.append(hud)
 
-  let firstPerson = true
+  let firstPerson = !new URLSearchParams(location.search).has('chase')
   let carry = 0
   let previous = 0
   let dirty = true
@@ -35,6 +35,7 @@ export function drive(car: Car, world: World, setTime: (time: string) => void, d
   })
   function toggleMap() {
     keys.clear()
+    dirty = true
     previous = 0
     map.panel.hidden = !map.panel.hidden
     if (!map.panel.hidden) map.draw()
@@ -54,14 +55,23 @@ export function drive(car: Car, world: World, setTime: (time: string) => void, d
       setTime(time)
     } else keys.add(e.code)
   })
-  window.addEventListener('keyup', e => keys.delete(e.code))
+  window.addEventListener('keyup', e => {
+    if (keys.delete(e.code)) dirty = true
+  })
+  let paused = false
+  window.addEventListener('focus', () => {
+    paused = false
+    previous = 0
+  })
   window.addEventListener('blur', () => {
+    paused = true
     keys.clear()
+    dirty = true
     previous = 0
   })
 
   function tick(now: number) {
-    if (!map.panel.hidden) return void requestAnimationFrame(tick)
+    if (paused || !map.panel.hidden) return void requestAnimationFrame(tick)
     const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 0
     previous = now
     const forward = keys.has('KeyW') || keys.has('ArrowUp')
@@ -82,7 +92,7 @@ export function drive(car: Car, world: World, setTime: (time: string) => void, d
     if (car.x < x0 || car.x >= x0 + cols || car.z < z0 || car.z >= z0 + rows) reset()
     if (dirty) {
       speed.textContent = Math.round(Math.hypot(car.u, car.v) * 3.6) + ' km/h'
-      draw(firstPerson, dt)
+      draw(firstPerson, dt, braking)
       dirty = false
     }
     requestAnimationFrame(tick)

@@ -2,6 +2,14 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: outer tree cover and eaves (`canopies`)
+
+**Kept.** Exposed terrain and roofs with no overhang made the village edge look flat. Estimated 650 tree locations from the aerial photo outside the detailed centre, excluding roads and roof bounds. Three intersecting cutouts per site keep the distant canopy light but can look flat up close. Extended 560 perimeter segments on 77 buildings, with shadow-casting soffits and fascia.
+
+Versus 8bda5e7, aerial changed 2.660%, Hauptstraße 0.170%, Würzburger Straße 0.155%. Draws 37 → 41, triangles 741,369 → 758,129, world bytes unchanged at 5,096,313. Concurrent SwiftShader run p50 633.3 → 829 ms, p95 774.3 → 1412.1 ms, load 19.78 → 22.14 s. No gated regressions. Real GPU performance remains unmeasured.
+
+In the preview, hover highlights the street and heading, Shift-click reverses the selected direction and `?drive&chase` starts behind the car. Added emissive lamp masks to the existing coupé batches. Chrome at 19:30 showed red brake and white reverse lamps. The stationary view before braking and after release was byte-identical. The preview smoke test passed after moving the street label assertion before map dismissal. It verified that pressing Shift at a fixed cursor position changed the heading arrow and releasing it restored the original map pixels. The preview pauses on blur and discards temporal history at rest to avoid stale brake illumination.
+
 ## 2026-12-23: parked hatchbacks (`parked`)
 
 **Kept.** Comparing [Hauptstraße in Street View](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.8140909,9.7644925&heading=268) with our empty street suggested adding parked cars for scale. Used an original hatchback in two colours, with tyre heights from the mesh and projected contact shade. The sites are estimates chosen from OSM road widths, LoD2 clearances and our own planting. No Google imagery in the world. The nearer car is partly cropped by the Hauptstraße camera.
