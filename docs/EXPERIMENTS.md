@@ -245,6 +245,14 @@ Hypothesis — material transitions on country roads are lost under the paving o
 
 ## 2026-12-23 · dusk-drive
 
-Hypothesis — at dusk, 25 unlit fixtures make the street look empty. Added a 700×600 local light field screened by roofs and retaining walls. At dusk a glow batch adds 50 triangles and one draw. Checked evening and morning transitions and 83,136 interior cells without light leaks. Daylight remains at 51 draws and 762,862 triangles. Seven fixed PNGs identical. The aerial differs in 11 channel samples, at most 9/255, with no flagged visual difference.
+Hypothesis — at dusk, 25 unlit fixtures make the street look empty. Added a 700×600 local light field screened by LoD2 building walls and church retaining walls. At dusk a glow batch adds 50 triangles and one draw per rendered view. Checked evening and morning transitions and 83,136 interior grid samples with zero stored light. Daylight remains at 51 draws and 762,862 triangles. Seven fixed PNGs identical. The aerial differs in 11 channel samples, at most 9/255, with no flagged visual difference.
 
 A single bounded batch adds tyre traces at high brake demand or slip and impact dust above 3.2 m/s. Nine quads at the tested impact and zero after settling. Holding reverse through the old speed limiter gave 15 braking pulses on Bergstraße at 10 Hz. Proportional braking reduced this to zero, worst speed change 0.714 → 0.020 m/s. Adjusted short chase arms and checked 5,462 directions, 23 clipped → zero. Keep. The initial start filter uses the heightfield, which can differ from the displayed wheel fit on steep banks.
+
+## 2026-12-23 · final-village
+
+Hypothesis — cross slopes and downhill wall contacts need a traction reserve. Reduce keyboard drive at the rear tyre limit and allow extra reverse torque for hill starts within available grip. On Kirchplatz, unsteered yaw over 3.2 s fell from 59° to 1.6°. At the 18% wall approach the car backed 3.306 m in three seconds instead of moving less than a millimetre. Opposing keys now hold the brakes. No penetration in 4,536 steering and recovery runs. All 21 tests pass.
+
+Check map selections at the final heading on rendered triangles and allow 1.5 m of pull-away space. The full evaluation passed with eight identical PNGs, 51 draws and 762,862 triangles. SwiftShader median frame time 771.9 → 963 ms with concurrent browser tests. After that capture, added preview-only bank clearance beyond the bumpers and expanded the minimum map search from 9 to 12 m. Checks on 109,588 clicks return 68 misses → zero, with a longest snap of 10.937 m. Geography and driving checks repeated with bank-spawn. Keep. The underlying map and terrain can still disagree when driving across a retaining bank.
+
+Compared to 415515d at the start of this work, the daylight chase frame changed from 41 to 51 draws and 758,129 to 762,862 triangles. The additional ten draws exceed the single-step tolerance across the full sequence. No thresholds changed. Frame costs are software measurements only.

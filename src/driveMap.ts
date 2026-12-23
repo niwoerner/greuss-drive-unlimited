@@ -3,7 +3,7 @@ import type { Obstacles } from './sim/obstacles.ts'
 import type { Car } from './sim/car.ts'
 
 // The orthophoto and OSM points already share the same north-up metre grid.
-export function driveMap(world: World, car: Car, solids: Obstacles, relocate: (x: number, z: number, heading: number) => void) {
+export function driveMap(world: World, car: Car, solids: Obstacles, ground: (x: number, z: number) => number, relocate: (x: number, z: number, heading: number) => void) {
   const { cols, rows, x0, z0 } = world.field.info
   const west = x0 - .5, north = z0 - .5
   const roads = world.roads.filter(r => ['secondary','tertiary','residential','living_street','unclassified'].includes(r.highway))
@@ -77,7 +77,7 @@ export function driveMap(world: World, car: Car, solids: Obstacles, relocate: (x
     const rect = canvas.getBoundingClientRect()
     const x = west + cols * (e.clientX-rect.left)/rect.width
     const z = north + rows * (e.clientY-rect.top)/rect.height
-    let best = Math.max(9, 12 * cols / rect.width)
+    let best = Math.max(12, 12 * cols / rect.width)
     let hit: Destination | undefined
     for (const { points, name } of roads) {
       for (let i = 1; i < points.length; i++) {
@@ -89,17 +89,22 @@ export function driveMap(world: World, car: Car, solids: Obstacles, relocate: (x
         if (distance >= best || !(dx || dz)) continue
         // Some OSM lines cross solid LoD2 footprints. Prefer an adjacent
         // clear point within picking range, never spawn through a wall.
-        const heading = Math.atan2(dx,-dz)
+        const outward = (Math.abs(px) > cols/2-12 && px*dx > 0) || (Math.abs(pz) > rows/2-12 && pz*dz > 0)
+        const heading = Math.atan2(dx,-dz) + (outward !== reverse ? Math.PI : 0)
         if (solids.blocked(px,pz,heading)) continue
         // At some retaining walls the mapped line crosses a steep DGM bank.
-        // Prefer a nearby level segment over placing the wheels on the bank.
+        // Match the visible wheels' four contact points on the rendered mesh.
         const c = Math.cos(heading), s = Math.sin(heading)
-        const height = (u: number, v: number) => world.field.sample(px+u*c-v*s, pz+u*s+v*c)
+        if (solids.blocked(px+1.5*s,pz-1.5*c,heading)) continue
+        const height = (u: number, v: number) => ground(px+u*c-v*s, pz+u*s+v*c)
         if (Math.abs(height(-.79,-1.2)-height(.79,-1.2)) > .42 ||
             Math.abs(height(-.79,1.4)-height(.79,1.4)) > .42) continue
+        // Avoid a bank blocking the chase camera or the road ahead.
+        // Compare the centre to one metre beyond each bumper.
+        const level = height(0,0)
+        if (Math.abs(height(0,-3.2)-level) > .85 || Math.abs(height(0,3.2)-level) > .85) continue
         best = distance
-        const outward = (Math.abs(px) > cols/2-12 && px*dx > 0) || (Math.abs(pz) > rows/2-12 && pz*dz > 0)
-        hit = { x:px, z:pz, heading:heading + (outward !== reverse ? Math.PI : 0), name, points }
+        hit = { x:px, z:pz, heading, name, points }
       }
     }
     draw(hit)

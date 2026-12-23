@@ -11,7 +11,7 @@ import { orbitCamera, type Orbit } from './orbit.ts'
 import { driveHud } from './driveHud.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion, view: Orbit) => void) {
+export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, ground: (x: number, z: number) => number, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion, view: Orbit) => void) {
   const { field } = world
   const engine = instruments()
   const sound = previewSound()
@@ -42,7 +42,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     reset()
     previous = 0
   }
-  const map = driveMap(world, car, solids, (x, z, heading) => {
+  const map = driveMap(world, car, solids, ground, (x, z, heading) => {
     spawn(x, z, heading)
     toggleMap()
   })
@@ -98,9 +98,10 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     const forward = keys.has('KeyW') || keys.has('ArrowUp')
     const reverse = keys.has('KeyS') || keys.has('ArrowDown')
     const steer = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'))
-    const braking = keys.has('Space') || (reverse && car.u > 0.1) || (forward && car.u < -0.1)
+    const hold = keys.has('Space') || (forward && reverse)
+    const braking = hold || (reverse && car.u > 0.1) || (forward && car.u < -0.1)
     // Hold on slopes at rest. Limit reverse to about 18 km/h.
-    const accelerating = (forward || reverse) && !keys.has('Space')
+    const accelerating = (forward || reverse) && !hold
     if (accelerating || Math.hypot(car.u, car.v) > 0.1) {
       dirty = true
       const { throttle, brake } = previewPedals(car.u, forward, reverse, braking)

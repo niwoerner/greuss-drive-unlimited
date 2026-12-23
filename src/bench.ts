@@ -307,7 +307,8 @@ if (!params.has('drive')) {
   const { createLamps } = await import('./lamps.ts')
   const lamps = createLamps(carMesh)
   const { createRoadEffects } = await import('./roadEffects.ts')
-  const effects = createRoadEffects(scene, (x,z) => meshHeight(mesh, world.field, x, z), surface, solids)
+  const ground = (x: number, z: number) => meshHeight(mesh, world.field, x, z)
+  const effects = createRoadEffects(scene, ground, surface, solids)
   const { lowBeams } = await import('./headlights.ts')
   const lights = lowBeams(scene, carMesh)
   if (hdr && !params.has('noTemporal')) {
@@ -320,7 +321,7 @@ if (!params.has('drive')) {
     driveState: () => ({ ...car, pitch: carMesh.rotation.x, roll: carMesh.rotation.z,
       cameraY: camera.position.y, cameraX: camera.position.x, cameraZ: camera.position.z, arm, visible: carMesh.visible })
   })
-  spawn = drive(car, world, solids, surface, setTime, (firstPerson, dt, braking, motion, view) => {
+  spawn = drive(car, world, solids, surface, ground, setTime, (firstPerson, dt, braking, motion, view) => {
     placeCarMesh()
     const suspension = ride(car, carMesh, dt, motion)
     wheels(car, dt, suspension)

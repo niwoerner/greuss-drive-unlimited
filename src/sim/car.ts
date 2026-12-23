@@ -83,9 +83,15 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const loadR = Math.max(0, (p.mass * g * p.cgToFront) / L + transfer)
 
   // Longitudinal forces: rear-wheel drive, power limited; brakes split front/rear.
-  // Negative throttle is reverse gear, limited to a third of the drive force.
+  // Negative throttle requests reverse. Normal reverse uses up to one third of the drive force.
   const throttle = clamp(input.throttle, -1 / 3, 1), brake = clamp(input.brake, 0, 1)
-  const driveR = throttle * Math.min(p.maxDriveForce, p.power / Math.max(1, Math.abs(car.u)))
+  const available = Math.min(p.maxDriveForce, p.power / Math.max(1, Math.abs(car.u)))
+  // Reverse hill start. Above a roughly 7% grade, allow extra torque at
+  // low speed only while backing up under power. Keep normal drivetrain
+  // and rear tyre limits, and leave the slope force itself unchanged.
+  const launch = throttle < 0 && !brake && car.u <= .1 ? clamp((4 - speed) / 3, 0, 1) : 0
+  const extra = launch * p.mass * Math.max(0, slopeF - .65)
+  const driveR = throttle * Math.min(available + 3 * extra, 3 * available)
   const dir = car.u > 0.05 ? 1 : car.u < -0.05 ? -1 : 0
   // Reserve lateral grip when cornering under power or braking. Use the
   // requested curvature to taper longitudinal force before slip builds.
@@ -94,7 +100,10 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const brakeF = dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, mu * loadF * (1 - .33*demand*demand))
   const brakeR = dir * Math.min(brake * p.maxBrakeForce * (1 - p.brakeFront), grip)
   const fxF = -brakeF
-  const fxR = clamp(driveR - brakeR, -grip, grip)
+  // Retain some lateral bite under full keyboard throttle on lower-grip
+  // surfaces. Otherwise a cross slope alone can spin the car on setts.
+  const limitR = input.digital && throttle > 0 && !brake ? Math.min(grip, .94 * mu * loadR) : grip
+  const fxR = clamp(driveR - brakeR, -grip, limitR)
 
   // Lateral tire forces inside each axle's friction circle.
   // Reversing flips the steering contribution. Both axles still oppose sideways motion.
