@@ -1,5 +1,7 @@
 # Greußenheim building survey
 
+[Survey results and remaining gaps](results.md)
+
 Open [the local dashboard](http://127.0.0.1:5176/tools/survey/) after `bun run survey:dev`. Start in the survey worktree with Bun 1.4.4 and the dependencies in bun.lock. The dashboard reads committed data. For game frames it needs a compiled world. For aerial comparisons and regeneration use the preparation steps below.
 
 ```sh

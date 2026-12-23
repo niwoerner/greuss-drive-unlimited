@@ -342,3 +342,9 @@ Hypothesis — distance to the nearest nominal game centre can miss two windows 
 ## 2026-12-23 · photo coverage map export
 
 Hypothesis — inspectors can find alternatives to blocked primary views by combining plan and terrain visibility with frame boundaries. Added a GeoJSON export using existing camera poses and a dashboard download. 140 of 389 outstanding building records have a different suggested wall. Four views are still clipped and 14 need position checks. Verified longitude, latitude, visibility flags and building correspondence for each. Coverage improved from 200 to 241 structures and from 67 to 72 of 92 on priority streets, now 1,416 observations and 483 linked differences. Typecheck, 37 tests and 2,570-frame smoke passed. Keep the existing primary camera IDs for repeatability.
+
+## 2026-12-23 · provenance and final checks
+
+Hypothesis — a valid wall envelope can still contain a mirrored layout. The signed orientation check caught four windows on Hauptstraße 33. Reversed the horizontal controls and associated each eave and ground height with its correct endpoint. All 99 opening records now pass, 67 of 91 comparable positions exceed the estimated uncertainty. An independent shaft-to-roof check identified a 2.084 m gap above Birkenfelder Straße 2, the only suspended stack among ten. The survey records this finding without a renderer change.
+
+Coverage grew from 241 to 254 photographed structures and from 483 to 531 manual findings. 1,489 photographic attributes now cover 379 walls. 74 of 92 priority street buildings have evidence. See [the results](survey/results.md) for all 18 remaining addresses. Full geographic build and evidence refresh agreed on all nine generated files. Typecheck, 40 survey tests, 79 default tests and the local browser checks passed. Keep the new controls and verification.

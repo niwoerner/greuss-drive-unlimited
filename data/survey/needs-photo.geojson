@@ -282,37 +282,6 @@
     },
     {
       "type": "Feature",
-      "id": "DEBY_LOD2_434021",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          9.76799433,
-          49.81373204
-        ]
-      },
-      "properties": {
-        "rank": 10,
-        "buildingId": "DEBY_LOD2_434021",
-        "facadeId": "DEBY_LOD2_434021-3",
-        "address": "Würzburger Straße 33",
-        "cameraRoad": "Würzburger Straße",
-        "primary": false,
-        "headingTrueDeg": 87.21,
-        "pitchDeg": -0.75,
-        "horizontalFovDeg": 40,
-        "distanceM": 9.965,
-        "incidenceDeg": 28.18,
-        "visibility": "clear",
-        "unblockedPlanFraction": 1,
-        "clearSurfaceFraction": 0.583,
-        "checkPosition": false,
-        "clipped": false,
-        "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.81373204%2C9.76799433&heading=87.21&pitch=-0.75&fov=40",
-        "dashboard": "http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_434021-3"
-      }
-    },
-    {
-      "type": "Feature",
       "id": "DEBY_LOD2_433912",
       "geometry": {
         "type": "Point",
@@ -322,7 +291,7 @@
         ]
       },
       "properties": {
-        "rank": 11,
+        "rank": 10,
         "buildingId": "DEBY_LOD2_433912",
         "facadeId": "DEBY_LOD2_433912-8",
         "address": "Würzburger Straße 4",
@@ -353,7 +322,7 @@
         ]
       },
       "properties": {
-        "rank": 12,
+        "rank": 11,
         "buildingId": "DEBY_LOD2_434016",
         "facadeId": "DEBY_LOD2_434016-2",
         "address": "Würzburger Straße 20",
@@ -384,7 +353,7 @@
         ]
       },
       "properties": {
-        "rank": 13,
+        "rank": 12,
         "buildingId": "DEBY_LOD2_108202210",
         "facadeId": "DEBY_LOD2_108202210-3",
         "address": "Würzburger Straße 9",
@@ -415,7 +384,7 @@
         ]
       },
       "properties": {
-        "rank": 14,
+        "rank": 13,
         "buildingId": "DEBY_LOD2_433936",
         "facadeId": "DEBY_LOD2_433936-5",
         "address": "",
@@ -446,7 +415,7 @@
         ]
       },
       "properties": {
-        "rank": 15,
+        "rank": 14,
         "buildingId": "DEBY_LOD2_433937",
         "facadeId": "DEBY_LOD2_433937-8",
         "address": "Würzburger Straße 21",
@@ -477,7 +446,7 @@
         ]
       },
       "properties": {
-        "rank": 16,
+        "rank": 15,
         "buildingId": "DEBY_LOD2_108718173",
         "facadeId": "DEBY_LOD2_108718173-6",
         "address": "Würzburger Straße 20d",
@@ -508,7 +477,7 @@
         ]
       },
       "properties": {
-        "rank": 17,
+        "rank": 16,
         "buildingId": "DEBY_LOD2_108718174",
         "facadeId": "DEBY_LOD2_108718174-4",
         "address": "Würzburger Straße 20c",
@@ -539,7 +508,7 @@
         ]
       },
       "properties": {
-        "rank": 18,
+        "rank": 17,
         "buildingId": "DEBY_LOD2_433787",
         "facadeId": "DEBY_LOD2_433787-13",
         "address": "Würzburger Straße 30",
@@ -570,7 +539,7 @@
         ]
       },
       "properties": {
-        "rank": 19,
+        "rank": 18,
         "buildingId": "DEBY_LOD2_433938",
         "facadeId": "DEBY_LOD2_433938-3",
         "address": "Würzburger Straße 23",
@@ -601,7 +570,7 @@
         ]
       },
       "properties": {
-        "rank": 20,
+        "rank": 19,
         "buildingId": "DEBY_LOD2_434588",
         "facadeId": "DEBY_LOD2_434588-13",
         "address": "Birkenfelder Straße 17",
@@ -623,37 +592,6 @@
     },
     {
       "type": "Feature",
-      "id": "DEBY_LOD2_434092",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          9.76454517,
-          49.81698055
-        ]
-      },
-      "properties": {
-        "rank": 21,
-        "buildingId": "DEBY_LOD2_434092",
-        "facadeId": "DEBY_LOD2_434092-9",
-        "address": "Birkenfelder Straße 19",
-        "cameraRoad": "Weinbergstraße",
-        "primary": true,
-        "headingTrueDeg": 175.43,
-        "pitchDeg": -4.15,
-        "horizontalFovDeg": 57,
-        "distanceM": 10.628,
-        "incidenceDeg": 0.13,
-        "visibility": "clear",
-        "unblockedPlanFraction": 1,
-        "clearSurfaceFraction": 0.667,
-        "checkPosition": false,
-        "clipped": false,
-        "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.81698055%2C9.76454517&heading=175.43&pitch=-4.15&fov=57",
-        "dashboard": "http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_434092-9"
-      }
-    },
-    {
-      "type": "Feature",
       "id": "DEBY_LOD2_434052",
       "geometry": {
         "type": "Point",
@@ -663,7 +601,7 @@
         ]
       },
       "properties": {
-        "rank": 22,
+        "rank": 20,
         "buildingId": "DEBY_LOD2_434052",
         "facadeId": "DEBY_LOD2_434052-5",
         "address": "Birkenfelder Straße 22",
@@ -694,7 +632,7 @@
         ]
       },
       "properties": {
-        "rank": 23,
+        "rank": 21,
         "buildingId": "DEBY_LOD2_433965",
         "facadeId": "DEBY_LOD2_433965-12",
         "address": "Malteserstraße 2",
@@ -725,7 +663,7 @@
         ]
       },
       "properties": {
-        "rank": 24,
+        "rank": 22,
         "buildingId": "DEBY_LOD2_428410",
         "facadeId": "DEBY_LOD2_428410-13",
         "address": "Am Biotop 3",
@@ -756,7 +694,7 @@
         ]
       },
       "properties": {
-        "rank": 25,
+        "rank": 23,
         "buildingId": "DEBY_LOD2_428563",
         "facadeId": "DEBY_LOD2_428563-5",
         "address": "Friedenstraße 4",
@@ -787,7 +725,7 @@
         ]
       },
       "properties": {
-        "rank": 26,
+        "rank": 24,
         "buildingId": "DEBY_LOD2_428568",
         "facadeId": "DEBY_LOD2_428568-2",
         "address": "Friedenstraße 6",
@@ -818,7 +756,7 @@
         ]
       },
       "properties": {
-        "rank": 27,
+        "rank": 25,
         "buildingId": "DEBY_LOD2_433748",
         "facadeId": "DEBY_LOD2_433748-15",
         "address": "Raiffeisenstraße 16",
@@ -849,7 +787,7 @@
         ]
       },
       "properties": {
-        "rank": 28,
+        "rank": 26,
         "buildingId": "DEBY_LOD2_433913",
         "facadeId": "DEBY_LOD2_433913-3",
         "address": "Raiffeisenstraße 2",
@@ -880,7 +818,7 @@
         ]
       },
       "properties": {
-        "rank": 29,
+        "rank": 27,
         "buildingId": "DEBY_LOD2_433914",
         "facadeId": "DEBY_LOD2_433914-9",
         "address": "Raiffeisenstraße 4",
@@ -911,7 +849,7 @@
         ]
       },
       "properties": {
-        "rank": 30,
+        "rank": 28,
         "buildingId": "DEBY_LOD2_433923",
         "facadeId": "DEBY_LOD2_433923-7",
         "address": "Hessengasse 4",
@@ -942,7 +880,7 @@
         ]
       },
       "properties": {
-        "rank": 31,
+        "rank": 29,
         "buildingId": "DEBY_LOD2_433926",
         "facadeId": "DEBY_LOD2_433926-1",
         "address": "Hessengasse 9",
@@ -973,7 +911,7 @@
         ]
       },
       "properties": {
-        "rank": 32,
+        "rank": 30,
         "buildingId": "DEBY_LOD2_433927",
         "facadeId": "DEBY_LOD2_433927-7",
         "address": "Hessengasse 11",
@@ -1004,7 +942,7 @@
         ]
       },
       "properties": {
-        "rank": 33,
+        "rank": 31,
         "buildingId": "DEBY_LOD2_433968",
         "facadeId": "DEBY_LOD2_433968-12",
         "address": "Malteserstraße 1",
@@ -1035,7 +973,7 @@
         ]
       },
       "properties": {
-        "rank": 34,
+        "rank": 32,
         "buildingId": "DEBY_LOD2_433971",
         "facadeId": "DEBY_LOD2_433971-11",
         "address": "Friedhofstraße 1",
@@ -1066,7 +1004,7 @@
         ]
       },
       "properties": {
-        "rank": 35,
+        "rank": 33,
         "buildingId": "DEBY_LOD2_433972",
         "facadeId": "DEBY_LOD2_433972-8",
         "address": "Friedhofstraße 1a",
@@ -1097,7 +1035,7 @@
         ]
       },
       "properties": {
-        "rank": 36,
+        "rank": 34,
         "buildingId": "DEBY_LOD2_433991",
         "facadeId": "DEBY_LOD2_433991-13",
         "address": "Pfarrgasse 12",
@@ -1128,7 +1066,7 @@
         ]
       },
       "properties": {
-        "rank": 37,
+        "rank": 35,
         "buildingId": "DEBY_LOD2_433992",
         "facadeId": "DEBY_LOD2_433992-2",
         "address": "Pfarrgasse 10",
@@ -1159,7 +1097,7 @@
         ]
       },
       "properties": {
-        "rank": 38,
+        "rank": 36,
         "buildingId": "DEBY_LOD2_433994",
         "facadeId": "DEBY_LOD2_433994-1",
         "address": "Pfarrgasse 8",
@@ -1190,7 +1128,7 @@
         ]
       },
       "properties": {
-        "rank": 39,
+        "rank": 37,
         "buildingId": "DEBY_LOD2_434000",
         "facadeId": "DEBY_LOD2_434000-7",
         "address": "Bäckerstraße 8",
@@ -1221,7 +1159,7 @@
         ]
       },
       "properties": {
-        "rank": 40,
+        "rank": 38,
         "buildingId": "DEBY_LOD2_434001",
         "facadeId": "DEBY_LOD2_434001-5",
         "address": "Pfarrgasse 3",
@@ -1252,7 +1190,7 @@
         ]
       },
       "properties": {
-        "rank": 41,
+        "rank": 39,
         "buildingId": "DEBY_LOD2_434005",
         "facadeId": "DEBY_LOD2_434005-10",
         "address": "Pfarrgasse 9",
@@ -1283,7 +1221,7 @@
         ]
       },
       "properties": {
-        "rank": 42,
+        "rank": 40,
         "buildingId": "DEBY_LOD2_8141522",
         "facadeId": "DEBY_LOD2_8141522-1",
         "address": "Pfarrgasse 2",
@@ -1314,7 +1252,7 @@
         ]
       },
       "properties": {
-        "rank": 43,
+        "rank": 41,
         "buildingId": "DEBY_LOD2_8141523",
         "facadeId": "DEBY_LOD2_8141523-0",
         "address": "Pfarrgasse 6",
@@ -1345,7 +1283,7 @@
         ]
       },
       "properties": {
-        "rank": 44,
+        "rank": 42,
         "buildingId": "DEBY_LOD2_433746",
         "facadeId": "DEBY_LOD2_433746-5",
         "address": "Gartenstraße 4",
@@ -1376,7 +1314,7 @@
         ]
       },
       "properties": {
-        "rank": 45,
+        "rank": 43,
         "buildingId": "DEBY_LOD2_433786",
         "facadeId": "DEBY_LOD2_433786-7",
         "address": "Raiffeisenstraße 9",
@@ -1407,7 +1345,7 @@
         ]
       },
       "properties": {
-        "rank": 46,
+        "rank": 44,
         "buildingId": "DEBY_LOD2_8141526",
         "facadeId": "DEBY_LOD2_8141526-4",
         "address": "Friedenstraße 3",
@@ -1438,7 +1376,7 @@
         ]
       },
       "properties": {
-        "rank": 47,
+        "rank": 45,
         "buildingId": "DEBY_LOD2_433997",
         "facadeId": "DEBY_LOD2_433997-24",
         "address": "Bäckerstraße 2",
@@ -1469,7 +1407,7 @@
         ]
       },
       "properties": {
-        "rank": 48,
+        "rank": 46,
         "buildingId": "DEBY_LOD2_433998",
         "facadeId": "DEBY_LOD2_433998-2",
         "address": "Bäckerstraße 4",
@@ -1500,7 +1438,7 @@
         ]
       },
       "properties": {
-        "rank": 49,
+        "rank": 47,
         "buildingId": "DEBY_LOD2_433999",
         "facadeId": "DEBY_LOD2_433999-9",
         "address": "Bäckerstraße 6",
@@ -1531,7 +1469,7 @@
         ]
       },
       "properties": {
-        "rank": 50,
+        "rank": 48,
         "buildingId": "DEBY_LOD2_434299",
         "facadeId": "DEBY_LOD2_434299-5",
         "address": "",
@@ -1562,7 +1500,7 @@
         ]
       },
       "properties": {
-        "rank": 51,
+        "rank": 49,
         "buildingId": "DEBY_LOD2_433744",
         "facadeId": "DEBY_LOD2_433744-1",
         "address": "Gartenstraße 6,6a",
@@ -1593,7 +1531,7 @@
         ]
       },
       "properties": {
-        "rank": 52,
+        "rank": 50,
         "buildingId": "DEBY_LOD2_428538",
         "facadeId": "DEBY_LOD2_428538-0",
         "address": "Sudetenstraße 4",
@@ -1624,7 +1562,7 @@
         ]
       },
       "properties": {
-        "rank": 53,
+        "rank": 51,
         "buildingId": "DEBY_LOD2_433747",
         "facadeId": "DEBY_LOD2_433747-6",
         "address": "Gartenstraße 3",
@@ -1655,7 +1593,7 @@
         ]
       },
       "properties": {
-        "rank": 54,
+        "rank": 52,
         "buildingId": "DEBY_LOD2_434109",
         "facadeId": "DEBY_LOD2_434109-7",
         "address": "Raiffeisenstraße 10",
@@ -1686,7 +1624,7 @@
         ]
       },
       "properties": {
-        "rank": 55,
+        "rank": 53,
         "buildingId": "DEBY_LOD2_108202185",
         "facadeId": "DEBY_LOD2_108202185-1",
         "address": "An der Point 5",
@@ -1717,7 +1655,7 @@
         ]
       },
       "properties": {
-        "rank": 56,
+        "rank": 54,
         "buildingId": "DEBY_LOD2_428498",
         "facadeId": "DEBY_LOD2_428498-2",
         "address": "Friedenstraße 3a",
@@ -1748,7 +1686,7 @@
         ]
       },
       "properties": {
-        "rank": 57,
+        "rank": 55,
         "buildingId": "DEBY_LOD2_428554",
         "facadeId": "DEBY_LOD2_428554-18",
         "address": "Frühlingstraße 9a",
@@ -1779,7 +1717,7 @@
         ]
       },
       "properties": {
-        "rank": 58,
+        "rank": 56,
         "buildingId": "DEBY_LOD2_428569",
         "facadeId": "DEBY_LOD2_428569-9",
         "address": "Friedenstraße 8",
@@ -1810,7 +1748,7 @@
         ]
       },
       "properties": {
-        "rank": 59,
+        "rank": 57,
         "buildingId": "DEBY_LOD2_428604",
         "facadeId": "DEBY_LOD2_428604-3",
         "address": "Frühlingstraße 17",
@@ -1841,7 +1779,7 @@
         ]
       },
       "properties": {
-        "rank": 60,
+        "rank": 58,
         "buildingId": "DEBY_LOD2_433907",
         "facadeId": "DEBY_LOD2_433907-8",
         "address": "Bäckerstraße 1",
@@ -1872,7 +1810,7 @@
         ]
       },
       "properties": {
-        "rank": 61,
+        "rank": 59,
         "buildingId": "DEBY_LOD2_434042",
         "facadeId": "DEBY_LOD2_434042-14",
         "address": "Adam-Stegerwald-Straße 7",
@@ -1903,7 +1841,7 @@
         ]
       },
       "properties": {
-        "rank": 62,
+        "rank": 60,
         "buildingId": "DEBY_LOD2_428388",
         "facadeId": "DEBY_LOD2_428388-12",
         "address": "Am Eselsweg 25",
@@ -1934,7 +1872,7 @@
         ]
       },
       "properties": {
-        "rank": 63,
+        "rank": 61,
         "buildingId": "DEBY_LOD2_433761",
         "facadeId": "DEBY_LOD2_433761-2",
         "address": "Jägerstraße 5",
@@ -1965,7 +1903,7 @@
         ]
       },
       "properties": {
-        "rank": 64,
+        "rank": 62,
         "buildingId": "DEBY_LOD2_433939",
         "facadeId": "DEBY_LOD2_433939-4",
         "address": "Adam-Stegerwald-Straße 18",
@@ -1996,7 +1934,7 @@
         ]
       },
       "properties": {
-        "rank": 65,
+        "rank": 63,
         "buildingId": "DEBY_LOD2_433967",
         "facadeId": "DEBY_LOD2_433967-8",
         "address": "Friedhofstraße 2",
@@ -2027,7 +1965,7 @@
         ]
       },
       "properties": {
-        "rank": 66,
+        "rank": 64,
         "buildingId": "DEBY_LOD2_428583",
         "facadeId": "DEBY_LOD2_428583-5",
         "address": "Spessartstraße 1",
@@ -2058,7 +1996,7 @@
         ]
       },
       "properties": {
-        "rank": 67,
+        "rank": 65,
         "buildingId": "DEBY_LOD2_428597",
         "facadeId": "DEBY_LOD2_428597-7",
         "address": "Friedenstraße 16",
@@ -2089,7 +2027,7 @@
         ]
       },
       "properties": {
-        "rank": 68,
+        "rank": 66,
         "buildingId": "DEBY_LOD2_433905",
         "facadeId": "DEBY_LOD2_433905-9",
         "address": "Bäckerstraße 1a",
@@ -2120,7 +2058,7 @@
         ]
       },
       "properties": {
-        "rank": 69,
+        "rank": 67,
         "buildingId": "DEBY_LOD2_434014",
         "facadeId": "DEBY_LOD2_434014-11",
         "address": "Raiffeisenstraße 8",
@@ -2151,7 +2089,7 @@
         ]
       },
       "properties": {
-        "rank": 70,
+        "rank": 68,
         "buildingId": "DEBY_LOD2_428578",
         "facadeId": "DEBY_LOD2_428578-5",
         "address": "Bayernstraße 1",
@@ -2182,7 +2120,7 @@
         ]
       },
       "properties": {
-        "rank": 71,
+        "rank": 69,
         "buildingId": "DEBY_LOD2_433906",
         "facadeId": "DEBY_LOD2_433906-7",
         "address": "Bäckerstraße 3",
@@ -2213,7 +2151,7 @@
         ]
       },
       "properties": {
-        "rank": 72,
+        "rank": 70,
         "buildingId": "DEBY_LOD2_433917",
         "facadeId": "DEBY_LOD2_433917-7",
         "address": "Raiffeisenstraße 3",
@@ -2244,7 +2182,7 @@
         ]
       },
       "properties": {
-        "rank": 73,
+        "rank": 71,
         "buildingId": "DEBY_LOD2_108202218",
         "facadeId": "DEBY_LOD2_108202218-0",
         "address": "An der Point 17",
@@ -2275,7 +2213,7 @@
         ]
       },
       "properties": {
-        "rank": 74,
+        "rank": 72,
         "buildingId": "DEBY_LOD2_428567",
         "facadeId": "DEBY_LOD2_428567-6",
         "address": "Friedenstraße 13",
@@ -2306,7 +2244,7 @@
         ]
       },
       "properties": {
-        "rank": 75,
+        "rank": 73,
         "buildingId": "DEBY_LOD2_428612",
         "facadeId": "DEBY_LOD2_428612-23",
         "address": "Kapellenweg 1",
@@ -2337,7 +2275,7 @@
         ]
       },
       "properties": {
-        "rank": 76,
+        "rank": 74,
         "buildingId": "DEBY_LOD2_428552",
         "facadeId": "DEBY_LOD2_428552-5",
         "address": "Blumenstraße 2",
@@ -2368,7 +2306,7 @@
         ]
       },
       "properties": {
-        "rank": 77,
+        "rank": 75,
         "buildingId": "DEBY_LOD2_107690641",
         "facadeId": "DEBY_LOD2_107690641-5",
         "address": "An der Point 9",
@@ -2399,7 +2337,7 @@
         ]
       },
       "properties": {
-        "rank": 78,
+        "rank": 76,
         "buildingId": "DEBY_LOD2_428619",
         "facadeId": "DEBY_LOD2_428619-8",
         "address": "Kapellenweg 17",
@@ -2430,7 +2368,7 @@
         ]
       },
       "properties": {
-        "rank": 79,
+        "rank": 77,
         "buildingId": "DEBY_LOD2_433749",
         "facadeId": "DEBY_LOD2_433749-7",
         "address": "Gartenstraße 5",
@@ -2461,7 +2399,7 @@
         ]
       },
       "properties": {
-        "rank": 80,
+        "rank": 78,
         "buildingId": "DEBY_LOD2_428540",
         "facadeId": "DEBY_LOD2_428540-20",
         "address": "Sudetenstraße 8",
@@ -2492,7 +2430,7 @@
         ]
       },
       "properties": {
-        "rank": 81,
+        "rank": 79,
         "buildingId": "DEBY_LOD2_433739",
         "facadeId": "DEBY_LOD2_433739-7",
         "address": "Gartenstraße 16",
@@ -2514,37 +2452,6 @@
     },
     {
       "type": "Feature",
-      "id": "DEBY_LOD2_434098",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          9.76378549,
-          49.81692435
-        ]
-      },
-      "properties": {
-        "rank": 82,
-        "buildingId": "DEBY_LOD2_434098",
-        "facadeId": "DEBY_LOD2_434098-20",
-        "address": "Weinbergstraße 6",
-        "cameraRoad": "Weinbergstraße",
-        "primary": true,
-        "headingTrueDeg": 348.5,
-        "pitchDeg": 16.42,
-        "horizontalFovDeg": 96,
-        "distanceM": 6.376,
-        "incidenceDeg": 0,
-        "visibility": "clear",
-        "unblockedPlanFraction": 0.961,
-        "clearSurfaceFraction": 1,
-        "checkPosition": false,
-        "clipped": false,
-        "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.81692435%2C9.76378549&heading=348.5&pitch=16.42&fov=96",
-        "dashboard": "http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_434098-20"
-      }
-    },
-    {
-      "type": "Feature",
       "id": "DEBY_LOD2_428556",
       "geometry": {
         "type": "Point",
@@ -2554,7 +2461,7 @@
         ]
       },
       "properties": {
-        "rank": 83,
+        "rank": 80,
         "buildingId": "DEBY_LOD2_428556",
         "facadeId": "DEBY_LOD2_428556-2",
         "address": "Frühlingstraße 15",
@@ -2585,7 +2492,7 @@
         ]
       },
       "properties": {
-        "rank": 84,
+        "rank": 81,
         "buildingId": "DEBY_LOD2_428562",
         "facadeId": "DEBY_LOD2_428562-5",
         "address": "Blumenstraße 1",
@@ -2616,7 +2523,7 @@
         ]
       },
       "properties": {
-        "rank": 85,
+        "rank": 82,
         "buildingId": "DEBY_LOD2_433765",
         "facadeId": "DEBY_LOD2_433765-15",
         "address": "Jägerstraße 17",
@@ -2647,7 +2554,7 @@
         ]
       },
       "properties": {
-        "rank": 86,
+        "rank": 83,
         "buildingId": "DEBY_LOD2_433771",
         "facadeId": "DEBY_LOD2_433771-6",
         "address": "Jägerstraße 18",
@@ -2678,7 +2585,7 @@
         ]
       },
       "properties": {
-        "rank": 87,
+        "rank": 84,
         "buildingId": "DEBY_LOD2_433772",
         "facadeId": "DEBY_LOD2_433772-7",
         "address": "Jägerstraße 16",
@@ -2709,7 +2616,7 @@
         ]
       },
       "properties": {
-        "rank": 88,
+        "rank": 85,
         "buildingId": "DEBY_LOD2_428377",
         "facadeId": "DEBY_LOD2_428377-11",
         "address": "Gartenstraße 19",
@@ -2740,7 +2647,7 @@
         ]
       },
       "properties": {
-        "rank": 89,
+        "rank": 86,
         "buildingId": "DEBY_LOD2_428510",
         "facadeId": "DEBY_LOD2_428510-11",
         "address": "Frühlingstraße 26",
@@ -2771,7 +2678,7 @@
         ]
       },
       "properties": {
-        "rank": 90,
+        "rank": 87,
         "buildingId": "DEBY_LOD2_428697",
         "facadeId": "DEBY_LOD2_428697-8",
         "address": "",
@@ -2802,7 +2709,7 @@
         ]
       },
       "properties": {
-        "rank": 91,
+        "rank": 88,
         "buildingId": "DEBY_LOD2_434040",
         "facadeId": "DEBY_LOD2_434040-2",
         "address": "Adam-Stegerwald-Straße 11",
@@ -2833,7 +2740,7 @@
         ]
       },
       "properties": {
-        "rank": 92,
+        "rank": 89,
         "buildingId": "DEBY_LOD2_107690588",
         "facadeId": "DEBY_LOD2_107690588-6",
         "address": "An der Point 13",
@@ -2864,7 +2771,7 @@
         ]
       },
       "properties": {
-        "rank": 93,
+        "rank": 90,
         "buildingId": "DEBY_LOD2_428534",
         "facadeId": "DEBY_LOD2_428534-10",
         "address": "Sudetenstraße 10",
@@ -2895,7 +2802,7 @@
         ]
       },
       "properties": {
-        "rank": 94,
+        "rank": 91,
         "buildingId": "DEBY_LOD2_428575",
         "facadeId": "DEBY_LOD2_428575-1",
         "address": "Bayernstraße 4",
@@ -2926,7 +2833,7 @@
         ]
       },
       "properties": {
-        "rank": 95,
+        "rank": 92,
         "buildingId": "DEBY_LOD2_433737",
         "facadeId": "DEBY_LOD2_433737-5",
         "address": "Gartenstraße 20",
@@ -2957,7 +2864,7 @@
         ]
       },
       "properties": {
-        "rank": 96,
+        "rank": 93,
         "buildingId": "DEBY_LOD2_433774",
         "facadeId": "DEBY_LOD2_433774-2",
         "address": "Gartenstraße 9",
@@ -2988,7 +2895,7 @@
         ]
       },
       "properties": {
-        "rank": 97,
+        "rank": 94,
         "buildingId": "DEBY_LOD2_433962",
         "facadeId": "DEBY_LOD2_433962-6",
         "address": "Brunnengasse 3",
@@ -3019,7 +2926,7 @@
         ]
       },
       "properties": {
-        "rank": 98,
+        "rank": 95,
         "buildingId": "DEBY_LOD2_428376",
         "facadeId": "DEBY_LOD2_428376-7",
         "address": "Gartenstraße 30",
@@ -3050,7 +2957,7 @@
         ]
       },
       "properties": {
-        "rank": 99,
+        "rank": 96,
         "buildingId": "DEBY_LOD2_428553",
         "facadeId": "DEBY_LOD2_428553-0",
         "address": "Frühlingstraße 9",
@@ -3081,7 +2988,7 @@
         ]
       },
       "properties": {
-        "rank": 100,
+        "rank": 97,
         "buildingId": "DEBY_LOD2_433788",
         "facadeId": "DEBY_LOD2_433788-7",
         "address": "Gartenstraße 28",
@@ -3112,7 +3019,7 @@
         ]
       },
       "properties": {
-        "rank": 101,
+        "rank": 98,
         "buildingId": "DEBY_LOD2_433916",
         "facadeId": "DEBY_LOD2_433916-4",
         "address": "Raiffeisenstraße 6",
@@ -3143,7 +3050,7 @@
         ]
       },
       "properties": {
-        "rank": 102,
+        "rank": 99,
         "buildingId": "DEBY_LOD2_428531",
         "facadeId": "DEBY_LOD2_428531-6",
         "address": "Frühlingstraße 12",
@@ -3174,7 +3081,7 @@
         ]
       },
       "properties": {
-        "rank": 103,
+        "rank": 100,
         "buildingId": "DEBY_LOD2_433776",
         "facadeId": "DEBY_LOD2_433776-5",
         "address": "Gartenstraße 13",
@@ -3205,7 +3112,7 @@
         ]
       },
       "properties": {
-        "rank": 104,
+        "rank": 101,
         "buildingId": "DEBY_LOD2_434045",
         "facadeId": "DEBY_LOD2_434045-19",
         "address": "Malteserstraße 5",
@@ -3236,7 +3143,7 @@
         ]
       },
       "properties": {
-        "rank": 105,
+        "rank": 102,
         "buildingId": "DEBY_LOD2_107690598",
         "facadeId": "DEBY_LOD2_107690598-6",
         "address": "An der Point 20",
@@ -3267,7 +3174,7 @@
         ]
       },
       "properties": {
-        "rank": 106,
+        "rank": 103,
         "buildingId": "DEBY_LOD2_107690617",
         "facadeId": "DEBY_LOD2_107690617-0",
         "address": "Uettinger Straße 2",
@@ -3298,7 +3205,7 @@
         ]
       },
       "properties": {
-        "rank": 107,
+        "rank": 104,
         "buildingId": "DEBY_LOD2_22273751",
         "facadeId": "DEBY_LOD2_22273751-3",
         "address": "Mühlenweg 15",
@@ -3329,7 +3236,7 @@
         ]
       },
       "properties": {
-        "rank": 108,
+        "rank": 105,
         "buildingId": "DEBY_LOD2_428397",
         "facadeId": "DEBY_LOD2_428397-0",
         "address": "Am Eselsweg 10",
@@ -3360,7 +3267,7 @@
         ]
       },
       "properties": {
-        "rank": 109,
+        "rank": 106,
         "buildingId": "DEBY_LOD2_428411",
         "facadeId": "DEBY_LOD2_428411-2",
         "address": "Am Biotop 9",
@@ -3391,7 +3298,7 @@
         ]
       },
       "properties": {
-        "rank": 110,
+        "rank": 107,
         "buildingId": "DEBY_LOD2_428485",
         "facadeId": "DEBY_LOD2_428485-0",
         "address": "Am Biotop 8",
@@ -3422,7 +3329,7 @@
         ]
       },
       "properties": {
-        "rank": 111,
+        "rank": 108,
         "buildingId": "DEBY_LOD2_433766",
         "facadeId": "DEBY_LOD2_433766-14",
         "address": "Jägerstraße 19",
@@ -3453,7 +3360,7 @@
         ]
       },
       "properties": {
-        "rank": 112,
+        "rank": 109,
         "buildingId": "DEBY_LOD2_433768",
         "facadeId": "DEBY_LOD2_433768-2",
         "address": "Jägerstraße 23",
@@ -3484,7 +3391,7 @@
         ]
       },
       "properties": {
-        "rank": 113,
+        "rank": 110,
         "buildingId": "DEBY_LOD2_107690579",
         "facadeId": "DEBY_LOD2_107690579-1",
         "address": "An der Point 19",
@@ -3515,7 +3422,7 @@
         ]
       },
       "properties": {
-        "rank": 114,
+        "rank": 111,
         "buildingId": "DEBY_LOD2_108202182",
         "facadeId": "DEBY_LOD2_108202182-12",
         "address": "An der Point 12",
@@ -3546,7 +3453,7 @@
         ]
       },
       "properties": {
-        "rank": 115,
+        "rank": 112,
         "buildingId": "DEBY_LOD2_108202207",
         "facadeId": "DEBY_LOD2_108202207-5",
         "address": "Frühlingstraße 14",
@@ -3577,7 +3484,7 @@
         ]
       },
       "properties": {
-        "rank": 116,
+        "rank": 113,
         "buildingId": "DEBY_LOD2_428393",
         "facadeId": "DEBY_LOD2_428393-3",
         "address": "Am Eselsweg 14",
@@ -3608,7 +3515,7 @@
         ]
       },
       "properties": {
-        "rank": 117,
+        "rank": 114,
         "buildingId": "DEBY_LOD2_428561",
         "facadeId": "DEBY_LOD2_428561-8",
         "address": "Sonnenstraße 1",
@@ -3639,7 +3546,7 @@
         ]
       },
       "properties": {
-        "rank": 118,
+        "rank": 115,
         "buildingId": "DEBY_LOD2_428585",
         "facadeId": "DEBY_LOD2_428585-12",
         "address": "Mühlenweg 7",
@@ -3670,7 +3577,7 @@
         ]
       },
       "properties": {
-        "rank": 119,
+        "rank": 116,
         "buildingId": "DEBY_LOD2_433764",
         "facadeId": "DEBY_LOD2_433764-14",
         "address": "Jägerstraße 15",
@@ -3701,7 +3608,7 @@
         ]
       },
       "properties": {
-        "rank": 120,
+        "rank": 117,
         "buildingId": "DEBY_LOD2_433782",
         "facadeId": "DEBY_LOD2_433782-5",
         "address": "Raiffeisenstraße 17",
@@ -3732,7 +3639,7 @@
         ]
       },
       "properties": {
-        "rank": 121,
+        "rank": 118,
         "buildingId": "DEBY_LOD2_433969",
         "facadeId": "DEBY_LOD2_433969-0",
         "address": "Friedhofstraße 4",
@@ -3763,7 +3670,7 @@
         ]
       },
       "properties": {
-        "rank": 122,
+        "rank": 119,
         "buildingId": "DEBY_LOD2_428402",
         "facadeId": "DEBY_LOD2_428402-2",
         "address": "Mühlenweg 11",
@@ -3794,7 +3701,7 @@
         ]
       },
       "properties": {
-        "rank": 123,
+        "rank": 120,
         "buildingId": "DEBY_LOD2_428590",
         "facadeId": "DEBY_LOD2_428590-17",
         "address": "Rothenfelser Straße 10",
@@ -3825,7 +3732,7 @@
         ]
       },
       "properties": {
-        "rank": 124,
+        "rank": 121,
         "buildingId": "DEBY_LOD2_433755",
         "facadeId": "DEBY_LOD2_433755-6",
         "address": "Jägerstraße 6",
@@ -3856,7 +3763,7 @@
         ]
       },
       "properties": {
-        "rank": 125,
+        "rank": 122,
         "buildingId": "DEBY_LOD2_433789",
         "facadeId": "DEBY_LOD2_433789-2",
         "address": "Gartenstraße 17",
@@ -3887,7 +3794,7 @@
         ]
       },
       "properties": {
-        "rank": 126,
+        "rank": 123,
         "buildingId": "DEBY_LOD2_434039",
         "facadeId": "DEBY_LOD2_434039-3",
         "address": "Adam-Stegerwald-Straße 13",
@@ -3918,7 +3825,7 @@
         ]
       },
       "properties": {
-        "rank": 127,
+        "rank": 124,
         "buildingId": "DEBY_LOD2_428383",
         "facadeId": "DEBY_LOD2_428383-4",
         "address": "Am Eselsweg 13",
@@ -3949,7 +3856,7 @@
         ]
       },
       "properties": {
-        "rank": 128,
+        "rank": 125,
         "buildingId": "DEBY_LOD2_428524",
         "facadeId": "DEBY_LOD2_428524-3",
         "address": "Franz-Fleischer-Straße 42",
@@ -3980,7 +3887,7 @@
         ]
       },
       "properties": {
-        "rank": 129,
+        "rank": 126,
         "buildingId": "DEBY_LOD2_428533",
         "facadeId": "DEBY_LOD2_428533-7",
         "address": "Frühlingstraße 8",
@@ -4011,7 +3918,7 @@
         ]
       },
       "properties": {
-        "rank": 130,
+        "rank": 127,
         "buildingId": "DEBY_LOD2_428576",
         "facadeId": "DEBY_LOD2_428576-6",
         "address": "Bayernstraße 2",
@@ -4042,7 +3949,7 @@
         ]
       },
       "properties": {
-        "rank": 131,
+        "rank": 128,
         "buildingId": "DEBY_LOD2_428595",
         "facadeId": "DEBY_LOD2_428595-43",
         "address": "Friedenstraße 17c",
@@ -4073,7 +3980,7 @@
         ]
       },
       "properties": {
-        "rank": 132,
+        "rank": 129,
         "buildingId": "DEBY_LOD2_434072",
         "facadeId": "DEBY_LOD2_434072-6",
         "address": "Wagnerstraße 18",
@@ -4104,7 +4011,7 @@
         ]
       },
       "properties": {
-        "rank": 133,
+        "rank": 130,
         "buildingId": "DEBY_LOD2_107690615",
         "facadeId": "DEBY_LOD2_107690615-3",
         "address": "Franz-Fleischer-Straße 40",
@@ -4135,7 +4042,7 @@
         ]
       },
       "properties": {
-        "rank": 134,
+        "rank": 131,
         "buildingId": "DEBY_LOD2_428516",
         "facadeId": "DEBY_LOD2_428516-11",
         "address": "Franz-Fleischer-Straße 13",
@@ -4166,7 +4073,7 @@
         ]
       },
       "properties": {
-        "rank": 135,
+        "rank": 132,
         "buildingId": "DEBY_LOD2_428548",
         "facadeId": "DEBY_LOD2_428548-11",
         "address": "Frühlingstraße 3",
@@ -4197,7 +4104,7 @@
         ]
       },
       "properties": {
-        "rank": 136,
+        "rank": 133,
         "buildingId": "DEBY_LOD2_428559",
         "facadeId": "DEBY_LOD2_428559-2",
         "address": "Sonnenstraße 3",
@@ -4228,7 +4135,7 @@
         ]
       },
       "properties": {
-        "rank": 137,
+        "rank": 134,
         "buildingId": "DEBY_LOD2_428570",
         "facadeId": "DEBY_LOD2_428570-5",
         "address": "Friedenstraße 10",
@@ -4259,7 +4166,7 @@
         ]
       },
       "properties": {
-        "rank": 138,
+        "rank": 135,
         "buildingId": "DEBY_LOD2_428598",
         "facadeId": "DEBY_LOD2_428598-6",
         "address": "Händelstraße 1",
@@ -4290,7 +4197,7 @@
         ]
       },
       "properties": {
-        "rank": 139,
+        "rank": 136,
         "buildingId": "DEBY_LOD2_433770",
         "facadeId": "DEBY_LOD2_433770-14",
         "address": "Jägerstraße 20",
@@ -4321,7 +4228,7 @@
         ]
       },
       "properties": {
-        "rank": 140,
+        "rank": 137,
         "buildingId": "DEBY_LOD2_433775",
         "facadeId": "DEBY_LOD2_433775-6",
         "address": "Gartenstraße 11",
@@ -4352,7 +4259,7 @@
         ]
       },
       "properties": {
-        "rank": 141,
+        "rank": 138,
         "buildingId": "DEBY_LOD2_434029",
         "facadeId": "DEBY_LOD2_434029-11",
         "address": "Adam-Stegerwald-Straße 33",
@@ -4383,7 +4290,7 @@
         ]
       },
       "properties": {
-        "rank": 142,
+        "rank": 139,
         "buildingId": "DEBY_LOD2_434057",
         "facadeId": "DEBY_LOD2_434057-2",
         "address": "Friedhofstraße 3",
@@ -4405,37 +4312,6 @@
     },
     {
       "type": "Feature",
-      "id": "DEBY_LOD2_434094",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          9.76435273,
-          49.81696631
-        ]
-      },
-      "properties": {
-        "rank": 143,
-        "buildingId": "DEBY_LOD2_434094",
-        "facadeId": "DEBY_LOD2_434094-9",
-        "address": "Weinbergstraße 4",
-        "cameraRoad": "Weinbergstraße",
-        "primary": false,
-        "headingTrueDeg": 305.27,
-        "pitchDeg": 13.13,
-        "horizontalFovDeg": 35,
-        "distanceM": 18.162,
-        "incidenceDeg": 46.14,
-        "visibility": "clear",
-        "unblockedPlanFraction": 1,
-        "clearSurfaceFraction": 1,
-        "checkPosition": false,
-        "clipped": false,
-        "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.81696631%2C9.76435273&heading=305.27&pitch=13.13&fov=35",
-        "dashboard": "http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_434094-9"
-      }
-    },
-    {
-      "type": "Feature",
       "id": "DEBY_LOD2_106759675",
       "geometry": {
         "type": "Point",
@@ -4445,7 +4321,7 @@
         ]
       },
       "properties": {
-        "rank": 144,
+        "rank": 140,
         "buildingId": "DEBY_LOD2_106759675",
         "facadeId": "DEBY_LOD2_106759675-3",
         "address": "Franz-Fleischer-Straße 26",
@@ -4476,7 +4352,7 @@
         ]
       },
       "properties": {
-        "rank": 145,
+        "rank": 141,
         "buildingId": "DEBY_LOD2_108202196",
         "facadeId": "DEBY_LOD2_108202196-5",
         "address": "An der Point 32",
@@ -4507,7 +4383,7 @@
         ]
       },
       "properties": {
-        "rank": 146,
+        "rank": 142,
         "buildingId": "DEBY_LOD2_21551178",
         "facadeId": "DEBY_LOD2_21551178-5",
         "address": "Frühlingstraße 11a",
@@ -4538,7 +4414,7 @@
         ]
       },
       "properties": {
-        "rank": 147,
+        "rank": 143,
         "buildingId": "DEBY_LOD2_433779",
         "facadeId": "DEBY_LOD2_433779-7",
         "address": "Kreuzwegstraße 6",
@@ -4569,7 +4445,7 @@
         ]
       },
       "properties": {
-        "rank": 148,
+        "rank": 144,
         "buildingId": "DEBY_LOD2_434047",
         "facadeId": "DEBY_LOD2_434047-13",
         "address": "Adam-Stegerwald-Straße 2",
@@ -4600,7 +4476,7 @@
         ]
       },
       "properties": {
-        "rank": 149,
+        "rank": 145,
         "buildingId": "DEBY_LOD2_108202171",
         "facadeId": "DEBY_LOD2_108202171-1",
         "address": "An der Point 33",
@@ -4631,7 +4507,7 @@
         ]
       },
       "properties": {
-        "rank": 150,
+        "rank": 146,
         "buildingId": "DEBY_LOD2_108202200",
         "facadeId": "DEBY_LOD2_108202200-5",
         "address": "",
@@ -4662,7 +4538,7 @@
         ]
       },
       "properties": {
-        "rank": 151,
+        "rank": 147,
         "buildingId": "DEBY_LOD2_21227901",
         "facadeId": "DEBY_LOD2_21227901-1",
         "address": "Frankenstraße 3",
@@ -4693,7 +4569,7 @@
         ]
       },
       "properties": {
-        "rank": 152,
+        "rank": 148,
         "buildingId": "DEBY_LOD2_21551182",
         "facadeId": "DEBY_LOD2_21551182-3",
         "address": "Friedenstraße 16a",
@@ -4724,7 +4600,7 @@
         ]
       },
       "properties": {
-        "rank": 153,
+        "rank": 149,
         "buildingId": "DEBY_LOD2_428401",
         "facadeId": "DEBY_LOD2_428401-17",
         "address": "Mühlenweg 9",
@@ -4755,7 +4631,7 @@
         ]
       },
       "properties": {
-        "rank": 154,
+        "rank": 150,
         "buildingId": "DEBY_LOD2_428403",
         "facadeId": "DEBY_LOD2_428403-8",
         "address": "Mühlenweg 13",
@@ -4786,7 +4662,7 @@
         ]
       },
       "properties": {
-        "rank": 155,
+        "rank": 151,
         "buildingId": "DEBY_LOD2_428529",
         "facadeId": "DEBY_LOD2_428529-5",
         "address": "Frühlingstraße 16",
@@ -4817,7 +4693,7 @@
         ]
       },
       "properties": {
-        "rank": 156,
+        "rank": 152,
         "buildingId": "DEBY_LOD2_428565",
         "facadeId": "DEBY_LOD2_428565-11",
         "address": "Friedenstraße 11",
@@ -4848,7 +4724,7 @@
         ]
       },
       "properties": {
-        "rank": 157,
+        "rank": 153,
         "buildingId": "DEBY_LOD2_428571",
         "facadeId": "DEBY_LOD2_428571-4",
         "address": "Friedenstraße 12",
@@ -4879,7 +4755,7 @@
         ]
       },
       "properties": {
-        "rank": 158,
+        "rank": 154,
         "buildingId": "DEBY_LOD2_428594",
         "facadeId": "DEBY_LOD2_428594-9",
         "address": "Rothenfelser Straße 1",
@@ -4910,7 +4786,7 @@
         ]
       },
       "properties": {
-        "rank": 159,
+        "rank": 155,
         "buildingId": "DEBY_LOD2_433762",
         "facadeId": "DEBY_LOD2_433762-0",
         "address": "Jägerstraße 3",
@@ -4941,7 +4817,7 @@
         ]
       },
       "properties": {
-        "rank": 160,
+        "rank": 156,
         "buildingId": "DEBY_LOD2_433773",
         "facadeId": "DEBY_LOD2_433773-9",
         "address": "Jägerstraße 14",
@@ -4972,7 +4848,7 @@
         ]
       },
       "properties": {
-        "rank": 161,
+        "rank": 157,
         "buildingId": "DEBY_LOD2_433918",
         "facadeId": "DEBY_LOD2_433918-5",
         "address": "Raiffeisenstraße 1",
@@ -5003,7 +4879,7 @@
         ]
       },
       "properties": {
-        "rank": 162,
+        "rank": 158,
         "buildingId": "DEBY_LOD2_433934",
         "facadeId": "DEBY_LOD2_433934-5",
         "address": "Brunnengasse 17",
@@ -5034,7 +4910,7 @@
         ]
       },
       "properties": {
-        "rank": 163,
+        "rank": 159,
         "buildingId": "DEBY_LOD2_434451",
         "facadeId": "DEBY_LOD2_434451-7",
         "address": "Leinacher Straße 1",
@@ -5065,7 +4941,7 @@
         ]
       },
       "properties": {
-        "rank": 164,
+        "rank": 160,
         "buildingId": "DEBY_LOD2_108202189",
         "facadeId": "DEBY_LOD2_108202189-11",
         "address": "An der Point 4",
@@ -5096,7 +4972,7 @@
         ]
       },
       "properties": {
-        "rank": 165,
+        "rank": 161,
         "buildingId": "DEBY_LOD2_428550",
         "facadeId": "DEBY_LOD2_428550-5",
         "address": "Blumenstraße 4",
@@ -5127,7 +5003,7 @@
         ]
       },
       "properties": {
-        "rank": 166,
+        "rank": 162,
         "buildingId": "DEBY_LOD2_428584",
         "facadeId": "DEBY_LOD2_428584-18",
         "address": "Spessartstraße 5",
@@ -5158,7 +5034,7 @@
         ]
       },
       "properties": {
-        "rank": 167,
+        "rank": 163,
         "buildingId": "DEBY_LOD2_433778",
         "facadeId": "DEBY_LOD2_433778-11",
         "address": "Kreuzwegstraße 4",
@@ -5189,7 +5065,7 @@
         ]
       },
       "properties": {
-        "rank": 168,
+        "rank": 164,
         "buildingId": "DEBY_LOD2_433970",
         "facadeId": "DEBY_LOD2_433970-6",
         "address": "Adam-Stegerwald-Straße 2a",
@@ -5220,7 +5096,7 @@
         ]
       },
       "properties": {
-        "rank": 169,
+        "rank": 165,
         "buildingId": "DEBY_LOD2_108526140",
         "facadeId": "DEBY_LOD2_108526140-10",
         "address": "Pfarrgasse 4",
@@ -5251,7 +5127,7 @@
         ]
       },
       "properties": {
-        "rank": 170,
+        "rank": 166,
         "buildingId": "DEBY_LOD2_428482",
         "facadeId": "DEBY_LOD2_428482-3",
         "address": "Am Biotop 4a",
@@ -5282,7 +5158,7 @@
         ]
       },
       "properties": {
-        "rank": 171,
+        "rank": 167,
         "buildingId": "DEBY_LOD2_428520",
         "facadeId": "DEBY_LOD2_428520-6",
         "address": "Franz-Fleischer-Straße 30",
@@ -5313,7 +5189,7 @@
         ]
       },
       "properties": {
-        "rank": 172,
+        "rank": 168,
         "buildingId": "DEBY_LOD2_428566",
         "facadeId": "DEBY_LOD2_428566-6",
         "address": "Friedenstraße 11a",
@@ -5344,7 +5220,7 @@
         ]
       },
       "properties": {
-        "rank": 173,
+        "rank": 169,
         "buildingId": "DEBY_LOD2_428577",
         "facadeId": "DEBY_LOD2_428577-18",
         "address": "Frankenstraße 1",
@@ -5375,7 +5251,7 @@
         ]
       },
       "properties": {
-        "rank": 174,
+        "rank": 170,
         "buildingId": "DEBY_LOD2_428582",
         "facadeId": "DEBY_LOD2_428582-2",
         "address": "Friedenstraße 17b",
@@ -5406,7 +5282,7 @@
         ]
       },
       "properties": {
-        "rank": 175,
+        "rank": 171,
         "buildingId": "DEBY_LOD2_428613",
         "facadeId": "DEBY_LOD2_428613-0",
         "address": "Kapellenweg 3",
@@ -5437,7 +5313,7 @@
         ]
       },
       "properties": {
-        "rank": 176,
+        "rank": 172,
         "buildingId": "DEBY_LOD2_428620",
         "facadeId": "DEBY_LOD2_428620-13",
         "address": "Kapellenweg 3a",
@@ -5468,7 +5344,7 @@
         ]
       },
       "properties": {
-        "rank": 177,
+        "rank": 173,
         "buildingId": "DEBY_LOD2_433758",
         "facadeId": "DEBY_LOD2_433758-6",
         "address": "Jägerstraße 11",
@@ -5499,7 +5375,7 @@
         ]
       },
       "properties": {
-        "rank": 178,
+        "rank": 174,
         "buildingId": "DEBY_LOD2_433988",
         "facadeId": "DEBY_LOD2_433988-8",
         "address": "Pfarrgasse 16",
@@ -5530,7 +5406,7 @@
         ]
       },
       "properties": {
-        "rank": 179,
+        "rank": 175,
         "buildingId": "DEBY_LOD2_434009",
         "facadeId": "DEBY_LOD2_434009-1",
         "address": "Pfarrgasse 20",
@@ -5552,68 +5428,6 @@
     },
     {
       "type": "Feature",
-      "id": "DEBY_LOD2_434093",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          9.76433965,
-          49.81696535
-        ]
-      },
-      "properties": {
-        "rank": 180,
-        "buildingId": "DEBY_LOD2_434093",
-        "facadeId": "DEBY_LOD2_434093-2",
-        "address": "Weinbergstraße 1",
-        "cameraRoad": "Weinbergstraße",
-        "primary": true,
-        "headingTrueDeg": 174.95,
-        "pitchDeg": -3.38,
-        "horizontalFovDeg": 60,
-        "distanceM": 9.106,
-        "incidenceDeg": 0,
-        "visibility": "clear",
-        "unblockedPlanFraction": 1,
-        "clearSurfaceFraction": 0.867,
-        "checkPosition": false,
-        "clipped": false,
-        "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.81696535%2C9.76433965&heading=174.95&pitch=-3.38&fov=60",
-        "dashboard": "http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_434093-2"
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "DEBY_LOD2_434097",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          9.76347088,
-          49.81690109
-        ]
-      },
-      "properties": {
-        "rank": 181,
-        "buildingId": "DEBY_LOD2_434097",
-        "facadeId": "DEBY_LOD2_434097-41",
-        "address": "Weinbergstraße 8",
-        "cameraRoad": "Weinbergstraße",
-        "primary": true,
-        "headingTrueDeg": 347.4,
-        "pitchDeg": 7.46,
-        "horizontalFovDeg": 59,
-        "distanceM": 8.898,
-        "incidenceDeg": 0,
-        "visibility": "clear",
-        "unblockedPlanFraction": 0.96,
-        "clearSurfaceFraction": 0.917,
-        "checkPosition": false,
-        "clipped": false,
-        "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.81690109%2C9.76347088&heading=347.4&pitch=7.46&fov=59",
-        "dashboard": "http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_434097-41"
-      }
-    },
-    {
-      "type": "Feature",
       "id": "DEBY_LOD2_107690609",
       "geometry": {
         "type": "Point",
@@ -5623,7 +5437,7 @@
         ]
       },
       "properties": {
-        "rank": 182,
+        "rank": 176,
         "buildingId": "DEBY_LOD2_107690609",
         "facadeId": "DEBY_LOD2_107690609-7",
         "address": "Friedenstraße 5",
@@ -5654,7 +5468,7 @@
         ]
       },
       "properties": {
-        "rank": 183,
+        "rank": 177,
         "buildingId": "DEBY_LOD2_108202212",
         "facadeId": "DEBY_LOD2_108202212-12",
         "address": "An der Point 30a",
@@ -5685,7 +5499,7 @@
         ]
       },
       "properties": {
-        "rank": 184,
+        "rank": 178,
         "buildingId": "DEBY_LOD2_108202215",
         "facadeId": "DEBY_LOD2_108202215-7",
         "address": "An der Point 14",
@@ -5716,7 +5530,7 @@
         ]
       },
       "properties": {
-        "rank": 185,
+        "rank": 179,
         "buildingId": "DEBY_LOD2_428392",
         "facadeId": "DEBY_LOD2_428392-4",
         "address": "Am Eselsweg 2",
@@ -5747,7 +5561,7 @@
         ]
       },
       "properties": {
-        "rank": 186,
+        "rank": 180,
         "buildingId": "DEBY_LOD2_428479",
         "facadeId": "DEBY_LOD2_428479-4",
         "address": "Am Biotop 6",
@@ -5778,7 +5592,7 @@
         ]
       },
       "properties": {
-        "rank": 187,
+        "rank": 181,
         "buildingId": "DEBY_LOD2_428522",
         "facadeId": "DEBY_LOD2_428522-7",
         "address": "Franz-Fleischer-Straße 34",
@@ -5809,7 +5623,7 @@
         ]
       },
       "properties": {
-        "rank": 188,
+        "rank": 182,
         "buildingId": "DEBY_LOD2_428580",
         "facadeId": "DEBY_LOD2_428580-7",
         "address": "Bayernstraße 3",
@@ -5840,7 +5654,7 @@
         ]
       },
       "properties": {
-        "rank": 189,
+        "rank": 183,
         "buildingId": "DEBY_LOD2_433753",
         "facadeId": "DEBY_LOD2_433753-5",
         "address": "Jägerstraße 10",
@@ -5871,7 +5685,7 @@
         ]
       },
       "properties": {
-        "rank": 190,
+        "rank": 184,
         "buildingId": "DEBY_LOD2_433767",
         "facadeId": "DEBY_LOD2_433767-2",
         "address": "Jägerstraße 21",
@@ -5902,7 +5716,7 @@
         ]
       },
       "properties": {
-        "rank": 191,
+        "rank": 185,
         "buildingId": "DEBY_LOD2_433904",
         "facadeId": "DEBY_LOD2_433904-4",
         "address": "Bäckerstraße 5",
@@ -5933,7 +5747,7 @@
         ]
       },
       "properties": {
-        "rank": 192,
+        "rank": 186,
         "buildingId": "DEBY_LOD2_434004",
         "facadeId": "DEBY_LOD2_434004-8",
         "address": "Pfarrgasse 7",
@@ -5964,7 +5778,7 @@
         ]
       },
       "properties": {
-        "rank": 193,
+        "rank": 187,
         "buildingId": "DEBY_LOD2_434046",
         "facadeId": "DEBY_LOD2_434046-5",
         "address": "Adam-Stegerwald-Straße 4",
@@ -5995,7 +5809,7 @@
         ]
       },
       "properties": {
-        "rank": 194,
+        "rank": 188,
         "buildingId": "DEBY_LOD2_434063",
         "facadeId": "DEBY_LOD2_434063-24",
         "address": "Heinrich-Horn-Platz 5",
@@ -6026,7 +5840,7 @@
         ]
       },
       "properties": {
-        "rank": 195,
+        "rank": 189,
         "buildingId": "DEBY_LOD2_107690554",
         "facadeId": "DEBY_LOD2_107690554-0",
         "address": "An der Point 22",
@@ -6057,7 +5871,7 @@
         ]
       },
       "properties": {
-        "rank": 196,
+        "rank": 190,
         "buildingId": "DEBY_LOD2_108202213",
         "facadeId": "DEBY_LOD2_108202213-6",
         "address": "An der Point 30",
@@ -6088,7 +5902,7 @@
         ]
       },
       "properties": {
-        "rank": 197,
+        "rank": 191,
         "buildingId": "DEBY_LOD2_428581",
         "facadeId": "DEBY_LOD2_428581-20",
         "address": "Friedenstraße 17a",
@@ -6119,7 +5933,7 @@
         ]
       },
       "properties": {
-        "rank": 198,
+        "rank": 192,
         "buildingId": "DEBY_LOD2_428591",
         "facadeId": "DEBY_LOD2_428591-25",
         "address": "Rothenfelser Straße 7",
@@ -6150,7 +5964,7 @@
         ]
       },
       "properties": {
-        "rank": 199,
+        "rank": 193,
         "buildingId": "DEBY_LOD2_428615",
         "facadeId": "DEBY_LOD2_428615-15",
         "address": "Kapellenweg 7",
@@ -6181,7 +5995,7 @@
         ]
       },
       "properties": {
-        "rank": 200,
+        "rank": 194,
         "buildingId": "DEBY_LOD2_428616",
         "facadeId": "DEBY_LOD2_428616-5",
         "address": "Kapellenweg 9",
@@ -6212,7 +6026,7 @@
         ]
       },
       "properties": {
-        "rank": 201,
+        "rank": 195,
         "buildingId": "DEBY_LOD2_433769",
         "facadeId": "DEBY_LOD2_433769-9",
         "address": "Jägerstraße 22",
@@ -6243,7 +6057,7 @@
         ]
       },
       "properties": {
-        "rank": 202,
+        "rank": 196,
         "buildingId": "DEBY_LOD2_428394",
         "facadeId": "DEBY_LOD2_428394-3",
         "address": "Am Eselsweg 4",
@@ -6274,7 +6088,7 @@
         ]
       },
       "properties": {
-        "rank": 203,
+        "rank": 197,
         "buildingId": "DEBY_LOD2_428560",
         "facadeId": "DEBY_LOD2_428560-4",
         "address": "Sonnenstraße 5",
@@ -6305,7 +6119,7 @@
         ]
       },
       "properties": {
-        "rank": 204,
+        "rank": 198,
         "buildingId": "DEBY_LOD2_428592",
         "facadeId": "DEBY_LOD2_428592-1",
         "address": "Rothenfelser Straße 5",
@@ -6336,7 +6150,7 @@
         ]
       },
       "properties": {
-        "rank": 205,
+        "rank": 199,
         "buildingId": "DEBY_LOD2_428609",
         "facadeId": "DEBY_LOD2_428609-6",
         "address": "Julius-Echter-Straße 2",
@@ -6367,7 +6181,7 @@
         ]
       },
       "properties": {
-        "rank": 206,
+        "rank": 200,
         "buildingId": "DEBY_LOD2_428624",
         "facadeId": "DEBY_LOD2_428624-20",
         "address": "Kapellenweg 10",
@@ -6398,7 +6212,7 @@
         ]
       },
       "properties": {
-        "rank": 207,
+        "rank": 201,
         "buildingId": "DEBY_LOD2_428627",
         "facadeId": "DEBY_LOD2_428627-29",
         "address": "Kapellenweg 4",
@@ -6429,7 +6243,7 @@
         ]
       },
       "properties": {
-        "rank": 208,
+        "rank": 202,
         "buildingId": "DEBY_LOD2_428631",
         "facadeId": "DEBY_LOD2_428631-3",
         "address": "Uettinger Straße 4",
@@ -6460,7 +6274,7 @@
         ]
       },
       "properties": {
-        "rank": 209,
+        "rank": 203,
         "buildingId": "DEBY_LOD2_107690645",
         "facadeId": "DEBY_LOD2_107690645-1",
         "address": "An der Point 6",
@@ -6491,7 +6305,7 @@
         ]
       },
       "properties": {
-        "rank": 210,
+        "rank": 204,
         "buildingId": "DEBY_LOD2_108433451",
         "facadeId": "DEBY_LOD2_108433451-2",
         "address": "Uettinger Straße 7",
@@ -6522,7 +6336,7 @@
         ]
       },
       "properties": {
-        "rank": 211,
+        "rank": 205,
         "buildingId": "DEBY_LOD2_428385",
         "facadeId": "DEBY_LOD2_428385-20",
         "address": "Am Eselsweg 19",
@@ -6553,7 +6367,7 @@
         ]
       },
       "properties": {
-        "rank": 212,
+        "rank": 206,
         "buildingId": "DEBY_LOD2_428528",
         "facadeId": "DEBY_LOD2_428528-7",
         "address": "Frühlingstraße 24",
@@ -6584,7 +6398,7 @@
         ]
       },
       "properties": {
-        "rank": 213,
+        "rank": 207,
         "buildingId": "DEBY_LOD2_428539",
         "facadeId": "DEBY_LOD2_428539-20",
         "address": "Sudetenstraße 6",
@@ -6615,7 +6429,7 @@
         ]
       },
       "properties": {
-        "rank": 214,
+        "rank": 208,
         "buildingId": "DEBY_LOD2_428557",
         "facadeId": "DEBY_LOD2_428557-8",
         "address": "Sonnenstraße 9",
@@ -6646,7 +6460,7 @@
         ]
       },
       "properties": {
-        "rank": 215,
+        "rank": 209,
         "buildingId": "DEBY_LOD2_428596",
         "facadeId": "DEBY_LOD2_428596-19",
         "address": "Mühlenweg 4",
@@ -6677,7 +6491,7 @@
         ]
       },
       "properties": {
-        "rank": 216,
+        "rank": 210,
         "buildingId": "DEBY_LOD2_434041",
         "facadeId": "DEBY_LOD2_434041-7",
         "address": "Adam-Stegerwald-Straße 9",
@@ -6708,7 +6522,7 @@
         ]
       },
       "properties": {
-        "rank": 217,
+        "rank": 211,
         "buildingId": "DEBY_LOD2_107690555",
         "facadeId": "DEBY_LOD2_107690555-2",
         "address": "An der Point 7",
@@ -6739,7 +6553,7 @@
         ]
       },
       "properties": {
-        "rank": 218,
+        "rank": 212,
         "buildingId": "DEBY_LOD2_108202211",
         "facadeId": "DEBY_LOD2_108202211-1",
         "address": "An der Point 25",
@@ -6770,7 +6584,7 @@
         ]
       },
       "properties": {
-        "rank": 219,
+        "rank": 213,
         "buildingId": "DEBY_LOD2_108718179",
         "facadeId": "DEBY_LOD2_108718179-3",
         "address": "Franz-Fleischer-Straße 27",
@@ -6801,7 +6615,7 @@
         ]
       },
       "properties": {
-        "rank": 220,
+        "rank": 214,
         "buildingId": "DEBY_LOD2_428406",
         "facadeId": "DEBY_LOD2_428406-2",
         "address": "Am Biotop 2",
@@ -6832,7 +6646,7 @@
         ]
       },
       "properties": {
-        "rank": 221,
+        "rank": 215,
         "buildingId": "DEBY_LOD2_428523",
         "facadeId": "DEBY_LOD2_428523-15",
         "address": "Franz-Fleischer-Straße 36",
@@ -6863,7 +6677,7 @@
         ]
       },
       "properties": {
-        "rank": 222,
+        "rank": 216,
         "buildingId": "DEBY_LOD2_428549",
         "facadeId": "DEBY_LOD2_428549-6",
         "address": "Frühlingstraße 3a",
@@ -6894,7 +6708,7 @@
         ]
       },
       "properties": {
-        "rank": 223,
+        "rank": 217,
         "buildingId": "DEBY_LOD2_434037",
         "facadeId": "DEBY_LOD2_434037-3",
         "address": "Adam-Stegerwald-Straße 15",
@@ -6925,7 +6739,7 @@
         ]
       },
       "properties": {
-        "rank": 224,
+        "rank": 218,
         "buildingId": "DEBY_LOD2_434102",
         "facadeId": "DEBY_LOD2_434102-15",
         "address": "Weinbergstraße 12a",
@@ -6956,7 +6770,7 @@
         ]
       },
       "properties": {
-        "rank": 225,
+        "rank": 219,
         "buildingId": "DEBY_LOD2_107690614",
         "facadeId": "DEBY_LOD2_107690614-14",
         "address": "Rothenfelser Straße 8",
@@ -6987,7 +6801,7 @@
         ]
       },
       "properties": {
-        "rank": 226,
+        "rank": 220,
         "buildingId": "DEBY_LOD2_108202226",
         "facadeId": "DEBY_LOD2_108202226-3",
         "address": "Am Biotop 13a",
@@ -7018,7 +6832,7 @@
         ]
       },
       "properties": {
-        "rank": 227,
+        "rank": 221,
         "buildingId": "DEBY_LOD2_428387",
         "facadeId": "DEBY_LOD2_428387-16",
         "address": "Am Eselsweg 23",
@@ -7049,7 +6863,7 @@
         ]
       },
       "properties": {
-        "rank": 228,
+        "rank": 222,
         "buildingId": "DEBY_LOD2_428521",
         "facadeId": "DEBY_LOD2_428521-31",
         "address": "Franz-Fleischer-Straße 32",
@@ -7080,7 +6894,7 @@
         ]
       },
       "properties": {
-        "rank": 229,
+        "rank": 223,
         "buildingId": "DEBY_LOD2_428542",
         "facadeId": "DEBY_LOD2_428542-3",
         "address": "Frühlingstraße 4",
@@ -7111,7 +6925,7 @@
         ]
       },
       "properties": {
-        "rank": 230,
+        "rank": 224,
         "buildingId": "DEBY_LOD2_428614",
         "facadeId": "DEBY_LOD2_428614-11",
         "address": "Kapellenweg 5,5a",
@@ -7142,7 +6956,7 @@
         ]
       },
       "properties": {
-        "rank": 231,
+        "rank": 225,
         "buildingId": "DEBY_LOD2_428629",
         "facadeId": "DEBY_LOD2_428629-10",
         "address": "Franz-Fleischer-Straße 48",
@@ -7173,7 +6987,7 @@
         ]
       },
       "properties": {
-        "rank": 232,
+        "rank": 226,
         "buildingId": "DEBY_LOD2_428632",
         "facadeId": "DEBY_LOD2_428632-11",
         "address": "Friedenstraße 27",
@@ -7204,7 +7018,7 @@
         ]
       },
       "properties": {
-        "rank": 233,
+        "rank": 227,
         "buildingId": "DEBY_LOD2_107690576",
         "facadeId": "DEBY_LOD2_107690576-0",
         "address": "Julius-Echter-Straße 3",
@@ -7235,7 +7049,7 @@
         ]
       },
       "properties": {
-        "rank": 234,
+        "rank": 228,
         "buildingId": "DEBY_LOD2_107690639",
         "facadeId": "DEBY_LOD2_107690639-1",
         "address": "An der Point 16",
@@ -7266,7 +7080,7 @@
         ]
       },
       "properties": {
-        "rank": 235,
+        "rank": 229,
         "buildingId": "DEBY_LOD2_108202168",
         "facadeId": "DEBY_LOD2_108202168-2",
         "address": "Am Biotop 15",
@@ -7297,7 +7111,7 @@
         ]
       },
       "properties": {
-        "rank": 236,
+        "rank": 230,
         "buildingId": "DEBY_LOD2_108202175",
         "facadeId": "DEBY_LOD2_108202175-8",
         "address": "An der Point 8",
@@ -7328,7 +7142,7 @@
         ]
       },
       "properties": {
-        "rank": 237,
+        "rank": 231,
         "buildingId": "DEBY_LOD2_108202223",
         "facadeId": "DEBY_LOD2_108202223-2",
         "address": "Gartenstraße 9a",
@@ -7359,7 +7173,7 @@
         ]
       },
       "properties": {
-        "rank": 238,
+        "rank": 232,
         "buildingId": "DEBY_LOD2_428622",
         "facadeId": "DEBY_LOD2_428622-24",
         "address": "Kapellenweg 18",
@@ -7390,7 +7204,7 @@
         ]
       },
       "properties": {
-        "rank": 239,
+        "rank": 233,
         "buildingId": "DEBY_LOD2_428630",
         "facadeId": "DEBY_LOD2_428630-8",
         "address": "Friedenstraße 19",
@@ -7421,7 +7235,7 @@
         ]
       },
       "properties": {
-        "rank": 240,
+        "rank": 234,
         "buildingId": "DEBY_LOD2_433735",
         "facadeId": "DEBY_LOD2_433735-5",
         "address": "Gartenstraße 24",
@@ -7452,7 +7266,7 @@
         ]
       },
       "properties": {
-        "rank": 241,
+        "rank": 235,
         "buildingId": "DEBY_LOD2_433754",
         "facadeId": "DEBY_LOD2_433754-11",
         "address": "Jägerstraße 8",
@@ -7483,7 +7297,7 @@
         ]
       },
       "properties": {
-        "rank": 242,
+        "rank": 236,
         "buildingId": "DEBY_LOD2_433757",
         "facadeId": "DEBY_LOD2_433757-4",
         "address": "Jägerstraße 2",
@@ -7514,7 +7328,7 @@
         ]
       },
       "properties": {
-        "rank": 243,
+        "rank": 237,
         "buildingId": "DEBY_LOD2_107690578",
         "facadeId": "DEBY_LOD2_107690578-6",
         "address": "An der Point 24",
@@ -7545,7 +7359,7 @@
         ]
       },
       "properties": {
-        "rank": 244,
+        "rank": 238,
         "buildingId": "DEBY_LOD2_107690602",
         "facadeId": "DEBY_LOD2_107690602-18",
         "address": "Am Biotop 14",
@@ -7576,7 +7390,7 @@
         ]
       },
       "properties": {
-        "rank": 245,
+        "rank": 239,
         "buildingId": "DEBY_LOD2_428375",
         "facadeId": "DEBY_LOD2_428375-2",
         "address": "Gartenstraße 32",
@@ -7607,7 +7421,7 @@
         ]
       },
       "properties": {
-        "rank": 246,
+        "rank": 240,
         "buildingId": "DEBY_LOD2_428380",
         "facadeId": "DEBY_LOD2_428380-9",
         "address": "Am Eselsweg 5",
@@ -7638,7 +7452,7 @@
         ]
       },
       "properties": {
-        "rank": 247,
+        "rank": 241,
         "buildingId": "DEBY_LOD2_428486",
         "facadeId": "DEBY_LOD2_428486-0",
         "address": "Am Biotop 8a",
@@ -7669,7 +7483,7 @@
         ]
       },
       "properties": {
-        "rank": 248,
+        "rank": 242,
         "buildingId": "DEBY_LOD2_428541",
         "facadeId": "DEBY_LOD2_428541-9",
         "address": "Frühlingstraße 6",
@@ -7700,7 +7514,7 @@
         ]
       },
       "properties": {
-        "rank": 249,
+        "rank": 243,
         "buildingId": "DEBY_LOD2_428607",
         "facadeId": "DEBY_LOD2_428607-8",
         "address": "Julius-Echter-Straße 12",
@@ -7731,7 +7545,7 @@
         ]
       },
       "properties": {
-        "rank": 250,
+        "rank": 244,
         "buildingId": "DEBY_LOD2_428623",
         "facadeId": "DEBY_LOD2_428623-5",
         "address": "Kapellenweg 12",
@@ -7762,7 +7576,7 @@
         ]
       },
       "properties": {
-        "rank": 251,
+        "rank": 245,
         "buildingId": "DEBY_LOD2_433940",
         "facadeId": "DEBY_LOD2_433940-22",
         "address": "Adam-Stegerwald-Straße 16",
@@ -7793,7 +7607,7 @@
         ]
       },
       "properties": {
-        "rank": 252,
+        "rank": 246,
         "buildingId": "DEBY_LOD2_434031",
         "facadeId": "DEBY_LOD2_434031-2",
         "address": "Adam-Stegerwald-Straße 29",
@@ -7824,7 +7638,7 @@
         ]
       },
       "properties": {
-        "rank": 253,
+        "rank": 247,
         "buildingId": "DEBY_LOD2_106759676",
         "facadeId": "DEBY_LOD2_106759676-4",
         "address": "Uettinger Straße 9",
@@ -7855,7 +7669,7 @@
         ]
       },
       "properties": {
-        "rank": 254,
+        "rank": 248,
         "buildingId": "DEBY_LOD2_107690607",
         "facadeId": "DEBY_LOD2_107690607-6",
         "address": "Franz-Fleischer-Straße 25",
@@ -7886,7 +7700,7 @@
         ]
       },
       "properties": {
-        "rank": 255,
+        "rank": 249,
         "buildingId": "DEBY_LOD2_428515",
         "facadeId": "DEBY_LOD2_428515-9",
         "address": "Franz-Fleischer-Straße 19",
@@ -7917,7 +7731,7 @@
         ]
       },
       "properties": {
-        "rank": 256,
+        "rank": 250,
         "buildingId": "DEBY_LOD2_428519",
         "facadeId": "DEBY_LOD2_428519-5",
         "address": "Franz-Fleischer-Straße 28",
@@ -7948,7 +7762,7 @@
         ]
       },
       "properties": {
-        "rank": 257,
+        "rank": 251,
         "buildingId": "DEBY_LOD2_428555",
         "facadeId": "DEBY_LOD2_428555-7",
         "address": "Frühlingstraße 13",
@@ -7979,7 +7793,7 @@
         ]
       },
       "properties": {
-        "rank": 258,
+        "rank": 252,
         "buildingId": "DEBY_LOD2_428558",
         "facadeId": "DEBY_LOD2_428558-11",
         "address": "Sonnenstraße 7",
@@ -8010,7 +7824,7 @@
         ]
       },
       "properties": {
-        "rank": 259,
+        "rank": 253,
         "buildingId": "DEBY_LOD2_428617",
         "facadeId": "DEBY_LOD2_428617-10",
         "address": "Kapellenweg 11",
@@ -8041,7 +7855,7 @@
         ]
       },
       "properties": {
-        "rank": 260,
+        "rank": 254,
         "buildingId": "DEBY_LOD2_428625",
         "facadeId": "DEBY_LOD2_428625-4",
         "address": "Kapellenweg 8",
@@ -8072,7 +7886,7 @@
         ]
       },
       "properties": {
-        "rank": 261,
+        "rank": 255,
         "buildingId": "DEBY_LOD2_433759",
         "facadeId": "DEBY_LOD2_433759-13",
         "address": "Jägerstraße 9",
@@ -8103,7 +7917,7 @@
         ]
       },
       "properties": {
-        "rank": 262,
+        "rank": 256,
         "buildingId": "DEBY_LOD2_108202225",
         "facadeId": "DEBY_LOD2_108202225-2",
         "address": "Gartenstraße 26",
@@ -8134,7 +7948,7 @@
         ]
       },
       "properties": {
-        "rank": 263,
+        "rank": 257,
         "buildingId": "DEBY_LOD2_428390",
         "facadeId": "DEBY_LOD2_428390-9",
         "address": "Am Eselsweg 29",
@@ -8165,7 +7979,7 @@
         ]
       },
       "properties": {
-        "rank": 264,
+        "rank": 258,
         "buildingId": "DEBY_LOD2_428391",
         "facadeId": "DEBY_LOD2_428391-16",
         "address": "Am Eselsweg 31",
@@ -8196,7 +8010,7 @@
         ]
       },
       "properties": {
-        "rank": 265,
+        "rank": 259,
         "buildingId": "DEBY_LOD2_428399",
         "facadeId": "DEBY_LOD2_428399-7",
         "address": "Am Eselsweg 17",
@@ -8227,7 +8041,7 @@
         ]
       },
       "properties": {
-        "rank": 266,
+        "rank": 260,
         "buildingId": "DEBY_LOD2_428489",
         "facadeId": "DEBY_LOD2_428489-13",
         "address": "Am Biotop 5",
@@ -8258,7 +8072,7 @@
         ]
       },
       "properties": {
-        "rank": 267,
+        "rank": 261,
         "buildingId": "DEBY_LOD2_428511",
         "facadeId": "DEBY_LOD2_428511-8",
         "address": "Franz-Fleischer-Straße 23",
@@ -8289,7 +8103,7 @@
         ]
       },
       "properties": {
-        "rank": 268,
+        "rank": 262,
         "buildingId": "DEBY_LOD2_428514",
         "facadeId": "DEBY_LOD2_428514-34",
         "address": "Franz-Fleischer-Straße 21",
@@ -8320,7 +8134,7 @@
         ]
       },
       "properties": {
-        "rank": 269,
+        "rank": 263,
         "buildingId": "DEBY_LOD2_433736",
         "facadeId": "DEBY_LOD2_433736-1",
         "address": "Gartenstraße 22",
@@ -8351,7 +8165,7 @@
         ]
       },
       "properties": {
-        "rank": 270,
+        "rank": 264,
         "buildingId": "DEBY_LOD2_107690560",
         "facadeId": "DEBY_LOD2_107690560-27",
         "address": "",
@@ -8382,7 +8196,7 @@
         ]
       },
       "properties": {
-        "rank": 271,
+        "rank": 265,
         "buildingId": "DEBY_LOD2_428527",
         "facadeId": "DEBY_LOD2_428527-1",
         "address": "Franz-Fleischer-Straße 38",
@@ -8413,7 +8227,7 @@
         ]
       },
       "properties": {
-        "rank": 272,
+        "rank": 266,
         "buildingId": "DEBY_LOD2_428574",
         "facadeId": "DEBY_LOD2_428574-8",
         "address": "Friedenstraße 15",
@@ -8444,7 +8258,7 @@
         ]
       },
       "properties": {
-        "rank": 273,
+        "rank": 267,
         "buildingId": "DEBY_LOD2_428628",
         "facadeId": "DEBY_LOD2_428628-18",
         "address": "Kapellenweg 2",
@@ -8475,7 +8289,7 @@
         ]
       },
       "properties": {
-        "rank": 274,
+        "rank": 268,
         "buildingId": "DEBY_LOD2_433781",
         "facadeId": "DEBY_LOD2_433781-4",
         "address": "Raiffeisenstraße 19",
@@ -8506,7 +8320,7 @@
         ]
       },
       "properties": {
-        "rank": 275,
+        "rank": 269,
         "buildingId": "DEBY_LOD2_434095",
         "facadeId": "DEBY_LOD2_434095-2",
         "address": "Weinbergstraße 2",
@@ -8537,7 +8351,7 @@
         ]
       },
       "properties": {
-        "rank": 276,
+        "rank": 270,
         "buildingId": "DEBY_LOD2_107690556",
         "facadeId": "DEBY_LOD2_107690556-4",
         "address": "An der Point 1",
@@ -8568,7 +8382,7 @@
         ]
       },
       "properties": {
-        "rank": 277,
+        "rank": 271,
         "buildingId": "DEBY_LOD2_108202191",
         "facadeId": "DEBY_LOD2_108202191-0",
         "address": "An der Point 27",
@@ -8599,7 +8413,7 @@
         ]
       },
       "properties": {
-        "rank": 278,
+        "rank": 272,
         "buildingId": "DEBY_LOD2_108718176",
         "facadeId": "DEBY_LOD2_108718176-9",
         "address": "Am Biotop 15a",
@@ -8630,7 +8444,7 @@
         ]
       },
       "properties": {
-        "rank": 279,
+        "rank": 273,
         "buildingId": "DEBY_LOD2_21227903",
         "facadeId": "DEBY_LOD2_21227903-0",
         "address": "Friedenstraße 18",
@@ -8661,7 +8475,7 @@
         ]
       },
       "properties": {
-        "rank": 280,
+        "rank": 274,
         "buildingId": "DEBY_LOD2_428395",
         "facadeId": "DEBY_LOD2_428395-12",
         "address": "Am Eselsweg 6",
@@ -8692,7 +8506,7 @@
         ]
       },
       "properties": {
-        "rank": 281,
+        "rank": 275,
         "buildingId": "DEBY_LOD2_428404",
         "facadeId": "DEBY_LOD2_428404-0",
         "address": "Uettinger Straße 10",
@@ -8723,7 +8537,7 @@
         ]
       },
       "properties": {
-        "rank": 282,
+        "rank": 276,
         "buildingId": "DEBY_LOD2_428517",
         "facadeId": "DEBY_LOD2_428517-16",
         "address": "Franz-Fleischer-Straße 11",
@@ -8754,7 +8568,7 @@
         ]
       },
       "properties": {
-        "rank": 283,
+        "rank": 277,
         "buildingId": "DEBY_LOD2_428606",
         "facadeId": "DEBY_LOD2_428606-8",
         "address": "Julius-Echter-Straße 14",
@@ -8785,7 +8599,7 @@
         ]
       },
       "properties": {
-        "rank": 284,
+        "rank": 278,
         "buildingId": "DEBY_LOD2_428610",
         "facadeId": "DEBY_LOD2_428610-2",
         "address": "Franz-Fleischer-Straße 52",
@@ -8816,7 +8630,7 @@
         ]
       },
       "properties": {
-        "rank": 285,
+        "rank": 279,
         "buildingId": "DEBY_LOD2_434032",
         "facadeId": "DEBY_LOD2_434032-0",
         "address": "Adam-Stegerwald-Straße 25",
@@ -8838,37 +8652,6 @@
     },
     {
       "type": "Feature",
-      "id": "DEBY_LOD2_434096",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          9.76316836,
-          49.81685378
-        ]
-      },
-      "properties": {
-        "rank": 286,
-        "buildingId": "DEBY_LOD2_434096",
-        "facadeId": "DEBY_LOD2_434096-3",
-        "address": "Weinbergstraße 10",
-        "cameraRoad": "Weinbergstraße",
-        "primary": true,
-        "headingTrueDeg": 347.33,
-        "pitchDeg": 15.16,
-        "horizontalFovDeg": 81,
-        "distanceM": 7.791,
-        "incidenceDeg": 0,
-        "visibility": "clear",
-        "unblockedPlanFraction": 1,
-        "clearSurfaceFraction": 0.6,
-        "checkPosition": false,
-        "clipped": false,
-        "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.81685378%2C9.76316836&heading=347.33&pitch=15.16&fov=81",
-        "dashboard": "http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_434096-3"
-      }
-    },
-    {
-      "type": "Feature",
       "id": "DEBY_LOD2_107690601",
       "geometry": {
         "type": "Point",
@@ -8878,7 +8661,7 @@
         ]
       },
       "properties": {
-        "rank": 287,
+        "rank": 280,
         "buildingId": "DEBY_LOD2_107690601",
         "facadeId": "DEBY_LOD2_107690601-2",
         "address": "An der Point 28",
@@ -8909,7 +8692,7 @@
         ]
       },
       "properties": {
-        "rank": 288,
+        "rank": 281,
         "buildingId": "DEBY_LOD2_107690630",
         "facadeId": "DEBY_LOD2_107690630-1",
         "address": "Julius-Echter-Straße 1",
@@ -8940,7 +8723,7 @@
         ]
       },
       "properties": {
-        "rank": 289,
+        "rank": 282,
         "buildingId": "DEBY_LOD2_108202179",
         "facadeId": "DEBY_LOD2_108202179-2",
         "address": "An der Point 18",
@@ -8971,7 +8754,7 @@
         ]
       },
       "properties": {
-        "rank": 290,
+        "rank": 283,
         "buildingId": "DEBY_LOD2_428586",
         "facadeId": "DEBY_LOD2_428586-7",
         "address": "Uettinger Straße 3",
@@ -9002,7 +8785,7 @@
         ]
       },
       "properties": {
-        "rank": 291,
+        "rank": 284,
         "buildingId": "DEBY_LOD2_428611",
         "facadeId": "DEBY_LOD2_428611-0",
         "address": "Franz-Fleischer-Straße 50",
@@ -9033,7 +8816,7 @@
         ]
       },
       "properties": {
-        "rank": 292,
+        "rank": 285,
         "buildingId": "DEBY_LOD2_434043",
         "facadeId": "DEBY_LOD2_434043-5",
         "address": "Adam-Stegerwald-Straße 3",
@@ -9064,7 +8847,7 @@
         ]
       },
       "properties": {
-        "rank": 293,
+        "rank": 286,
         "buildingId": "DEBY_LOD2_107690559",
         "facadeId": "DEBY_LOD2_107690559-3",
         "address": "An der Point 26",
@@ -9095,7 +8878,7 @@
         ]
       },
       "properties": {
-        "rank": 294,
+        "rank": 287,
         "buildingId": "DEBY_LOD2_428626",
         "facadeId": "DEBY_LOD2_428626-4",
         "address": "Kapellenweg 6",
@@ -9126,7 +8909,7 @@
         ]
       },
       "properties": {
-        "rank": 295,
+        "rank": 288,
         "buildingId": "DEBY_LOD2_433756",
         "facadeId": "DEBY_LOD2_433756-13",
         "address": "Jägerstraße 4",
@@ -9157,7 +8940,7 @@
         ]
       },
       "properties": {
-        "rank": 296,
+        "rank": 289,
         "buildingId": "DEBY_LOD2_433763",
         "facadeId": "DEBY_LOD2_433763-18",
         "address": "Jägerstraße 1",
@@ -9188,7 +8971,7 @@
         ]
       },
       "properties": {
-        "rank": 297,
+        "rank": 290,
         "buildingId": "DEBY_LOD2_108718171",
         "facadeId": "DEBY_LOD2_108718171-9",
         "address": "An der Point 10",
@@ -9219,7 +9002,7 @@
         ]
       },
       "properties": {
-        "rank": 298,
+        "rank": 291,
         "buildingId": "DEBY_LOD2_428384",
         "facadeId": "DEBY_LOD2_428384-2",
         "address": "Am Eselsweg 15",
@@ -9250,7 +9033,7 @@
         ]
       },
       "properties": {
-        "rank": 299,
+        "rank": 292,
         "buildingId": "DEBY_LOD2_428405",
         "facadeId": "DEBY_LOD2_428405-7",
         "address": "Uettinger Straße 12",
@@ -9281,7 +9064,7 @@
         ]
       },
       "properties": {
-        "rank": 300,
+        "rank": 293,
         "buildingId": "DEBY_LOD2_433743",
         "facadeId": "DEBY_LOD2_433743-12",
         "address": "Gartenstraße 8",
@@ -9312,7 +9095,7 @@
         ]
       },
       "properties": {
-        "rank": 301,
+        "rank": 294,
         "buildingId": "DEBY_LOD2_107690644",
         "facadeId": "DEBY_LOD2_107690644-0",
         "address": "An der Point 11",
@@ -9343,7 +9126,7 @@
         ]
       },
       "properties": {
-        "rank": 302,
+        "rank": 295,
         "buildingId": "DEBY_LOD2_108202224",
         "facadeId": "DEBY_LOD2_108202224-0",
         "address": "Gartenstraße 26a",
@@ -9374,7 +9157,7 @@
         ]
       },
       "properties": {
-        "rank": 303,
+        "rank": 296,
         "buildingId": "DEBY_LOD2_428526",
         "facadeId": "DEBY_LOD2_428526-6",
         "address": "Franz-Fleischer-Straße 46",
@@ -9405,7 +9188,7 @@
         ]
       },
       "properties": {
-        "rank": 304,
+        "rank": 297,
         "buildingId": "DEBY_LOD2_428532",
         "facadeId": "DEBY_LOD2_428532-7",
         "address": "Frühlingstraße 10",
@@ -9436,7 +9219,7 @@
         ]
       },
       "properties": {
-        "rank": 305,
+        "rank": 298,
         "buildingId": "DEBY_LOD2_428551",
         "facadeId": "DEBY_LOD2_428551-1",
         "address": "Frühlingstraße 7",
@@ -9467,7 +9250,7 @@
         ]
       },
       "properties": {
-        "rank": 306,
+        "rank": 299,
         "buildingId": "DEBY_LOD2_428572",
         "facadeId": "DEBY_LOD2_428572-10",
         "address": "Friedenstraße 14",
@@ -9498,7 +9281,7 @@
         ]
       },
       "properties": {
-        "rank": 307,
+        "rank": 300,
         "buildingId": "DEBY_LOD2_428603",
         "facadeId": "DEBY_LOD2_428603-6",
         "address": "Händelstraße 3",
@@ -9529,7 +9312,7 @@
         ]
       },
       "properties": {
-        "rank": 308,
+        "rank": 301,
         "buildingId": "DEBY_LOD2_433777",
         "facadeId": "DEBY_LOD2_433777-13",
         "address": "Gartenstraße 15",
@@ -9560,7 +9343,7 @@
         ]
       },
       "properties": {
-        "rank": 309,
+        "rank": 302,
         "buildingId": "DEBY_LOD2_428389",
         "facadeId": "DEBY_LOD2_428389-9",
         "address": "Am Eselsweg 27",
@@ -9591,7 +9374,7 @@
         ]
       },
       "properties": {
-        "rank": 310,
+        "rank": 303,
         "buildingId": "DEBY_LOD2_428396",
         "facadeId": "DEBY_LOD2_428396-4",
         "address": "Am Eselsweg 8",
@@ -9622,7 +9405,7 @@
         ]
       },
       "properties": {
-        "rank": 311,
+        "rank": 304,
         "buildingId": "DEBY_LOD2_428573",
         "facadeId": "DEBY_LOD2_428573-3",
         "address": "Friedenstraße 17",
@@ -9653,7 +9436,7 @@
         ]
       },
       "properties": {
-        "rank": 312,
+        "rank": 305,
         "buildingId": "DEBY_LOD2_428579",
         "facadeId": "DEBY_LOD2_428579-0",
         "address": "Spessartstraße 2",
@@ -9684,7 +9467,7 @@
         ]
       },
       "properties": {
-        "rank": 313,
+        "rank": 306,
         "buildingId": "DEBY_LOD2_428608",
         "facadeId": "DEBY_LOD2_428608-9",
         "address": "Julius-Echter-Straße 8",
@@ -9715,7 +9498,7 @@
         ]
       },
       "properties": {
-        "rank": 314,
+        "rank": 307,
         "buildingId": "DEBY_LOD2_433738",
         "facadeId": "DEBY_LOD2_433738-1",
         "address": "Gartenstraße 18",
@@ -9746,7 +9529,7 @@
         ]
       },
       "properties": {
-        "rank": 315,
+        "rank": 308,
         "buildingId": "DEBY_LOD2_433963",
         "facadeId": "DEBY_LOD2_433963-8",
         "address": "Brunnengasse 1",
@@ -9777,7 +9560,7 @@
         ]
       },
       "properties": {
-        "rank": 316,
+        "rank": 309,
         "buildingId": "DEBY_LOD2_428398",
         "facadeId": "DEBY_LOD2_428398-6",
         "address": "Am Eselsweg 12",
@@ -9808,7 +9591,7 @@
         ]
       },
       "properties": {
-        "rank": 317,
+        "rank": 310,
         "buildingId": "DEBY_LOD2_428618",
         "facadeId": "DEBY_LOD2_428618-8",
         "address": "Kapellenweg 15",
@@ -9839,7 +9622,7 @@
         ]
       },
       "properties": {
-        "rank": 318,
+        "rank": 311,
         "buildingId": "DEBY_LOD2_434085",
         "facadeId": "DEBY_LOD2_434085-10",
         "address": "Franz-Fleischer-Straße 6",
@@ -9870,7 +9653,7 @@
         ]
       },
       "properties": {
-        "rank": 319,
+        "rank": 312,
         "buildingId": "DEBY_LOD2_21227905",
         "facadeId": "DEBY_LOD2_21227905-2",
         "address": "Am Biotop 13",
@@ -9901,7 +9684,7 @@
         ]
       },
       "properties": {
-        "rank": 320,
+        "rank": 313,
         "buildingId": "DEBY_LOD2_428381",
         "facadeId": "DEBY_LOD2_428381-2",
         "address": "Am Eselsweg 7",
@@ -9932,7 +9715,7 @@
         ]
       },
       "properties": {
-        "rank": 321,
+        "rank": 314,
         "buildingId": "DEBY_LOD2_428512",
         "facadeId": "DEBY_LOD2_428512-17",
         "address": "Frühlingstraße 22",
@@ -9963,7 +9746,7 @@
         ]
       },
       "properties": {
-        "rank": 322,
+        "rank": 315,
         "buildingId": "DEBY_LOD2_433750",
         "facadeId": "DEBY_LOD2_433750-6",
         "address": "Raiffeisenstraße 18",
@@ -9994,7 +9777,7 @@
         ]
       },
       "properties": {
-        "rank": 323,
+        "rank": 316,
         "buildingId": "DEBY_LOD2_433752",
         "facadeId": "DEBY_LOD2_433752-16",
         "address": "Jägerstraße 12",
@@ -10025,7 +9808,7 @@
         ]
       },
       "properties": {
-        "rank": 324,
+        "rank": 317,
         "buildingId": "DEBY_LOD2_434084",
         "facadeId": "DEBY_LOD2_434084-0",
         "address": "Franz-Fleischer-Straße 6a",
@@ -10056,7 +9839,7 @@
         ]
       },
       "properties": {
-        "rank": 325,
+        "rank": 318,
         "buildingId": "DEBY_LOD2_108202219",
         "facadeId": "DEBY_LOD2_108202219-1",
         "address": "An der Point 34",
@@ -10078,37 +9861,6 @@
     },
     {
       "type": "Feature",
-      "id": "DEBY_LOD2_108526141",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          9.7634832,
-          49.816902
-        ]
-      },
-      "properties": {
-        "rank": 326,
-        "buildingId": "DEBY_LOD2_108526141",
-        "facadeId": "DEBY_LOD2_108526141-6",
-        "address": "Schulstraße 2",
-        "cameraRoad": "Weinbergstraße",
-        "primary": false,
-        "headingTrueDeg": 171.35,
-        "pitchDeg": -9.26,
-        "horizontalFovDeg": 39,
-        "distanceM": 35.355,
-        "incidenceDeg": 4.49,
-        "visibility": "clear",
-        "unblockedPlanFraction": 1,
-        "clearSurfaceFraction": 0.621,
-        "checkPosition": false,
-        "clipped": false,
-        "streetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.816902%2C9.7634832&heading=171.35&pitch=-9.26&fov=39",
-        "dashboard": "http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_108526141-6"
-      }
-    },
-    {
-      "type": "Feature",
       "id": "DEBY_LOD2_428382",
       "geometry": {
         "type": "Point",
@@ -10118,7 +9870,7 @@
         ]
       },
       "properties": {
-        "rank": 327,
+        "rank": 319,
         "buildingId": "DEBY_LOD2_428382",
         "facadeId": "DEBY_LOD2_428382-4",
         "address": "Am Eselsweg 11",
@@ -10149,7 +9901,7 @@
         ]
       },
       "properties": {
-        "rank": 328,
+        "rank": 320,
         "buildingId": "DEBY_LOD2_428407",
         "facadeId": "DEBY_LOD2_428407-1",
         "address": "Am Biotop 2a",
@@ -10180,7 +9932,7 @@
         ]
       },
       "properties": {
-        "rank": 329,
+        "rank": 321,
         "buildingId": "DEBY_LOD2_428589",
         "facadeId": "DEBY_LOD2_428589-10",
         "address": "Rothenfelser Straße 6",
@@ -10211,7 +9963,7 @@
         ]
       },
       "properties": {
-        "rank": 330,
+        "rank": 322,
         "buildingId": "DEBY_LOD2_433780",
         "facadeId": "DEBY_LOD2_433780-4",
         "address": "Kreuzwegstraße 8",
@@ -10242,7 +9994,7 @@
         ]
       },
       "properties": {
-        "rank": 331,
+        "rank": 323,
         "buildingId": "DEBY_LOD2_107690574",
         "facadeId": "DEBY_LOD2_107690574-4",
         "address": "Adam-Stegerwald-Straße 5",
@@ -10273,7 +10025,7 @@
         ]
       },
       "properties": {
-        "rank": 332,
+        "rank": 324,
         "buildingId": "DEBY_LOD2_422441",
         "facadeId": "DEBY_LOD2_422441-6",
         "address": "Am Biotop 10",
@@ -10304,7 +10056,7 @@
         ]
       },
       "properties": {
-        "rank": 333,
+        "rank": 325,
         "buildingId": "DEBY_LOD2_428518",
         "facadeId": "DEBY_LOD2_428518-15",
         "address": "Franz-Fleischer-Straße 24",
@@ -10335,7 +10087,7 @@
         ]
       },
       "properties": {
-        "rank": 334,
+        "rank": 326,
         "buildingId": "DEBY_LOD2_428605",
         "facadeId": "DEBY_LOD2_428605-4",
         "address": "Julius-Echter-Straße 5",
@@ -10366,7 +10118,7 @@
         ]
       },
       "properties": {
-        "rank": 335,
+        "rank": 327,
         "buildingId": "DEBY_LOD2_433966",
         "facadeId": "DEBY_LOD2_433966-3",
         "address": "Malteserstraße 4",
@@ -10397,7 +10149,7 @@
         ]
       },
       "properties": {
-        "rank": 336,
+        "rank": 328,
         "buildingId": "DEBY_LOD2_428494",
         "facadeId": "DEBY_LOD2_428494-9",
         "address": "Am Biotop 1",
@@ -10428,7 +10180,7 @@
         ]
       },
       "properties": {
-        "rank": 337,
+        "rank": 329,
         "buildingId": "DEBY_LOD2_428525",
         "facadeId": "DEBY_LOD2_428525-10",
         "address": "Franz-Fleischer-Straße 44",
@@ -10459,7 +10211,7 @@
         ]
       },
       "properties": {
-        "rank": 338,
+        "rank": 330,
         "buildingId": "DEBY_LOD2_428593",
         "facadeId": "DEBY_LOD2_428593-2",
         "address": "Rothenfelser Straße 3",
@@ -10490,7 +10242,7 @@
         ]
       },
       "properties": {
-        "rank": 339,
+        "rank": 331,
         "buildingId": "DEBY_LOD2_428600",
         "facadeId": "DEBY_LOD2_428600-12",
         "address": "Franz-Fleischer-Straße 31",
@@ -10521,7 +10273,7 @@
         ]
       },
       "properties": {
-        "rank": 340,
+        "rank": 332,
         "buildingId": "DEBY_LOD2_428633",
         "facadeId": "DEBY_LOD2_428633-9",
         "address": "Friedenstraße 23",
@@ -10552,7 +10304,7 @@
         ]
       },
       "properties": {
-        "rank": 341,
+        "rank": 333,
         "buildingId": "DEBY_LOD2_433760",
         "facadeId": "DEBY_LOD2_433760-8",
         "address": "Jägerstraße 7",
@@ -10583,7 +10335,7 @@
         ]
       },
       "properties": {
-        "rank": 342,
+        "rank": 334,
         "buildingId": "DEBY_LOD2_108202194",
         "facadeId": "DEBY_LOD2_108202194-4",
         "address": "An der Point 3",
@@ -10614,7 +10366,7 @@
         ]
       },
       "properties": {
-        "rank": 343,
+        "rank": 335,
         "buildingId": "DEBY_LOD2_21551174",
         "facadeId": "DEBY_LOD2_21551174-9",
         "address": "Frühlingstraße 11",
@@ -10645,7 +10397,7 @@
         ]
       },
       "properties": {
-        "rank": 344,
+        "rank": 336,
         "buildingId": "DEBY_LOD2_428601",
         "facadeId": "DEBY_LOD2_428601-0",
         "address": "Frühlingstraße 25",
@@ -10676,7 +10428,7 @@
         ]
       },
       "properties": {
-        "rank": 345,
+        "rank": 337,
         "buildingId": "DEBY_LOD2_107690558",
         "facadeId": "DEBY_LOD2_107690558-1",
         "address": "An der Point 31",
@@ -10707,7 +10459,7 @@
         ]
       },
       "properties": {
-        "rank": 346,
+        "rank": 338,
         "buildingId": "DEBY_LOD2_108202177",
         "facadeId": "DEBY_LOD2_108202177-7",
         "address": "An der Point 29",
@@ -10738,7 +10490,7 @@
         ]
       },
       "properties": {
-        "rank": 347,
+        "rank": 339,
         "buildingId": "DEBY_LOD2_108202220",
         "facadeId": "DEBY_LOD2_108202220-6",
         "address": "",
@@ -10769,7 +10521,7 @@
         ]
       },
       "properties": {
-        "rank": 348,
+        "rank": 340,
         "buildingId": "DEBY_LOD2_428379",
         "facadeId": "DEBY_LOD2_428379-3",
         "address": "Am Eselsweg 3",
@@ -10800,7 +10552,7 @@
         ]
       },
       "properties": {
-        "rank": 349,
+        "rank": 341,
         "buildingId": "DEBY_LOD2_428386",
         "facadeId": "DEBY_LOD2_428386-5",
         "address": "Am Eselsweg 21",
@@ -10831,7 +10583,7 @@
         ]
       },
       "properties": {
-        "rank": 350,
+        "rank": 342,
         "buildingId": "DEBY_LOD2_428599",
         "facadeId": "DEBY_LOD2_428599-6",
         "address": "Franz-Fleischer-Straße 33",
@@ -10862,7 +10614,7 @@
         ]
       },
       "properties": {
-        "rank": 351,
+        "rank": 343,
         "buildingId": "DEBY_LOD2_434030",
         "facadeId": "DEBY_LOD2_434030-0",
         "address": "Adam-Stegerwald-Straße 31",
@@ -10893,7 +10645,7 @@
         ]
       },
       "properties": {
-        "rank": 352,
+        "rank": 344,
         "buildingId": "DEBY_LOD2_107690606",
         "facadeId": "DEBY_LOD2_107690606-8",
         "address": "Rothenfelser Straße 4",
@@ -10924,7 +10676,7 @@
         ]
       },
       "properties": {
-        "rank": 353,
+        "rank": 345,
         "buildingId": "DEBY_LOD2_108202193",
         "facadeId": "DEBY_LOD2_108202193-0",
         "address": "An der Point 15",
@@ -10955,7 +10707,7 @@
         ]
       },
       "properties": {
-        "rank": 354,
+        "rank": 346,
         "buildingId": "DEBY_LOD2_428587",
         "facadeId": "DEBY_LOD2_428587-13",
         "address": "Rothenfelser Straße 2",
@@ -10986,7 +10738,7 @@
         ]
       },
       "properties": {
-        "rank": 355,
+        "rank": 347,
         "buildingId": "DEBY_LOD2_428602",
         "facadeId": "DEBY_LOD2_428602-18",
         "address": "Frühlingstraße 21",
@@ -11017,7 +10769,7 @@
         ]
       },
       "properties": {
-        "rank": 356,
+        "rank": 348,
         "buildingId": "DEBY_LOD2_428621",
         "facadeId": "DEBY_LOD2_428621-1",
         "address": "Kapellenweg 20",
@@ -11048,7 +10800,7 @@
         ]
       },
       "properties": {
-        "rank": 357,
+        "rank": 349,
         "buildingId": "DEBY_LOD2_433915",
         "facadeId": "DEBY_LOD2_433915-14",
         "address": "Raiffeisenstraße 6a",
@@ -11079,7 +10831,7 @@
         ]
       },
       "properties": {
-        "rank": 358,
+        "rank": 350,
         "buildingId": "DEBY_LOD2_433944",
         "facadeId": "DEBY_LOD2_433944-0",
         "address": "Hessengasse 3",
@@ -11110,7 +10862,7 @@
         ]
       },
       "properties": {
-        "rank": 359,
+        "rank": 351,
         "buildingId": "DEBY_LOD2_434035",
         "facadeId": "DEBY_LOD2_434035-9",
         "address": "Adam-Stegerwald-Straße 23",
@@ -11141,7 +10893,7 @@
         ]
       },
       "properties": {
-        "rank": 360,
+        "rank": 352,
         "buildingId": "DEBY_LOD2_434036",
         "facadeId": "DEBY_LOD2_434036-0",
         "address": "Adam-Stegerwald-Straße 19",
@@ -11172,7 +10924,7 @@
         ]
       },
       "properties": {
-        "rank": 361,
+        "rank": 353,
         "buildingId": "DEBY_LOD2_107690600",
         "facadeId": "DEBY_LOD2_107690600-6",
         "address": "An der Point 23",
@@ -11203,7 +10955,7 @@
         ]
       },
       "properties": {
-        "rank": 362,
+        "rank": 354,
         "buildingId": "DEBY_LOD2_428378",
         "facadeId": "DEBY_LOD2_428378-3",
         "address": "Am Eselsweg 1",
@@ -11234,7 +10986,7 @@
         ]
       },
       "properties": {
-        "rank": 363,
+        "rank": 355,
         "buildingId": "DEBY_LOD2_428543",
         "facadeId": "DEBY_LOD2_428543-7",
         "address": "Frühlingstraße 2",
@@ -11265,7 +11017,7 @@
         ]
       },
       "properties": {
-        "rank": 364,
+        "rank": 356,
         "buildingId": "DEBY_LOD2_433742",
         "facadeId": "DEBY_LOD2_433742-3",
         "address": "Gartenstraße 10",
@@ -11296,7 +11048,7 @@
         ]
       },
       "properties": {
-        "rank": 365,
+        "rank": 357,
         "buildingId": "DEBY_LOD2_433945",
         "facadeId": "DEBY_LOD2_433945-8",
         "address": "Hessengasse 1",
@@ -11327,7 +11079,7 @@
         ]
       },
       "properties": {
-        "rank": 366,
+        "rank": 358,
         "buildingId": "DEBY_LOD2_433955",
         "facadeId": "DEBY_LOD2_433955-15",
         "address": "Brunnengasse 8",
@@ -11358,7 +11110,7 @@
         ]
       },
       "properties": {
-        "rank": 367,
+        "rank": 359,
         "buildingId": "DEBY_LOD2_434028",
         "facadeId": "DEBY_LOD2_434028-7",
         "address": "Adam-Stegerwald-Straße 35",
@@ -11389,7 +11141,7 @@
         ]
       },
       "properties": {
-        "rank": 368,
+        "rank": 360,
         "buildingId": "DEBY_LOD2_8143619",
         "facadeId": "DEBY_LOD2_8143619-4",
         "address": "Frühlingstraße 5",
@@ -11420,7 +11172,7 @@
         ]
       },
       "properties": {
-        "rank": 369,
+        "rank": 361,
         "buildingId": "DEBY_LOD2_433790",
         "facadeId": "DEBY_LOD2_433790-1",
         "address": "Kreuzwegstraße 2",
@@ -11451,7 +11203,7 @@
         ]
       },
       "properties": {
-        "rank": 370,
+        "rank": 362,
         "buildingId": "DEBY_LOD2_434038",
         "facadeId": "DEBY_LOD2_434038-3",
         "address": "Adam-Stegerwald-Straße 17",
@@ -11482,7 +11234,7 @@
         ]
       },
       "properties": {
-        "rank": 371,
+        "rank": 363,
         "buildingId": "DEBY_LOD2_434464",
         "facadeId": "DEBY_LOD2_434464-2",
         "address": "",
@@ -11513,7 +11265,7 @@
         ]
       },
       "properties": {
-        "rank": 372,
+        "rank": 364,
         "buildingId": "DEBY_LOD2_433751",
         "facadeId": "DEBY_LOD2_433751-14",
         "address": "Raiffeisenstraße 20",
@@ -11544,7 +11296,7 @@
         ]
       },
       "properties": {
-        "rank": 373,
+        "rank": 365,
         "buildingId": "DEBY_LOD2_434034",
         "facadeId": "DEBY_LOD2_434034-9",
         "address": "Adam-Stegerwald-Straße 21",
@@ -11575,7 +11327,7 @@
         ]
       },
       "properties": {
-        "rank": 374,
+        "rank": 366,
         "buildingId": "DEBY_LOD2_434044",
         "facadeId": "DEBY_LOD2_434044-1",
         "address": "Adam-Stegerwald-Straße 1",
@@ -11606,7 +11358,7 @@
         ]
       },
       "properties": {
-        "rank": 375,
+        "rank": 367,
         "buildingId": "DEBY_LOD2_434048",
         "facadeId": "DEBY_LOD2_434048-6",
         "address": "Leinacher Straße 8",
@@ -11637,7 +11389,7 @@
         ]
       },
       "properties": {
-        "rank": 376,
+        "rank": 368,
         "buildingId": "DEBY_LOD2_428487",
         "facadeId": "DEBY_LOD2_428487-4",
         "address": "Am Biotop 8b",
@@ -11668,7 +11420,7 @@
         ]
       },
       "properties": {
-        "rank": 377,
+        "rank": 369,
         "buildingId": "DEBY_LOD2_434033",
         "facadeId": "DEBY_LOD2_434033-1",
         "address": "Adam-Stegerwald-Straße 27",
@@ -11699,7 +11451,7 @@
         ]
       },
       "properties": {
-        "rank": 378,
+        "rank": 370,
         "buildingId": "DEBY_LOD2_107690633",
         "facadeId": "DEBY_LOD2_107690633-8",
         "address": "Am Eselsweg 9",
@@ -11730,7 +11482,7 @@
         ]
       },
       "properties": {
-        "rank": 379,
+        "rank": 371,
         "buildingId": "DEBY_LOD2_108718166",
         "facadeId": "DEBY_LOD2_108718166-2",
         "address": "",
@@ -11761,7 +11513,7 @@
         ]
       },
       "properties": {
-        "rank": 380,
+        "rank": 372,
         "buildingId": "DEBY_LOD2_433784",
         "facadeId": "DEBY_LOD2_433784-6",
         "address": "Raiffeisenstraße 11",
@@ -11792,7 +11544,7 @@
         ]
       },
       "properties": {
-        "rank": 381,
+        "rank": 373,
         "buildingId": "DEBY_LOD2_433943",
         "facadeId": "DEBY_LOD2_433943-11",
         "address": "Hessengasse 5",
@@ -11823,7 +11575,7 @@
         ]
       },
       "properties": {
-        "rank": 382,
+        "rank": 374,
         "buildingId": "DEBY_LOD2_434463",
         "facadeId": "DEBY_LOD2_434463-9",
         "address": "",
@@ -11854,7 +11606,7 @@
         ]
       },
       "properties": {
-        "rank": 383,
+        "rank": 375,
         "buildingId": "DEBY_LOD2_422440",
         "facadeId": "DEBY_LOD2_422440-6",
         "address": "Am Biotop 11",
@@ -11885,7 +11637,7 @@
         ]
       },
       "properties": {
-        "rank": 384,
+        "rank": 376,
         "buildingId": "DEBY_LOD2_428408",
         "facadeId": "DEBY_LOD2_428408-8",
         "address": "Am Biotop 7",
@@ -11916,7 +11668,7 @@
         ]
       },
       "properties": {
-        "rank": 385,
+        "rank": 377,
         "buildingId": "DEBY_LOD2_433740",
         "facadeId": "DEBY_LOD2_433740-16",
         "address": "Gartenstraße 14",
@@ -11947,7 +11699,7 @@
         ]
       },
       "properties": {
-        "rank": 386,
+        "rank": 378,
         "buildingId": "DEBY_LOD2_433741",
         "facadeId": "DEBY_LOD2_433741-5",
         "address": "Gartenstraße 12",
@@ -11978,7 +11730,7 @@
         ]
       },
       "properties": {
-        "rank": 387,
+        "rank": 379,
         "buildingId": "DEBY_LOD2_433783",
         "facadeId": "DEBY_LOD2_433783-2",
         "address": "Raiffeisenstraße 15",
@@ -12009,7 +11761,7 @@
         ]
       },
       "properties": {
-        "rank": 388,
+        "rank": 380,
         "buildingId": "DEBY_LOD2_433785",
         "facadeId": "DEBY_LOD2_433785-5",
         "address": "Raiffeisenstraße 13",
@@ -12040,7 +11792,7 @@
         ]
       },
       "properties": {
-        "rank": 389,
+        "rank": 381,
         "buildingId": "DEBY_LOD2_434051",
         "facadeId": "DEBY_LOD2_434051-10",
         "address": "Aussiedlerhof 1",

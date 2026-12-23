@@ -735,55 +735,17 @@
           "confidence": "low",
           "observed": {
             "style": "Narrow opening with light frame.",
-            "centerM": 1.28,
-            "heightAboveGroundM": 3.22,
-            "widthM": 0.8,
-            "heightM": 0.94,
-            "uncertaintyM": 0.44
-          },
-          "nearest": {
-            "maskIndex": 1,
-            "distanceM": 1.884,
-            "alongM": -0.151,
-            "upM": 1.878,
-            "beyondUncertainty": true
-          }
-        },
-        {
-          "attribute": "window",
-          "confidence": "low",
-          "observed": {
-            "style": "Narrow opening with light frame.",
-            "centerM": 2.32,
-            "heightAboveGroundM": 3.28,
-            "widthM": 0.74,
-            "heightM": 0.94,
-            "uncertaintyM": 0.44
-          },
-          "nearest": {
-            "maskIndex": 2,
-            "distanceM": 1.801,
-            "alongM": -0.535,
-            "upM": -1.72,
-            "beyondUncertainty": true
-          }
-        },
-        {
-          "attribute": "window",
-          "confidence": "low",
-          "observed": {
-            "style": "Narrow opening with light frame.",
-            "centerM": 4.14,
-            "heightAboveGroundM": 3.31,
-            "widthM": 0.68,
-            "heightM": 0.88,
+            "centerM": 4.56,
+            "heightAboveGroundM": 3.24,
+            "widthM": 0.75,
+            "heightM": 0.9,
             "uncertaintyM": 0.44
           },
           "nearest": {
             "maskIndex": 0,
-            "distanceM": 1.246,
-            "alongM": -0.152,
-            "upM": 1.237,
+            "distanceM": 1.197,
+            "alongM": 0.268,
+            "upM": 1.167,
             "beyondUncertainty": true
           }
         },
@@ -792,16 +754,54 @@
           "confidence": "low",
           "observed": {
             "style": "Narrow opening with light frame.",
-            "centerM": 3.04,
+            "centerM": 3.57,
+            "heightAboveGroundM": 3.28,
+            "widthM": 0.72,
+            "heightM": 0.92,
+            "uncertaintyM": 0.44
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 1.406,
+            "alongM": -0.722,
+            "upM": 1.207,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening with light frame.",
+            "centerM": 1.72,
+            "heightAboveGroundM": 3.3,
+            "widthM": 0.72,
+            "heightM": 0.89,
+            "uncertaintyM": 0.44
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 1.979,
+            "alongM": 0.289,
+            "upM": 1.958,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening with light frame.",
+            "centerM": 2.86,
             "heightAboveGroundM": 5.35,
-            "widthM": 0.69,
-            "heightM": 0.82,
+            "widthM": 0.7,
+            "heightM": 0.84,
             "uncertaintyM": 0.44
           },
           "nearest": {
             "maskIndex": 2,
-            "distanceM": 0.396,
-            "alongM": 0.185,
+            "distanceM": 0.35,
+            "alongM": 0.005,
             "upM": 0.35,
             "beyondUncertainty": false
           }

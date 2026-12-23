@@ -160,6 +160,27 @@
       "license": "CC BY-SA 4.0",
       "url": "https://www.mapillary.com/app/?pKey=170784004987625",
       "date": "2021-05-09"
+    },
+    "mly-main-135686031914464": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=135686031914464",
+      "date": "2017-08-20"
+    },
+    "mly-main-1415498162124095": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=1415498162124095",
+      "date": "2017-08-20"
+    },
+    "mly-main-288291563009945": {
+      "kind": "mapillary",
+      "author": "ramap",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=288291563009945",
+      "date": "2017-08-20"
     }
   },
   "observations": [
@@ -218,8 +239,8 @@
     {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"facadeColour","value":"Blue above darker plinth","confidence":"medium"},
     {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"trim","value":"Dark surrounds","confidence":"medium"},
     {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"windowLayout","value":"Two rows of two visible white-framed windows","confidence":"medium"},
-    {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-5","attribute":"fences","value":"Adjoining timber gate with diagonal bracing in a silver-coloured frame","confidence":"low"},
-    {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-5","attribute":"facadeColour","value":"Yellow over brown tiled plinth","confidence":"low"},
+    {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-7","attribute":"fences","value":"Adjoining gate with diagonal timber boards set in a silver-coloured frame","confidence":"medium"},
+    {"source":"mly-main-300293078474646","facadeId":"DEBY_LOD2_434166-7","attribute":"facadeColour","value":"Yellow over brown tiled plinth","confidence":"medium"},
     {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"gable","value":"Across the whole north gable, one small high opening over two larger windows with protruding sills","confidence":"medium"},
     {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"windowLayout","value":"Two lower openings partially screened by greenhouse","confidence":"medium"},
     {"source":"mly-main-4961679833909798","facadeId":"DEBY_LOD2_428374-2","attribute":"garden","value":"Small glazed greenhouse in front of north gable","confidence":"medium"},
@@ -283,6 +304,21 @@
     {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434495-1","attribute":"roofMaterial","value":"Red tiles","confidence":"low"},
     {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434495-1","attribute":"roofFeatures","value":"Row of small pitched dormers","confidence":"low"},
     {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434450-0","attribute":"finish","value":"White cladding with red horizontal stripe","confidence":"low"},
-    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434450-0","attribute":"fences","value":"Tall wire fence along grass verge","confidence":"low"}
+    {"source":"mly-main-170784004987625","facadeId":"DEBY_LOD2_434450-0","attribute":"fences","value":"Tall wire fence along grass verge","confidence":"low"},
+    {"source":"mly-main-135686031914464","facadeId":"DEBY_LOD2_434021-1","attribute":"facadeColour","value":"White","confidence":"medium"},
+    {"source":"mly-main-135686031914464","facadeId":"DEBY_LOD2_434021-1","attribute":"finish","value":"Textured render","confidence":"medium"},
+    {"source":"mly-main-135686031914464","facadeId":"DEBY_LOD2_434021-1","attribute":"garden","value":"Large weeping tree beside creek, flower box below window","confidence":"medium"},
+    {"source":"mly-main-135686031914464","facadeId":"DEBY_LOD2_434021-1","attribute":"gutters","value":"Vertical dark pipe at corner","confidence":"medium"},
+    {"source":"mly-main-1415498162124095","facadeId":"DEBY_LOD2_434021-2","attribute":"garageDoors","value":"Adjacent to left edge toward number 31, white horizontal panels in charcoal slatted surround","confidence":"low"},
+    {"source":"mly-main-288291563009945","facadeId":"DEBY_LOD2_434022-2","attribute":"finish","value":"Fine grey render above rough stone plinth","confidence":"medium"},
+    {"source":"mly-main-288291563009945","facadeId":"DEBY_LOD2_434022-2","attribute":"gutters","value":"Silver-coloured corner pipe","confidence":"medium"},
+    {"source":"mly-main-288291563009945","facadeId":"DEBY_LOD2_434022-2","attribute":"fences","value":"Adjoining dark slatted enclosure on right","confidence":"medium"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_434166-0","attribute":"facadeColour","value":"Pale yellow above mottled brown tile plinth","confidence":"medium"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_434166-0","attribute":"windowLayout","value":"Two narrow openings high in gable, one either side of mural","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433900-1","attribute":"windowLayout","value":"Two white-framed lower windows visible beyond entry steps","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433900-1","attribute":"shutters","value":"Pale roller shutters partially lowered","confidence":"medium"},
+    {"source":"mly-main-374337917256474","facadeId":"DEBY_LOD2_433900-1","attribute":"trim","value":"Metal handrail alongside steps","confidence":"medium"},
+    {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"gutters","value":"Dark gutter along eaves","confidence":"medium"},
+    {"source":"mly-main-224352002391231","facadeId":"DEBY_LOD2_433900-5","attribute":"shutters","value":"Pale blind partly drawn in upper left window","confidence":"medium"}
   ]
 }

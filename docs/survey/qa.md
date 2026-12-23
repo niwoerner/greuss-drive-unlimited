@@ -25,7 +25,7 @@ Rerunning skips existing frames matching the world hash, viewport, time and game
 
 ## Comparing reference photographs and game views
 
-**Has photo evidence** filters buildings with a registered photograph or recording and selects an observed façade. A mapped OSM entrance alone does not count. **Game discrepancies** focuses on photographed walls with a manual review of the corresponding game capture. Each entry in `data/survey/comparisons.json` identifies the observed attribute, photo source, façade and confidence, together with the renderer revision and compiled world hash. The dashboard retrieves the dated observation and credit from those keys. These comparisons describe visual differences from the recorded evidence. Lighting, weather, camera angle, occlusion and renovations can change appearances. Missing comparisons do not imply agreement.
+**Has photo evidence** filters buildings with a registered photograph or recording and selects an observed façade. A mapped OSM entrance alone does not count. **Game discrepancies** focuses on photographed walls with a manual review of the corresponding game capture. Each entry in `data/survey/comparisons.json` identifies the observed attribute, photo source, façade and confidence, together with the renderer revision and compiled world hash. The dashboard retrieves the dated observation and credit from those keys. These comparisons describe visual differences from the recorded evidence. Lighting, weather, camera angle, occlusion and renovations can change appearances. Missing comparisons do not imply agreement. **Photo · no logged discrepancy** shows photographed walls in the game area without a finding. **Most discrepancies** orders buildings by their total manual findings, then by importance. More photographs can produce more findings even if reconstruction quality is similar.
 
 **Measured openings** selects walls with calibrated photo boxes. Turquoise rectangles mark these estimates on the elevation and game image. Select **Game masks** to compare dashed pink model openings on either view. [Hauptstraße 3](http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_433898-1) is a useful check on window heights. Both overlays use metres from the start of the selected wall and height above its LoD2 ground. Neither overlay hides openings behind obstructions.
 
@@ -45,6 +45,12 @@ A wall must be covered by renderer spans from the same LoD2 ID within 8 cm of it
 - **Surface checks** subtract DGM1 from DOM20 every 40 cm, starting at grid-cell centres, at least 60 cm inside each candidate. Require ten usable samples and at most 20% unknown. A raised surface may be a tree or temporary structure. Review notes describe the pinned DOP20 overview only. Revisit these notes after any imagery or OSM update.
 
 Run `bun test tools/survey/qa.test.ts` for the geometry, surface, projection and cache checks. The build also checks that all compiled shell IDs and coordinates match, every façade reference resolves, and camera round trips and heading errors stay within 1 cm and 0.01°.
+
+## Chimney attachment
+
+Run `bun tools/survey/qa-contact.ts` to check the ten manually placed chimney shafts from `hauptstrasseDetails`. It clips the compiled roof triangles to each rectangular shaft footprint and subtracts the highest roof elevation under that footprint from the bottom of the shaft. A positive gap means the shaft is suspended. A negative value records penetration into the model. Null means no roof was found. These are geometry checks, independent of whether the real building has a chimney.
+
+At renderer revision `3fa89e96`, nine shafts intersect their roofs. The [shop on Birkenfelder Straße](http://127.0.0.1:5176/tools/survey/#DEBY_LOD2_433947-4) has a 2.084 m gap beneath the stack at x = 50 m, z = 29 m. A strip of sky separates it from the visible ridge. The discrepancy is recorded for modelling review.
 
 ## Roof comparison
 
