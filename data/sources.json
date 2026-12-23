@@ -9,6 +9,46 @@
   },
   "datasets": [
     {
+      "id": "clay",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_03/clay_roof_tiles_03_diff_1k.jpg",
+      "file": "clay.jpg",
+      "sha256": "6719293429932a27c8ed3526b22cd65d1cd1d43194ce30fa5f4590bb3c513844",
+      "bytes": 970368,
+      "retrieved": "2026-12-23",
+      "license": "CC0",
+      "attribution": "Poly Haven: Clay Roof Tiles 03, Amal Kumar"
+    },
+    {
+      "id": "clay-normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_03/clay_roof_tiles_03_nor_gl_1k.jpg",
+      "file": "clay-normal.jpg",
+      "sha256": "7db087939613b6b0ef1d0c21a3956eafcf7e9d0f146267290e409448f1adc17b",
+      "bytes": 974757,
+      "retrieved": "2026-12-23",
+      "license": "CC0",
+      "attribution": "Poly Haven: Clay Roof Tiles 03, Amal Kumar"
+    },
+    {
+      "id": "stucco",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_diff_1k.jpg",
+      "file": "stucco.jpg",
+      "sha256": "1bd4c13b65d5a56615ef14d077f39b8907a71ea7cea6c2414cf55f900d03adbc",
+      "bytes": 704132,
+      "retrieved": "2026-12-23",
+      "license": "CC0",
+      "attribution": "Poly Haven: White Stucco 02, Dimitrios Savva"
+    },
+    {
+      "id": "stucco-normal",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_stucco_02/white_stucco_02_nor_gl_1k.jpg",
+      "file": "stucco-normal.jpg",
+      "sha256": "539f968b2e74f111e5c4624151c1313725f9e2234b87462f8c0793513bdee669",
+      "bytes": 1223733,
+      "retrieved": "2026-12-23",
+      "license": "CC0",
+      "attribution": "Poly Haven: White Stucco 02, Dimitrios Savva"
+    },
+    {
       "id": "pavers",
       "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_pavers_02/concrete_pavers_02_diff_1k.jpg",
       "file": "pavers.jpg",

@@ -34,6 +34,14 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
   // The compiler emits each wall's triangles consecutively. Share a single
   // layout across coplanar triangles, including the triangle under the ridge.
   const nearby = []
+  // Wall midpoints in local metres, independent of LoD2 triangle order.
+  // Only these street-facing elevations need joinery outside Kirchplatz.
+  const hauptstrasse = [
+    [-25.09, 74.8, 'blue'], [-31.31, 70.64, 'blueSide'], [-22.84, 67.68, 'blueSide'],
+    [-35.28, 76.15, 'balcony'], [-35.42, 79.29, 'return'], [-40.57, 79.36, 'garage'],
+    [-46.06, 79.01, 'garage'], [-15.07, 84.3, 'cream'], [-10.05, 78.5, 'stairs'],
+    [-44.39, 88.72, 'sage'], [-39.84, 95.81, 'sageSide'], [-32.5, 88.42, 'gate']
+  ] as const
   for (let i = walls, end; i < p.count; i = end) {
     n.fromBufferAttribute(normals, i)
     const id = world.ids[i / 3]
@@ -75,8 +83,10 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
     const eave = Math.min(topLeft, topRight)
     const apex = local.getX(peak) - start
     const ridge = p.getY(peak) - eave > 2.1 && Math.min(apex, width - apex) > 1.4 ? apex : -2
-    if (width > 1.5 && eave - base > 1.8 && Math.hypot(p.getX(left) + p.getX(right), p.getZ(left) + p.getZ(right)) < 140) {
-      nearby.push({ i, end, left, topLeft, topRight, base, peak: p.getY(peak), apex })
+    const mx = (p.getX(left) + p.getX(right)) / 2, mz = (p.getZ(left) + p.getZ(right)) / 2
+    const street = mz > 65 && mz < 97 && mx < 0 ? hauptstrasse.find(([x, z]) => Math.abs(mx - x) < 0.3 && Math.abs(mz - z) < 0.3)?.[2] : undefined
+    if (width > 1.5 && eave - base > 1.8 && (Math.hypot(mx, mz) < 70 || street)) {
+      nearby.push({ i, end, left, topLeft, topRight, base, peak: p.getY(peak), apex, street })
     }
     for (let j = i; j < end; j++) {
       const x = local.getX(j) - start
@@ -86,6 +96,8 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
   }
   geo.setAttribute('surface', local)
   geo.setAttribute('facade', face)
+  // Preserve the existing curtain seeds, which depend on the opening row.
+  nearby.sort((a, b) => Number(!!a.street) - Number(!!b.street))
   const { trim, openings } = kirchplatzTrim(geo, world, nearby)
   // Filter the fine aggregate out at distance instead of sampling an aliased
   // hash in each fragment. Reuse the same noise at metre and centimetre scales.
@@ -100,22 +112,41 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
   plaster.minFilter = THREE.LinearMipmapLinearFilter
   plaster.generateMipmaps = true
   plaster.needsUpdate = true
+  const { clay, clayNormal, stucco, stuccoNormal } = world
+  clay.colorSpace = stucco.colorSpace = THREE.SRGBColorSpace
+  for (const map of [clay, clayNormal, stucco, stuccoNormal]) {
+    map.wrapS = map.wrapT = THREE.RepeatWrapping
+    map.anisotropy = 4
+  }
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.openings = { value: openings }
     shader.uniforms.plaster = { value: plaster }
+    shader.uniforms.clay = { value: clay }
+    shader.uniforms.clayNormal = { value: clayNormal }
+    shader.uniforms.stucco = { value: stucco }
+    shader.uniforms.stuccoNormal = { value: stuccoNormal }
     const varyings = 'varying vec3 vSurface; varying vec4 vFacade;\n'
     shader.vertexShader = varyings + 'attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurface = surface; vFacade = facade;')
     shader.fragmentShader = varyings + finishes + shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb);')
+      .replace('#include <normal_fragment_maps>', `
+        #include <normal_fragment_maps>
+        // Local u runs along the eave and v climbs the wall or roof pitch.
+        if (vFacade.w != 0. || (vSurface.z > 0. && vFacade.x >= 0.)) {
+          vec3 across = normalize(cross(viewMatrix[1].xyz, normal));
+          vec3 uphill = cross(normal, across);
+          normal = normalize(normal + across * relief.x + uphill * relief.y);
+        }`)
   }
   return { material, trim }
 }
 
 const finishes = /* glsl */ `
 uniform highp sampler2D openings;
-uniform sampler2D plaster;
+uniform sampler2D plaster, clay, clayNormal, stucco, stuccoNormal;
+vec2 relief = vec2(0.);
 float grain(vec2 p) {
   vec3 v = fract(vec3(p.xyx) * vec3(0.1031,0.11369,0.13787));
   v += dot(v, v.yzx + 19.19);
@@ -140,29 +171,25 @@ vec3 finishSurface(vec3 paint) {
       float patina = texture2D(plaster,uv/106.0).r - 0.5;
       return vec3(.073,.089,.11) * (1. + shade*visible + .22*patina);
     }
-    bool zinc = vSurface.z < 0.0;
-    vec2 tile = uv / (zinc ? vec2(0.55, 4.0) : vec2(0.21, 0.31));
-    vec2 detail = 1.0 - smoothstep(vec2(0.1), vec2(0.65), fwidth(tile));
-    vec2 t = fract(tile);
-    float roll = 0.13 * cos(6.283 * t.x) - 0.22 * step(0.91, t.x);
-    float course = 0.15 - 0.28 * t.y - 0.32 * step(0.89, t.y);
-    if (zinc) return vec3(0.22, 0.23, 0.24) * (1.0 + roll * detail.x);
-    if (vFacade.x < 75.0) {
-      float fired = grain(floor(tile)) * min(detail.x, detail.y);
-      float wash = grain(floor(tile/4.0)) * detail.y;
-      float nearRoof = 1.0 - smoothstep(60.0,75.0,vFacade.x);
-      paint *= 1.0 + nearRoof * (0.34*fired + 0.12*wash + 0.56*roll*detail.x);
+    if (vSurface.z < 0.) {
+      float seam = fract(uv.x / .55);
+      float roll = .13*cos(6.283*seam) - .22*step(.91,seam);
+      return vec3(.22,.23,.24) * (1. + roll * (1. - smoothstep(.04,.24,aa.x)));
     }
-    float fade = texture2D(plaster,uv/175.0).r;
-    return mix(paint,vec3(.24,.175,.13),.22*fade) * (0.95 + roll * detail.x + course * detail.y);
+    vec3 tile = texture2D(clay,uv/2.6).rgb;
+    relief = (texture2D(clayNormal,uv/2.6).rg * 2. - 1.) * .85;
+    float patina = texture2D(plaster,uv/175.).r;
+    return paint * mix(vec3(1.),tile*vec3(3.45,9.,19.),.85) * (.94 - .28*patina);
   }
 
   vec2 p = uv + vFacade.w * vec2(0.93, 0.29);
   float cloud = texture2D(plaster, p / 29.0).r - 0.5;
   float wash = texture2D(plaster, (p + vec2(cloud,-cloud)*.28) / 164.0).r - 0.5;
   float runoff = texture2D(plaster, p * vec2(0.12,0.009)).r - 0.5;
-  float sand = texture2D(plaster, p * 0.88).r - 0.5;
-  float lime = 1.0 + 0.14*wash + 0.095*cloud + 0.055*runoff + 0.18*sand;
+  vec2 renderUV = p / 1.8 + .035*vec2(wash,cloud);
+  float sand = texture2D(stucco,renderUV).g - .42;
+  relief = (texture2D(stuccoNormal,renderUV).rg * 2. - 1.) * .52;
+  float lime = .98 + .17*wash + .085*cloud + .09*runoff + 1.27*sand;
   if (vFacade.w < 0.0 && vFacade.w > -1.5) {
     // Kirchplatz 4-002: broken grey margins near the foot of the limewash.
     float splash = vSurface.z - 0.82*wash - 0.49*cloud - 0.16*runoff - 0.18*sand;
@@ -188,8 +215,9 @@ vec3 finishSurface(vec3 paint) {
     int face = int(round(-vFacade.w)) - 2;
     vec4 grid = texelFetch(openings, ivec2(0, face), 0);
     int col = min(9, int(uv.x / grid.x));
-    int row = clamp(int(uv.y / grid.y), 0, 2);
-    int cell = uv.y >= eave ? 31 : 1 + row * 10 + col;
+    int row = clamp(int(uv.y / abs(grid.y)), 0, 2);
+    // Negative spacing marks two rows extending into a low gable.
+    int cell = uv.y >= max(eave, -2.0*grid.y) ? 31 : 1 + row * 10 + col;
     vec4 cut = texelFetch(openings, ivec2(cell, face), 0);
     vec2 d = abs(uv - cut.xy) - cut.zw;
     if (max(d.x,d.y) < 0.0) discard;

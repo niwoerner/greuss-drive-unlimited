@@ -11,8 +11,12 @@ All datasets are pinned in `data/sources.json` with their URL, checksum, CRS, bo
 | [Kloofendal 48d Partly Cloudy](https://polyhaven.com/a/kloofendal_48d_partly_cloudy) | sky above 2.8° only, rotated to the local sun | [CC0](https://polyhaven.com/license) | Poly Haven |
 | [Concrete Pavers 02](https://polyhaven.com/a/concrete_pavers_02) | paving colour and surface normals, 2 m repeat | [CC0](https://polyhaven.com/license) | Amal Kumar, Poly Haven |
 | [Asphalt 04](https://polyhaven.com/a/asphalt_04) | asphalt colour and surface normals, 4.04 m repeat | [CC0](https://polyhaven.com/license) | Sergej Majboroda and Jenelle van Heerden, Poly Haven |
+| [Clay Roof Tiles 03](https://polyhaven.com/a/clay_roof_tiles_03) | pitched roofs, 2.6 m repeat | [CC0](https://polyhaven.com/license) | Amal Kumar, Poly Haven |
+| [White Stucco 02](https://polyhaven.com/a/white_stucco_02) | plaster grain and normals, 1.8 m repeat | [CC0](https://polyhaven.com/license) | Dimitrios Savva, Poly Haven |
 
-These are representative street materials, not scans of Greußenheim. The compiler converts the 1K JPEGs to WebP (1024 px colour, 768 px OpenGL normals). The renderer adjusts the paving colour toward the pale stone at Kirchplatz. The normal maps affect lighting only, never terrain heights or tyre contact.
+These are representative materials, not scans of Greußenheim. The compiler converts the 1K JPEGs to WebP (1024 px colour, 768 px OpenGL normals; 768 and 512 px for stucco). The renderer adjusts the paving colour toward the pale stone at Kirchplatz. The normal maps affect lighting only, never terrain heights or tyre contact.
+
+The July 2022 [Hauptstraße views](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.8140909,9.7644925&heading=268) informed the appearance of the houses, gardens and street furniture. The model uses original geometry with estimated dimensions. No Street View pixels, panoramas or textures enter the compiler or renderer.
 
 **CC BY 4.0** allows commercial use with attribution. **ODbL** also asks that a public *derived database* be offered under ODbL. Rendered images and the game itself are a "Produced Work", which only needs the attribution. The compiled `roads.json` is a derived database: if it is ever published separately, publish it under ODbL.
 

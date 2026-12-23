@@ -61,18 +61,19 @@ const finish = new FullScreenQuad(new THREE.ShaderMaterial({
         vec3 l = p - surface(uv - vec2(pixel.x,0.)), r = surface(uv + vec2(pixel.x,0.)) - p;
         vec3 b = p - surface(uv - vec2(0.,pixel.y)), t = surface(uv + vec2(0.,pixel.y)) - p;
         vec3 n = normalize(cross(abs(l.z)<abs(r.z) ? l:r, abs(b.z)<abs(t.z) ? b:t));
-        float radius = min(56., .75 / (-2. * p.z * unproject[1][1] * pixel.y));
+        float radius = min(92., 1.65 / (-2. * p.z * unproject[1][1] * pixel.y));
         float obscured = 0.;
         float phase = 6.283185 * fract(dot(gl_FragCoord.xy, vec2(.75487767,.56984029)));
         vec2 axis = vec2(cos(phase),sin(phase));
         for (int i=0; i<16; i++) {
           float f = (float(i)+.5)/16.;
-          vec3 delta = surface(uv + round(axis * (1. + radius*f*f)) * pixel) - p;
+          vec2 tap = uv + round(axis * (1. + radius*f*f)) * pixel;
+          vec3 delta = surface(clamp(tap,.5*pixel,1.-.5*pixel)) - p;
           float d = max(length(delta),.001);
-          obscured += max(dot(n,delta)/d - .08,0.) * (1. - smoothstep(.15,1.2,d));
+          obscured += max(dot(n,delta)/d - .065,0.) * (1. - smoothstep(.28,2.6,d));
           axis = mat2(-.73737,.67549,-.67549,-.73737) * axis;
         }
-        rgb *= exp(-.15 * obscured * (1. - smoothstep(30.,65.,-p.z)));
+        rgb *= exp(-.21 * obscured * (1. - smoothstep(30.,65.,-p.z)));
       }
       // Backlit streets catch a little warm light in the air. Keep nearby shadows clear.
       float toward = max(0.,dot(normalize(p),viewSun));

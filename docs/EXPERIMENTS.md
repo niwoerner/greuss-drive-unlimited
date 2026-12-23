@@ -2,6 +2,14 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: Hauptstraße at eye level (`haupt-reality`)
+
+**Kept locally for review.** Repeated windows and bare road edges made individual houses hard to recognize. Used July 2022 Street View at [Hauptstraße 6](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.8140909,9.7644925&heading=268) and Hauptstraße 1 as visual references for twelve elevations and five planted frontages. Dimensions are estimates. The exact Kirchplatz and Birkenfelder descent cameras had no imagery.
+
+Added the timber balcony over the green garage, varied blinds and curtains, garden walls, wiring, patched asphalt and brick paving. Scanned clay and stucco, softer daylight and wider contact shading give the surfaces relief. Replaced 374 patchy apron quads with two textured slopes and reduced planting from 40 to 30 clusters per metre to stay within budget.
+
+Against `a1f5f37`, Hauptstraße changed 76.291%, Kirchplatz 16.328% and the church approach 21.182%. All eight images repeated byte for byte. Two compiles gave `fca36b9ed650`. Geography, driving and thresholds stayed unchanged. Draws rose from 31 to 34, triangles from 664,507 to 683,410 and world size from 4,259,187 to 4,676,313 bytes. SwiftShader p50 went from 1,959.3 to 2,395.4 ms and p95 from 3,964.2 to 2,873.2 ms. The earlier run shared CPU time with the survey. Neither measures GPU performance.
+
 ## 2026-12-23: street materials and frontage depth (`street-depth`)
 
 **Kept locally for review.** Flat asphalt, identical doorways and smooth grass made the village look uniform from a car. Compared with `6a8678f`, the finished pass changed 5.432% of Kirchplatz, 20.211% of the church approach and 1.785% of Hauptstraße. All eight PNGs repeated exactly. Two compiles gave `d6c39be848fe` and geography and driving metrics stayed identical.

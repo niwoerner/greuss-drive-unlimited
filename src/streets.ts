@@ -138,6 +138,12 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       // DOP20: the living street west of Birkenfelder is pale stone, not tar.
       mat2 axes = mat2(-.946,.324,.324,.946);
       vec2 plaza = axes * (streetXZ - vec2(22.098,-33.557));
+      // Follow the bend from Hauptstraße 6 up to the church junction. The road union
+      // still defines both edges, including the service entrance on the south side.
+      float centre = min(84.2 + .19*min(p.x+43.,0.), min(84.2-.29*(p.x+37.),62.-.86*p.x));
+      float haupt = smoothstep(-88.,-77.,p.x) * (1.-smoothstep(9.,16.,p.x))
+                  * (1.-smoothstep(7.,10.,abs(p.y-centre)));
+      float along = p.x + .31*max(0.,p.x+21.);
       vec2 relief = vec2(0.);
       if (road + verge > 0.) {
         float chip = textureGrad(aggregate,p/5.1,dx/5.1,dy/5.1).r - .5;
@@ -163,7 +169,19 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         mat2 courses = d.r < 0. ? mat2(axes[0].yx,axes[1].yx) : axes;
         vec2 uv = courses*p/2. + .012*vec2(stain,repair);
         vec2 sx = courses*dx/2., sy = courses*dy/2.;
-        vec3 cobble = textureGrad(settMap,uv,sx,sy).rgb * vec3(1.43,1.91,2.48);
+        // Lay the blocks in straight runs. Using distance to the kerb for UVs
+        // would stretch the courses where the service entrance meets the bend.
+        if (haupt > 0.) {
+          courses = p.x < -38.6 ? mat2(.99,-.14,.14,.99) :
+                    p.x < -17.6 ? mat2(.956,.293,-.293,.956) : mat2(.756,.655,-.655,.756);
+          vec2 scale = vec2(.52,.84);
+          uv = (courses*p)*scale + .007*vec2(stain,fleck);
+          uv.x += .05*mod(floor(uv.y*10.),2.);
+          sx = (courses*dx)*scale;
+          sy = (courses*dy)*scale;
+        }
+        vec3 scan = textureGrad(settMap,uv,sx,sy).rgb;
+        vec3 cobble = scan * vec3(1.43,1.91,2.48);
         cobble *= 1. + wear*.79;
         cobble *= .66 + .34*smoothstep(.0,.7,wall);
         cobble *= 1. - .31*silt - .07*smoothstep(.55,1.2,-edge)*track;
@@ -174,6 +192,30 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         vec2 tarSlope = textureGrad(tarNormal,tarUV,dx/4.04,dy/4.04).rg * 2. - 1.;
         vec2 settSlope = transpose(courses) * (textureGrad(settNormal,uv,sx,sy).rg * 2. - 1.);
         relief = mix(settSlope*sidewalk*verge, mix(tarSlope,settSlope,square), road);
+        if (haupt > 0.) {
+          // Small reddish blocks along the kerb give way to paler private driveways.
+          float brick = (1.-smoothstep(1.42-aa,1.42+aa,d.r)) * (1.-smoothstep(-8.,5.,p.x));
+          vec3 block = scan * mix(vec3(1.08,1.33,1.66),vec3(.91,.81,.79),brick);
+          block *= (.91 + .53*wear - .25*silt) * (.72 + .28*smoothstep(0.,.6,wall));
+          stone = mix(stone,block,haupt);
+
+          // Three narrow grey courses run into the kerb. Break joints between rows.
+          float cross = (d.r+.36+.014*fleck)/.12;
+          vec2 joint = abs(fract(vec2(along*5.4 + floor(cross)*.5,cross))-.5);
+          float seam = smoothstep(.422,.5,max(joint.x,joint.y)) * (1.-smoothstep(.025,.13,footprint));
+          vec3 granite = vec3(.165,.163,.149)*(.93 + .62*wear - .32*seam - .22*silt);
+          float gutter = smoothstep(-.36-aa,-.36+aa,edge);
+          // Dark binder with a resurfaced strip and an older square utility cut.
+          vec3 binder = mix(tar,vec3(.071,.072,.07),.54) * (.73 + .30*wear);
+          float seamEdge = abs(edge+1.12+.045*stain+.02*fleck) - .38;
+          if (p.y < centre) binder *= 1. - .17*(1.-smoothstep(-aa,aa,seamEdge))*smoothstep(-36.,-23.,p.x);
+          vec2 cut = mat2(.976,.218,-.218,.976)*(p-vec2(-29.7,83.35));
+          float box = max(abs(cut.x)-.49,abs(cut.y)-.39)+.024*fleck;
+          float cap = smoothstep(.065-aa,.065+aa,length(cut));
+          binder = mix(vec3(.14,.137,.124)*(.85+wear)*(.3+.7*cap),binder,smoothstep(-aa,aa,box));
+          asphalt = mix(asphalt,mix(binder,granite,gutter),haupt);
+          relief *= 1. - haupt*(.4 + .38*gutter);
+        }
         // Flush iron cover with a stone collar, recessed rings and a diamond tread.
         vec2 lid = plaza - vec2(4.85,-.54);
         float r = length(lid);
@@ -216,7 +258,8 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
       let nextDrain = side > 0 ? 6 : 14
       for (let i = 1; i < p.length; i++) {
         const [ax, , az] = p[i - 1], [bx, , bz] = p[i]
-        if (Math.hypot(ax, az) > 70) continue
+        const haupt = road.name === 'Hauptstraße' && ax >= -82 && ax < 10
+        if (!haupt && Math.hypot(ax, az) > 70) continue
         const length = Math.hypot(bx - ax, bz - az)
         const n = Math.ceil(length) // kerbstones up to one metre long
         const a = p[Math.max(0, i - 2)], b = p[Math.min(p.length - 1, i + 1)]
@@ -237,7 +280,7 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
           const drain = nextDrain <= 0 && span > .65
           if (drain) nextDrain = 24
           const variation = Math.sin(i * 67 + side * 37 + j * 7.8)
-          const rise = (road.highway === 'living_street' ? .046 : .102) + .004 * variation
+          const rise = (haupt || road.highway === 'living_street' ? .046 : .102) + .004 * variation
           // Each section follows the actual rendered triangle, including crossfall.
           const strip = (from: number, to: number, profile: number[][], finish: number) => {
             const start = positions.length / 3
@@ -261,11 +304,11 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
           strip(.005, span - .005, [
             [0, -.015, .22], [.008, rise - .018, .56], [.027, rise, 1.15],
             [.158, rise, 1], [.18, rise - .012, .7], [.19, -.01, .38]
-          ], 0x99968c)
+          ], haupt ? 0x858279 : 0x99968c)
           if (drain) {
             // Keep ribs and slots on one surface so they cannot clip through each other on slopes.
             strip(0, span, [[-.35,.016,.8],[-.32,.016,.9],[-.31,.013,1],[-.04,.013,1],[-.03,.016,1],[0,.016,.9]], 0x594f45)
-          } else {
+          } else if (!haupt) {
             // Two courses of darker granite form the shallow drainage channel.
             strip(0, span, [
               [-.33,.005,.65],[-.18,.012,.91],[-.17,.004,.44],[-.16,.012,.85],[0,.006,.52]

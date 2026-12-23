@@ -159,7 +159,74 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     }
   }
   const group = new THREE.Group()
-  group.name = 'Kirchplatz trees'
+  group.name = 'Village planting'
+
+  // Hauptstraße frontages, fitted to the gaps between the LoD2 walls and
+  // the road. The first edge faces the street; depth runs to its right.
+  // Start/end x,z, bed depth, masonry height, shrub height, foliage colour.
+  const gardens = [
+    [-43.4, 87.72, -39, 88.22, 0.76, 0.46, 1.55, 0x43602d],
+    [-30.5, 87.85, -27.8, 87.45, 1.2, 0.56, 0.9, 0x54772e],
+    [-17.3, 83.64, -17.85, 82.34, 1.4, 0.15, 1.73, 0x354d29],
+    [-10.25, 77.52, -4.5, 73.2, 0.94, 1.35, 1.05, 0x66782c],
+    [-11.4, 66.9, -20.16, 73.75, 1.13, 0.51, 1.82, 0x365521]
+  ]
+  const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial(), gardens.length * 5)
+  const block = new THREE.Object3D()
+  const oldSeed = seed
+  seed = 43101
+  let index = 0
+  for (const [ax, az, bx, bz, depth, height, crown, tint] of gardens) {
+    const length = Math.hypot(bx - ax, bz - az)
+    const along = new Vector3(bx - ax, 0, bz - az).normalize()
+    const inward = new Vector3(-along.z, 0, along.x)
+    const start = new Vector3(ax, meshHeight(mesh, field, ax, az), az)
+    const rise = meshHeight(mesh, field, bx, bz) - start.y
+    block.rotation.set(0, -Math.atan2(along.z, along.x), Math.atan2(rise, length), 'YXZ')
+    // Recess the soil below overhanging coping and close both returns.
+    for (const [s, d, top, w, h, width, color] of [
+      [0.5, 0.1, height - 0.07, length, height + 0.27, 0.2, 0x927964],
+      [0.5, 0.1, height, length + 0.06, 0.075, 0.26, 0xb6a68d],
+      [0, depth / 2, height, 0.16, height + 0.3, depth, 0xa08b76],
+      [1, depth / 2, height, 0.16, height + 0.3, depth, 0xa08b76],
+      [0.5, depth / 2 + 0.09, height - 0.06, length - 0.1, height + 0.2, depth - 0.18, 0x49382b]
+    ]) {
+      block.position.copy(start).addScaledVector(along, s * length).addScaledVector(inward, d)
+      block.position.y += top - h / 2 + s * rise
+      block.scale.set(w, h, width)
+      block.updateMatrix()
+      wall.setMatrixAt(index, block.matrix)
+      wall.setColorAt(index++, new THREE.Color(color))
+    }
+    // Layer a dark evergreen core, spreading shoots and small flowers above
+    // the trailing ground cover. Keep a low fringe along the pavement.
+    for (let i = 0; i < length * 30; i++) {
+      const t = random(), d = random()
+      const base = start.clone().addScaledVector(along, t * length).addScaledVector(inward, 0.2 + d * (depth - 0.28))
+      base.y += height - 0.09 + t * rise
+      const mound = 0.67 + 0.26 * Math.sin(t * length * 3) + 0.16 * Math.cos(t * length * 5)
+      const size = crown * mound * (0.85 + 0.45 * random())
+      const dir = new Vector3(random() - 0.5, 0.8, random() - 0.5).normalize()
+      const color = new THREE.Color(tint).lerp(new THREE.Color(0x91a34b), 0.36 * mound)
+      if (d < 0.27) {
+        spray(base, dir, 0.22 + random() * 0.3, color.multiplyScalar(1.3))
+      } else {
+        spray(base, dir, size, color.clone().multiplyScalar(0.48 + random() * 0.52))
+        if (i % 2 === 0) {
+          base.addScaledVector(dir, size * 0.66)
+          dir.y = 0.2
+          spray(base, dir.normalize(), size * 0.55, color.multiplyScalar(0.75 + random() * 0.75))
+          if (random() < 0.23) {
+            base.addScaledVector(dir, size * 0.38)
+            spray(base, up.clone().addScaledVector(dir, 0.35).normalize(), 0.16, new THREE.Color(0xde6895))
+          }
+        }
+      }
+    }
+  }
+  seed = oldSeed
+  wall.castShadow = wall.receiveShadow = true
+  group.add(wall)
   for (const [positions, shades, indices] of [[wood, bark, faces], [leaves, colors, cards]]) {
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
@@ -229,6 +296,26 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   const turf = new THREE.CanvasTexture(mat)
   turf.wrapS = turf.wrapT = THREE.RepeatWrapping
   turf.anisotropy = 4
+
+  // Stagger stone courses in metres, sharing the turf's greyscale grain.
+  wall.material.onBeforeCompile = (shader) => {
+    shader.uniforms.grain = { value: turf }
+    shader.vertexShader = 'varying vec2 stone;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vec3 size = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+      vec3 p = (position - .5) * size;
+      stone = vec2(abs(normal.x) > .5 ? p.z : p.x, abs(normal.y) > .5 ? p.z : p.y);`)
+    shader.fragmentShader = 'varying vec2 stone; uniform sampler2D grain;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
+      #include <color_fragment>
+      float grit = texture2D(grain, stone * .63).r - .5;
+      vec2 course = (stone + .012 * grit) * vec2(2.45, 5.8);
+      course.x += .5 * mod(floor(course.y), 2.);
+      vec2 joint = abs(fract(course) - .5);
+      float mortar = smoothstep(.43, .5, max(joint.x, joint.y));
+      float shade = texture2D(grain, floor(course) / 31.).r - .5;
+      float masonry = step(.1, diffuseColor.r);
+      diffuseColor.rgb *= 1. + .75 * grit + masonry * (.88 * shade - .36 * mortar);`)
+  }
 
   // Clipped bank along Kirchplatz and Birkenfelder Straße, then the two tree pits.
   // The short blades receive tree shadows but do not render into the sun map.

@@ -15,6 +15,7 @@ export function kirchplatzTrim(
     base: number
     peak: number
     apex: number
+    street?: string
   }[]
 ) {
   const cuts = new Float32Array(32 * 4 * Math.max(1, walls.length))
@@ -27,7 +28,7 @@ export function kirchplatzTrim(
     indices: number[] = []
   const color = new THREE.Color()
   const roads = world.roads.flatMap((r) => r.points).filter(([x, , z]) => x * x + z * z < 95 * 95)
-  for (const [index, { i, end, left, topLeft, topRight, base, peak, apex }] of walls.entries()) {
+  for (const [index, { i, end, left, topLeft, topRight, base, peak, apex, street }] of walls.entries()) {
     const width = face.getX(i),
       height = face.getY(i),
       id = world.ids[i / 3]
@@ -46,7 +47,7 @@ export function kirchplatzTrim(
     const civic = mx > 9 && mx < 33 && mz > 14 && mz < 34 && height > 6
     const stone = stepped || civic ? 0xb57460 : [0xc49b86, 0xd2b599, 0xe4d9c3, 0xb89380, 0xc7bba6][id % 5]
     const wood = [0x516a5e, 0x885f4c, 0x647675, 0x735849][id % 4]
-    const sash = id % 6 === 0 ? 0x90664e : 0xded9cc
+    const sash = street ? 0xf5f2e9 : id % 6 === 0 ? 0x90664e : 0xded9cc
     const metal = 0x89857d
     // Wall-local coordinates are metres along the wall, above grade, and
     // outward. Four separate vertices per face keep the arrises sharp.
@@ -175,6 +176,161 @@ export function kirchplatzTrim(
     for (let j = i; j < end; j++) {
       face.setZ(j, style)
       face.setW(j, -2 - index)
+    }
+    if (street) {
+      // Hauptstraße, July 2022 appearance. Colours, openings and the structures
+      // spanning gaps between surveyed shells are visual inferences only.
+      const blue = street.startsWith('blue'),
+        cream = street === 'cream',
+        sage = street.startsWith('sage')
+      const green = street === 'balcony' || street === 'return' || street === 'garage'
+      const paint = geo.getAttribute('color')
+      color.set(blue ? 0xa7bfe2 : green ? 0xc0d59f : sage ? 0xe0e1bd : 0xf3dfbf)
+      for (let j = i; j < end; j++) paint.setXYZ(j, color.r, color.g, color.b)
+      const plinth = blue ? 0.96 : cream ? 1.13 : 0.68
+      trim(blue ? 0x8496ba : green ? 0xb2b2a1 : 0x938d86, width / 2, plinth / 2 - 0.42, width, plinth + 0.84, 0, 0.018)
+
+      if (street === 'blue' || cream) {
+        // Zinc downpipe, elbow, wall straps and a small recessed letter slot.
+        for (let j = 0; j < 10; j++) {
+          const a = (j * Math.PI) / 5,
+            b = ((j + 1) * Math.PI) / 5
+          const l = 0.115 + 0.061 * Math.cos(a),
+            r = 0.115 + 0.061 * Math.cos(b)
+          const d = 0.115 + 0.061 * Math.sin(a),
+            e = 0.115 + 0.061 * Math.sin(b)
+          quad(0x898983, [l, -0.4, d], [r, -0.4, e], [r, height - 0.51, e], [l, height - 0.51, d])
+          quad(0x898983, [l, height - 0.51, d], [r, height - 0.51, e], [r - 0.36, height - 0.14, e], [l - 0.36, height - 0.14, d])
+        }
+        for (let y = 0.68; y < height - 0.5; y += 1.9) trim(0x69665d, 0.115, y, 0.136, 0.036, 0, 0.185)
+        if (blue) {
+          trim(0x69645c, 0.61, 1.38, 0.39, 0.19, 0, 0.038)
+          trim(0x302b26, 0.61, 1.4, 0.32, 0.047, 0.038, 0.06)
+          trim(0xa49981, 0.61, 1.45, 0.36, 0.036, 0.038, 0.09)
+        }
+      }
+      if (street === 'balcony') {
+        // The deck bridges the recessed drive to the blue house. Local depth
+        // runs across the gap, so the balustrade faces along the wall.
+        trim(0x65402c, 3.77, 3.12, 4.96, 0.17, 0, 5.48)
+        for (let j = 0; j < 9; j++) trim(0x513222, 1.43 + j * 0.59, 2.92, 0.16, 0.25, 0, 5.44)
+        for (const y of [3.32, 4.08]) trim(0x543624, 1.34, y, 0.11, 0.09, 0, 5.36)
+        for (let j = 0; j < 35; j++) {
+          const d = j * 0.15
+          trim([0x926043, 0x805034, 0x77472c, 0x895537][j % 4], 1.26, 3.69, 0.058, 0.96, d, d + 0.125)
+        }
+        trim(0x563728, 1.27, 4.19, 0.19, 0.07, 0, 5.39)
+        trim(0x42332b, 6.08, 1.13, 0.24, 3.5, 0, 5.55)
+        for (let j = 0; j < 16; j++) trim(0x756458, 5.92, -0.31 + j * 0.194, 0.09, 0.185, 0.32, 5.04)
+        // Negative pane codes mark the two pitches of the same paved ramp.
+        quad(0xffffff, [0, -0.47, 0], [1.2, -0.11, 0], [1.2, 0.066, 5.5], [0, -0.294, 5.5], -1)
+        quad(0xffffff, [1.2, -0.11, 0], [5.96, 0.366, 0], [5.96, 0.542, 5.5], [1.2, 0.066, 5.5], -2)
+        for (let j = 0; j < 38; j++) {
+          const l = (j * width) / 38,
+            r = l + width / 38 - 0.007
+          const [a, b] = [l, r].map(
+            (u) => peak - base - 0.08 - (u < apex ? (peak - topLeft) * (1 - u / apex) : ((peak - topRight) * (u - apex)) / (width - apex))
+          )
+          quad(j % 3 ? 0x91613d : 0x825332, [l, 2.91, 0.055], [r, 2.91, 0.055], [r, b, 0.055], [l, a, 0.055])
+        }
+        trim(0xded9c2, 4.8, 1.03, 0.93, 2.19, 0, 0.06)
+        trim(0xaba48a, 4.8, 1.02, 0.79, 2.05, 0.06, 0.08)
+        trim(0x473d37, 4.53, 1, 0.14, 0.035, 0.08, 0.14)
+      }
+      if (street === 'gate' || cream || street === 'garage') {
+        // Paired boarded yard gates with sandstone jambs and a tiled coping.
+        const yard = street === 'gate'
+        const x = yard ? width + 2.22 : cream ? width + 1.95 : width / 2
+        const w = yard ? 3.49 : cream ? 3.05 : width - 0.68
+        const top = yard ? 3.19 : 2.84
+        trim(0x392821, x, top / 2 - 0.31, w, top + 0.62, 0, 0.06)
+        const boards = Math.round(w / 0.14)
+        for (let j = 0; j < boards; j++) {
+          const u = x - w / 2 + ((j + 0.5) * w) / boards
+          trim(yard ? [0xa75d36, 0x995634, 0x95502e][j % 3] : j % 3 ? 0x573c2b : 0x624430, u, top / 2 - 0.28, w / boards - 0.009, top + 0.56, 0.06, 0.098)
+        }
+        for (const side of [-1, 1]) {
+          const u = x + side * (w / 2 + 0.21)
+          trim(0xe3caa5, u, top / 2 - 0.27, 0.45, top + 0.64, -0.33, 0.26)
+          if (yard) for (let j = 0; j < 17; j++) trim(j % 2 ? 0xb89974 : 0xcdb08e, u, 0.1 + j * 0.182, 0.46, 0.175, 0.26, 0.31)
+        }
+        trim(0x422c22, x, top + 0.11, w + 1.01, 0.21, -0.49, 0.4)
+        for (const u of [x - w / 2 - 0.51, x + w / 2 + 0.51])
+          quad(0x773a24, [u, top + 0.14, -0.48], [u, top + 0.45, -0.48], [u, top + 0.17, 0.49], [u, top + 0.14, 0.49])
+        trim(0x733921, x, top + 0.155, w + 1.1, 0.091, 0.39, 0.52)
+        trim(0x37291e, x + 0.11, 1.04, 0.16, 0.045, 0.1, 0.155)
+        for (let j = 0; j < boards + 8; j++) {
+          const l = x - w / 2 - 0.56 + (j * (w + 1.12)) / (boards + 8),
+            r = l + (w + 1.12) / (boards + 8)
+          const y = top + 0.49 - 0.021 * (j % 3)
+          quad(0xac5032, [l, y, -0.47], [r, y, -0.47], [r, y - 0.29, 0.52], [l, y - 0.29, 0.52])
+        }
+      }
+      if (street === 'gate' || street === 'garage' || street === 'return') continue
+      if (street === 'stairs') {
+        const x = width - 3.5
+        trim(0x744932, x, 2.11, 1.18, 2.29, 0, 0.055)
+        trim(0x41362d, x, 2.55, 0.84, 1.01, 0.055, 0.09)
+        for (let j = 0; j < 7; j++) {
+          const out = 0.78 + j * 0.28
+          trim(0x89827b, x, 0.14 - j * 0.075, 1.82, 1.47 - j * 0.15, j ? out - 0.28 : 0, out)
+          trim(0xb4b1aa, x, 0.9 - j * 0.15, 1.92, 0.08, j ? out - 0.28 : 0, out + 0.035)
+        }
+        for (const u of [x - 0.89, x + 0.89]) {
+          for (const out of [0.68, 2.37]) trim(0x433f38, u, 1.65 - 0.54 * out, 0.04, 0.99, out, out + 0.04)
+          quad(0x433f38, [u, 1.78, 0.65], [u, 0.82, 2.45], [u, 0.88, 2.45], [u, 1.84, 0.65])
+        }
+        continue
+      }
+      // Four narrow sandstone-framed lights, then two and one in the cream
+      // gable. The blue house has broad paired casements and roller blinds.
+      const cols = cream || sage ? 4 : street === 'blue' ? 2 : green ? 1 : 3
+      const rows = green ? 1 : 2
+      cuts.set([width / cols, cream ? -3.68 : height / rows], offset)
+      for (let j = 0; j < cols * rows + Number(gable && !green); j++) {
+        const attic = j === cols * rows,
+          row = Math.floor(j / cols),
+          col = j % cols
+        if (cream && row === 1 && (col === 0 || col === 3)) continue
+        const x = attic ? apex : green ? 2.69 : cream && !row ? width * [0.17, 0.35, 0.65, 0.83][col] : ((col + 0.5) * width) / cols
+        const w = attic ? 0.69 : cream ? 0.91 : green ? 0.86 : blue ? 2.13 : 1.26
+        const h = attic ? 1.04 : green ? 1.01 : cream ? 1.46 : 1.31
+        const y = attic ? peak - base - 1.98 : cream ? 2.77 + row * 2.82 : green ? 1.48 : 2.12 + (row * height) / rows
+        const l = x - w / 2,
+          r = x + w / 2,
+          b = y - h / 2,
+          t = y + h / 2
+        cuts.set([x, y, w / 2, h / 2], offset + 4 * (attic ? 31 : 1 + 10 * row + col))
+        const reveal = cream ? 0xb0715c : blue ? 0xc4cfe0 : 0xd2c6aa
+        const edge = cream ? 0.15 : 0.043
+        for (const side of [-1, 1]) {
+          trim(reveal, x + (side * (w + edge)) / 2, y, edge + 0.006, h + 2 * edge, -0.19, 0.033)
+          trim(sash, x + side * (w / 2 - 0.045), y, 0.091, h, -0.19, -0.108)
+          trim(sash, x, y + side * (h / 2 - 0.04), w, 0.08, -0.19, -0.11)
+        }
+        trim(reveal, x, t + edge / 2, w, edge, -0.19, 0.032)
+        trim(0xc9beaa, x, b - 0.045, w + 0.23, 0.09, -0.19, 0.15)
+        trim(0x716c63, x, b - 0.105, w + 0.13, 0.032, 0, 0.074)
+        quad(0xffffff, [l, b, -0.19], [r, b, -0.19], [r, t, -0.19], [l, t, -0.19], blue && !row ? 1.37 : 0.3 + 0.12 * (j % 5))
+        if (w > 1.1) trim(sash, x, y, 0.11, h, -0.19, -0.103)
+        if (!attic && !green) {
+          trim(0xddd8cb, x, t - 0.059, w, 0.12, -0.104, 0.009)
+          const drop = blue ? (row ? h - 0.04 : 0.31) : cream ? (j === 5 ? 0.88 : 0.18) : [0.32, 1.22, 0.14, 0.69][j % 4]
+          trim(0xd2cbbd, x, t - drop / 2, w, drop, -0.085, -0.061)
+          for (let v = 0.14; v < drop; v += 0.048) quad(0x887f72, [l, t - v, -0.058], [r, t - v, -0.058], [r, t - v + 0.01, -0.058], [l, t - v + 0.01, -0.058])
+        }
+        if (!row && (blue || (cream && !col))) {
+          const vent = cream ? 0.81 : 0.57
+          trim(0x535351, x, vent, 1.11, 0.45, 0.018, 0.039)
+          trim(0x202528, x, vent, 0.94, 0.3, 0.039, 0.045)
+          for (const side of [-1, 1]) {
+            trim(sash, x + side * 0.51, vent, 0.08, 0.45, 0.038, 0.085)
+            trim(sash, x, vent + side * 0.19, 0.94, 0.075, 0.038, 0.085)
+          }
+          trim(0xc3b9a4, x, vent - 0.25, 1.16, 0.066, 0, 0.14)
+        }
+      }
+      continue
     }
     if (civic || stepped) {
       const paint = geo.getAttribute('color')
@@ -349,11 +505,25 @@ export function kirchplatzTrim(
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.72 })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.paneSky = { value: world.clouds }
+    shader.uniforms.drivePavers = { value: world.pavers }
+    shader.uniforms.grain = { value: world.stucco }
     shader.vertexShader =
-      'attribute vec3 pane; varying vec3 vPane;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPane=pane;')
+      'attribute vec3 pane; varying vec3 vPane, vTrim;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPane=pane; vTrim=position;')
     shader.fragmentShader =
-      'uniform sampler2D paneSky; varying vec3 vPane;\n' +
-      shader.fragmentShader.replace(
+      'uniform sampler2D paneSky, drivePavers, grain; varying vec3 vPane, vTrim;\n' +
+      shader.fragmentShader.replace('#include <color_fragment>', `
+        #include <color_fragment>
+        if (vPane.z < 0.) {
+          float run = vPane.z < -1.5 ? 1.2 + vPane.x*4.76 : vPane.x*1.2;
+          vec2 drive = vec2(run, vPane.y*5.5);
+          float shade = (.36 + .64 * (1. - smoothstep(.5,4.5,run))) * (.6 + .4*smoothstep(.0,.48,min(drive.y,5.5-drive.y)));
+          diffuseColor.rgb = texture2D(drivePavers, drive/1.7).rgb * shade;
+        } else if (vPane.z == 0.) {
+          float timber = smoothstep(.035,.11,diffuseColor.r - diffuseColor.b);
+          vec2 p = vec2(vTrim.x + vTrim.z, vTrim.y);
+          float fleck = texture2D(grain, p * mix(vec2(.58),vec2(2.,.13),timber)).g;
+          diffuseColor.rgb *= .49 + 1.17*fleck;
+        }`).replace(
         '#include <opaque_fragment>',
         `
       if (vPane.z > 0.0) {
@@ -368,13 +538,21 @@ export function kirchplatzTrim(
         vec2 skyUV = vec2(.60 + (az-atan(sun.z,sun.x))/6.283185,(sourceH-.0491)/1.5217);
         vec3 sky = textureLod(paneSky,skyUV,2.0).rgb * vec3(.92,1.06,1.24);
         float roofline = 0.13 + 0.18*abs(fract(az*12.0/6.283185)-0.5);
-        vec3 street = mix(vec3(.06,.075,.082),vec3(.32,.29,.235),smoothstep(-.24,.12,ray.y));
+        vec2 opposite = vec2(az * 4.6, ray.y * 3.8);
+        vec2 opening = abs(fract(opposite)-.5);
+        float windowMask = 1. - smoothstep(.16,.21,max(opening.x,opening.y*.72));
+        vec3 street = mix(vec3(.065,.075,.082),vec3(.36,.34,.30)*(1.-.72*windowMask),smoothstep(-.24,-.08,ray.y));
         vec3 reflected = mix(street,sky+.08,smoothstep(roofline-.045,roofline+.045,ray.y));
-        float seed = vPane.z;
+        float seed = fract(vPane.z);
         float x = vPane.x + .06*sin(az*2.0) + .035*sin(vPane.y*3.1+seed*6.0);
         float pleats = 1.0-smoothstep(.018,.06,fwidth(vPane.x));
         float fold = .72 + pleats*(.17*sin(x*(47.0+seed*26.0)) + .08*sin(x*117.0));
         float cloth = smoothstep(.22,.28,abs(x-.5)+.45*seed-.17);
+        if (vPane.z > 1.0) {
+          float hem = .24 + .065*cos(25.13*vPane.x) + .022*sin(64.0*x);
+          float lace = .62 + .38*sin(117.*x)*cos(115.*vPane.y);
+          cloth = smoothstep(hem-.012,hem+.012,vPane.y) * (lace + .68*exp(-abs(vPane.y-hem-.035)*80.0));
+        }
         vec3 room = vec3(.019,.018,.016) + vec3(.155,.145,.127)*cloth*fold;
         float grazing = pow(1.0-clamp(dot(eye,normal),0.0,1.0),5.0);
         vec2 rim = min(vPane.xy,1.0-vPane.xy);

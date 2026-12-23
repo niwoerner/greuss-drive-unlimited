@@ -198,9 +198,11 @@ const outputs: Record<string, Uint8Array | string> = {
   'roads.json': JSON.stringify(o.roads),
   'landmarks.json': JSON.stringify(o.landmarks, null, 1)
 }
-for (const id of ['asphalt', 'pavers', 'asphalt-normal', 'pavers-normal']) {
-  const size = id.endsWith('-normal') ? 768 : 1024
-  outputs[`${id}.webp`] = await new Bun.Image(file(id)).resize(size, size).webp({ quality: 78 }).bytes()
+for (const material of ['asphalt', 'pavers', 'clay', 'stucco']) {
+  for (const id of [material, `${material}-normal`]) {
+    const size = (id === material ? 1024 : 768) - (material === 'stucco' ? 256 : 0)
+    outputs[`${id}.webp`] = await new Bun.Image(file(id)).resize(size, size).webp({ quality: 78 }).bytes()
+  }
 }
 mkdirSync(outDir, { recursive: true })
 for (const [name, bytes] of Object.entries(outputs)) writeFileSync(join(outDir, name), bytes)
