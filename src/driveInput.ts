@@ -5,6 +5,12 @@ import type { Heightfield } from './world/heightfield.ts'
 import type { Obstacles } from './sim/obstacles.ts'
 import type { RoadSurface } from './sim/roadSurface.ts'
 
+function tapDirection(code: string) {
+  if (code === 'KeyA' || code === 'ArrowLeft') return -1
+  if (code === 'KeyD' || code === 'ArrowRight') return 1
+  if (code === 'Space') return 0
+}
+
 // DOM key events and requestAnimationFrame share the same millisecond clock.
 // Resolve key transitions at the start of each fixed step so a whole tap can
 // land between two renders. Keep rendering and audio at the display cadence.
@@ -41,6 +47,26 @@ export function driveInput(car: Car, field: Heightfield, assisted: boolean, soli
       const dt = Math.max(0, Math.min(.1, (now - from) / 1000))
       previous = now
       carry += dt
+      // A brief dropped frame can trim an entire steering or brake tap.
+      // Fit a completed pair into the surviving window, without moving
+      // any later input, replaying throttle or extending a long stall.
+      if (assisted && now - from > 100 && now - from <= 200) {
+        const start = now - carry * 1000
+        for (let i = 0; i + 1 < pending.length && pending[i].time < start; i++) {
+          const down = pending[i], up = pending[i + 1]
+          if (!down.down || up.down || down.code !== up.code || up.time > now || down.time < now - 200) continue
+          // Never join repeated corrections into a longer hold, including
+          // when a driver switches between letter keys and arrows.
+          const direction = tapDirection(down.code)
+          if (direction === undefined || (direction ? car.rack * direction > 0 : braking)) continue
+          if (pending.some((e, j) => j > i + 1 && e.down && tapDirection(e.code) === direction)) continue
+          const ticks = Math.floor((start - down.time + 1e-6) / (step * 1000))
+          // Leave a completed release visible in the final fixed step.
+          // Fractional carry means the next step can start before now.
+          const last = start + (dt - step) * 1000
+          if (up.time < last) up.time = Math.min(last, pending[i + 2]?.time ?? now, up.time + ticks * step * 1000)
+        }
+      }
       let changed = false
       while (carry >= step - 1e-12) {
         const start = now - carry * 1000
