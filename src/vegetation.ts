@@ -188,10 +188,10 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     block.rotation.set(0, -Math.atan2(along.z, along.x), Math.atan2(rise, length), 'YXZ')
     // Recess the soil below overhanging coping and close both returns.
     for (const [s, d, top, w, h, width, color] of [
-      [0.5, 0.1, height - 0.07, length, height + 0.27, 0.2, 0x927964],
-      [0.5, 0.1, height, length + 0.06, 0.075, 0.26, 0xb6a68d],
-      [0, depth / 2, height, 0.16, height + 0.3, depth, 0xa08b76],
-      [1, depth / 2, height, 0.16, height + 0.3, depth, 0xa08b76],
+      [0.5, 0.1, height - 0.07, length + 0.16, height + 0.27, 0.2, 0xb3a68e],
+      [0.5, 0.1, height, length + 0.22, 0.075, 0.28, 0xc5bca9],
+      [0, depth / 2 + 0.1, height - 0.07, 0.16, height + 0.3, depth - 0.2, 0xb3a68e],
+      [1, depth / 2 + 0.1, height - 0.07, 0.16, height + 0.3, depth - 0.2, 0xb3a68e],
       [0.5, depth / 2 + 0.09, height - 0.06, length - 0.1, height + 0.2, depth - 0.18, 0x49382b]
     ]) {
       block.position.copy(start).addScaledVector(along, s * length).addScaledVector(inward, d)
@@ -307,24 +307,41 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   turf.wrapS = turf.wrapT = THREE.RepeatWrapping
   turf.anisotropy = 4
 
-  // Stagger stone courses in metres, sharing the turf's greyscale grain.
+  // Split each metre of limestone at a different point, sharing the turf's grain.
   wall.material.onBeforeCompile = (shader) => {
     shader.uniforms.grain = { value: turf }
-    shader.vertexShader = 'varying vec2 stone;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
+    shader.vertexShader = 'varying vec3 stone;\n' + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vec3 size = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
       vec3 p = (position - .5) * size;
-      stone = vec2(abs(normal.x) > .5 ? p.z : p.x, abs(normal.y) > .5 ? p.z : p.y);`)
-    shader.fragmentShader = 'varying vec2 stone; uniform sampler2D grain;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
+      stone = vec3(abs(normal.x) > .5 ? p.z : p.x, abs(normal.y) > .5 ? p.z : p.y, size.y);`)
+    shader.fragmentShader = 'varying vec3 stone; uniform sampler2D grain;\n' + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
-      float grit = texture2D(grain, stone * .63).r - .5;
-      vec2 course = (stone + .012 * grit) * vec2(2.45, 5.8);
-      course.x += .5 * mod(floor(course.y), 2.);
-      vec2 joint = abs(fract(course) - .5);
-      float mortar = smoothstep(.43, .5, max(joint.x, joint.y));
-      float shade = texture2D(grain, floor(course) / 31.).r - .5;
-      float masonry = step(.1, diffuseColor.r);
-      diffuseColor.rgb *= 1. + .75 * grit + masonry * (.88 * shade - .36 * mortar);`)
+      float grit = texture2D(grain, stone.xy * .63).r - .5;
+      if (diffuseColor.r > .1) {
+        bool cap = stone.z < .1;
+        vec2 p = -stone.xy + .016 * grit;
+        // Alternate deeper foundation stones with thinner courses.
+        float band = mod(p.y, .38);
+        float row = 2. * floor(p.y / .38) + step(.15, band);
+        float top = band < .15 ? band : band - .15;
+        float bottom = band < .15 ? .15 - band : .38 - band;
+        float x = cap ? p.x / .8 : p.x + fract(row * .7549);
+        float split = .32 + .36 * fract(52.982 * fract(floor(x) * .06711 + row * .005837));
+        float end = min(fract(x), 1. - fract(x));
+        float side = cap ? end * .8 : min(end, abs(fract(x) - split));
+        float edge = cap ? side : min(side, min(top, bottom));
+        float id = floor(x) * 2. + step(split, fract(x));
+        float tone = fract((id + 3.17 * row + .41) * (id * .137 + .71));
+        if (!cap) {
+          diffuseColor.rgb *= mix(vec3(.63, .67, .72), vec3(1.32, 1.19, 1.03), tone);
+          diffuseColor.rgb *= .65 + .35 * smoothstep(0., .085, p.y);
+          diffuseColor.rgb *= 1. + .42 * (1. - smoothstep(.006, .022, top));
+        }
+        float aa = min(.04, .5 * max(fwidth(stone.x), fwidth(stone.y)));
+        diffuseColor.rgb *= .46 + .54 * smoothstep(.003 - aa, .011 + aa, edge);
+      }
+      diffuseColor.rgb *= 1. + .75 * grit;`)
   }
 
   // Clipped bank along Kirchplatz and Birkenfelder Straße, then the two tree pits.

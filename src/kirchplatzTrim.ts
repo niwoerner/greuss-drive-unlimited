@@ -227,7 +227,27 @@ export function kirchplatzTrim(
         }
         trim(0x563728, 1.27, 4.19, 0.19, 0.07, 0, 5.39)
         trim(0x42332b, 6.08, 1.13, 0.24, 3.5, 0, 5.55)
-        for (let j = 0; j < 16; j++) trim(0x756458, 5.92, -0.31 + j * 0.194, 0.09, 0.185, 0.32, 5.04)
+        // The garage faces across the wall. Split the boarding into two
+        // framed leaves with compression braces rising from the lower hinges.
+        for (const side of [-1, 1]) {
+          const centre = 2.68 + side * 1.18
+          for (let j = 0; j < 15; j++) {
+            const d = centre - 1.175 + j * 0.157
+            const oak = [0x946747, 0x895b40, 0x996849, 0x80563e, 0x8c6046][Math.floor(5 * (((j + 2 + side) * 0.618034) % 1))]
+            trim(oak, 5.89, 1.52, 0.03, 2.54, d, d + 0.14)
+          }
+          for (const d of [centre - 1.17, centre + 1.04]) trim(0x69442f, 5.85, 1.52, 0.06, 2.54, d, d + 0.13)
+          for (const y of [0.68, 2.61]) trim(0x724c34, 5.85, y, 0.06, 0.16, centre - 1.04, centre + 1.04)
+          const foot = centre + side * 1.04, head = centre - side * 1.04
+          quad(0x754e37, [5.83, 0.76, foot], [5.83, 0.76, foot - side * 0.21], [5.83, 2.53, head], [5.83, 2.53, head + side * 0.21])
+          for (const y of [0.68, 2.61]) {
+            const hinge = foot - side * 0.08
+            trim(0x302e2a, 5.8, y, 0.04, 0.072, hinge - 0.21, hinge + 0.21)
+            for (const d of [hinge - 0.15, hinge + 0.15]) trim(0x998b79, 5.77, y, 0.02, 0.03, d - 0.015, d + 0.015)
+          }
+        }
+        trim(0x292827, 5.79, 1.47, 0.06, 0.24, 2.71, 2.79)
+        trim(0xb0a99a, 5.73, 1.52, 0.08, 0.035, 2.74, 2.92)
         // Negative pane codes mark the two pitches of the same paved ramp.
         quad(0xffffff, [0, -0.47, 0], [1.2, -0.11, 0], [1.2, 0.066, 5.5], [0, -0.294, 5.5], -1)
         quad(0xffffff, [1.2, -0.11, 0], [5.96, 0.366, 0], [5.96, 0.542, 5.5], [1.2, 0.066, 5.5], -2)
@@ -253,9 +273,22 @@ export function kirchplatzTrim(
         const boards = Math.round(w / 0.14)
         for (let j = 0; j < boards; j++) {
           const u = x - w / 2 + ((j + 0.5) * w) / boards
-          trim(yard ? [0xa75d36, 0x995634, 0x95502e][j % 3] : j % 3 ? 0x573c2b : 0x624430, u, top / 2 - 0.28, w / boards - 0.009, top + 0.56, 0.06, 0.098)
+          const oak = [0xa96a41, 0x955331, 0x9c5b37, 0xa66139, 0x8d4e30][Math.floor(5 * ((j * 0.618034) % 1))]
+          trim(yard ? oak : j % 3 ? 0x573c2b : 0x624430, u, top / 2 - 0.28, w / boards - 0.014, top + 0.56, 0.06, 0.098)
         }
         for (const side of [-1, 1]) {
+          const edge = x + side * w / 2
+          const rail = yard ? 0x784129 : 0x452e21
+          for (const post of [edge - side * 0.09, x + side * 0.075])
+            trim(rail, post, top / 2 - 0.31, 0.13, top + 0.62, 0.098, 0.15)
+          for (const y of [0.42, top - 0.34]) {
+            trim(rail, x + side * (w / 4 - 0.008), y, w / 2 - 0.295, 0.17, 0.098, 0.144)
+            // Forged straps taper away from the hinge barrel.
+            const tip = edge - side * 0.76
+            trim(0x282626, edge - side * 0.048, y, 0.052, 0.22, 0.15, 0.198)
+            quad(0x302c29, [edge, y - 0.056, 0.158], [tip, y - 0.023, 0.158], [tip, y + 0.023, 0.158], [edge, y + 0.056, 0.158])
+            for (const offset of [0.11, 0.37, 0.69]) trim(0x988674, edge - side * offset, y, 0.03, 0.03, 0.158, 0.174)
+          }
           const u = x + side * (w / 2 + 0.21)
           trim(0xe3caa5, u, top / 2 - 0.27, 0.45, top + 0.64, -0.33, 0.26)
           if (yard) for (let j = 0; j < 17; j++) trim(j % 2 ? 0xb89974 : 0xcdb08e, u, 0.1 + j * 0.182, 0.46, 0.175, 0.26, 0.31)
@@ -264,7 +297,9 @@ export function kirchplatzTrim(
         for (const u of [x - w / 2 - 0.51, x + w / 2 + 0.51])
           quad(0x773a24, [u, top + 0.14, -0.48], [u, top + 0.45, -0.48], [u, top + 0.17, 0.49], [u, top + 0.14, 0.49])
         trim(0x733921, x, top + 0.155, w + 1.1, 0.091, 0.39, 0.52)
-        trim(0x37291e, x + 0.11, 1.04, 0.16, 0.045, 0.1, 0.155)
+        trim(0x272424, x + 0.075, 1.01, 0.095, 0.29, 0.15, 0.169)
+        trim(0x998777, x + 0.075, 0.94, 0.03, 0.049, 0.169, 0.178)
+        trim(0x352f2a, x + 0.15, 1.07, 0.19, 0.041, 0.169, 0.239)
         for (let j = 0; j < boards + 8; j++) {
           const l = x - w / 2 - 0.56 + (j * (w + 1.12)) / (boards + 8),
             r = l + (w + 1.12) / (boards + 8)
@@ -274,17 +309,22 @@ export function kirchplatzTrim(
       }
       if (street === 'gate' || street === 'garage' || street === 'return') continue
       if (street === 'stairs') {
-        const x = width - 3.5
+        // The flight descends along the house towards the corner, not out
+        // into Hauptstraße. The lower treads widen towards the pavement.
+        const x = width - 4.15
         trim(0x744932, x, 2.11, 1.18, 2.29, 0, 0.055)
         trim(0x41362d, x, 2.55, 0.84, 1.01, 0.055, 0.09)
         for (let j = 0; j < 7; j++) {
-          const out = 0.78 + j * 0.28
-          trim(0x89827b, x, 0.14 - j * 0.075, 1.82, 1.47 - j * 0.15, j ? out - 0.28 : 0, out)
-          trim(0xb4b1aa, x, 0.9 - j * 0.15, 1.92, 0.08, j ? out - 0.28 : 0, out + 0.035)
+          const w = j ? 0.29 : 1.4, u = x + 0.7 + j * 0.29 - w / 2
+          const out = 1.03 + j * 0.055
+          trim(0x89827b, u, 0.14 - j * 0.075, w, 1.47 - j * 0.15, 0, out)
+          trim(0xb4b1aa, u + 0.016, 0.9 - j * 0.15, w + 0.032, 0.08, 0, out + 0.035)
         }
-        for (const u of [x - 0.89, x + 0.89]) {
-          for (const out of [0.68, 2.37]) trim(0x433f38, u, 1.65 - 0.54 * out, 0.04, 0.99, out, out + 0.04)
-          quad(0x433f38, [u, 1.78, 0.65], [u, 0.82, 2.45], [u, 0.88, 2.45], [u, 1.84, 0.65])
+        for (const out of [0.08, 1]) {
+          const foot = out > 0.5 ? 1.3 : out
+          trim(0x625e54, x + 0.66, 1.36, 0.035, 0.91, out, out + 0.035)
+          trim(0x625e54, x + 2.31, 0.47, 0.035, 0.92, foot, foot + 0.035)
+          quad(0x625e54, [x + 0.66, 1.78, out], [x + 2.31, 0.89, foot], [x + 2.31, 0.94, foot], [x + 0.66, 1.83, out])
         }
         continue
       }

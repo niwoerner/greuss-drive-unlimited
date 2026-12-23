@@ -14,8 +14,10 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
   // by height rather than a transient triangle index or another world download.
   const low = new Float32Array(world.manifest.buildings.count).fill(Infinity)
   const high = new Float32Array(low.length).fill(-Infinity)
+  const roofBase = new Float32Array(low.length).fill(Infinity)
   for (let i = 0; i < p.count; i++) {
     const id = world.ids[Math.floor(i / 3)]
+    if (i < walls) roofBase[id] = Math.min(roofBase[id], p.getY(i))
     low[id] = Math.min(low[id], p.getY(i))
     high[id] = Math.max(high[id], p.getY(i))
   }
@@ -24,7 +26,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
     n.fromBufferAttribute(normals, i)
     const slope = Math.hypot(n.x, n.z)
     for (let j = i; j < i + 3; j++) {
-      face.setX(j, high[id] - low[id] > 20 ? -1 : Math.hypot(p.getX(j), p.getZ(j)))
+      face.setXYZ(j, high[id] - low[id] > 20 ? -1 : id, p.getY(j) - roofBase[id], n.z)
       // Across the pitch and up the slope; nearly flat roofs get zinc instead.
       if (slope < 0.12) local.setXYZ(j, p.getX(j), p.getZ(j), -1)
       else local.setXYZ(j, (n.z * p.getX(j) - n.x * p.getZ(j)) / slope, p.getY(j) / slope, 1)
@@ -176,10 +178,27 @@ vec3 finishSurface(vec3 paint) {
       float roll = .13*cos(6.283*seam) - .22*step(.91,seam);
       return vec3(.22,.23,.24) * (1. + roll * (1. - smoothstep(.04,.24,aa.x)));
     }
-    vec3 tile = texture2D(clay,uv/2.6).rgb;
-    relief = (texture2D(clayNormal,uv/2.6).rg * 2. - 1.) * .85;
-    float patina = texture2D(plaster,uv/175.).r;
-    return paint * mix(vec3(1.),tile*vec3(3.45,9.,19.),.85) * (.94 - .28*patina);
+    // The scan has 12 tiles across and eight courses. Shuffle whole tile
+    // widths per course without letting the offsets distort mip selection.
+    vec2 scan = uv / 2.6;
+    vec2 dx = dFdx(scan), dy = dFdy(scan);
+    vec2 cell = floor(scan * vec2(12.,8.));
+    float building = round(vFacade.x);
+    scan.x += floor(12. * grain(vec2(cell.y,building))) / 12.;
+    vec3 tile = textureGrad(clay,scan,dx,dy).rgb;
+    relief = (textureGrad(clayNormal,scan,dx,dy).rg * 2. - 1.) * .85;
+    float visible = 1. - smoothstep(.04,.16,max(aa.x,aa.y));
+    float firing = grain(cell) * visible;
+
+    // North-facing pitches dry slowly. Water collects near the eaves and
+    // leaves narrow trails down the pitch, broken up by individual tiles.
+    float age = .5 + grain(vec2(building,17.)) - .22*vFacade.z;
+    float patchiness = texture2D(plaster,uv/245.).r - .5;
+    float trails = texture2D(plaster,uv*vec2(.041,.004)).r - .5;
+    float damp = smoothstep(.24,1.32,age + patchiness + .65*trails
+                            + .54*exp(-vFacade.y*2.) - .25*firing);
+    vec3 clayColor = paint * mix(vec3(1.),tile*vec3(3.45,9.,19.),.72);
+    return clayColor * (.97 + .33*firing - vec3(.44,.30,.24)*damp);
   }
 
   vec2 p = uv + vFacade.w * vec2(0.93, 0.29);

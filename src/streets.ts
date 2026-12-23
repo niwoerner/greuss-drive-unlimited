@@ -8,7 +8,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
   const width = cols * 2, height = rows * 2
   // Half-metre grid. Road, dirt and footpath edge distances use 5 cm steps with zero at byte 80.
   const data = new Uint8Array(width * height * 4).fill(255)
-  function segment(ax: number, az: number, bx: number, bz: number, radius: number, channel: number) {
+  function segment(ax: number, az: number, bx: number, bz: number, radius: number, channel: number, insetA = 0, insetB = 0) {
     const dx = bx - ax, dz = bz - az, length2 = dx * dx + dz * dz
     if (!length2) return
     const reach = radius + (channel === 0 ? 6 : 1)
@@ -21,7 +21,8 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       for (let i = left; i <= right; i++) {
         const x = x0 + i / 2 - ax
         const t = Math.max(0, Math.min(1, (x * dx + z * dz) / length2))
-        const d = Math.sqrt((x - t * dx) ** 2 + (z - t * dz) ** 2) - radius
+        const inset = dx * z > dz * x ? insetA + t * (insetB - insetA) : 0
+        const d = Math.sqrt((x - t * dx) ** 2 + (z - t * dz) ** 2) - radius + inset
         // Union before shading, so even the gutter follows the outside of intersections.
         const k = (j * width + i) * 4 + channel
         const encoded = channel === 1 ? d * 16 : 80 + d * 20
@@ -30,11 +31,20 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
     }
   }
 
-  for (const { highway, points, width } of world.roads) {
+  // The assumed 6.5 m width reaches through the front steps. Taper only
+  // the house side around the bend, keeping the OSM centreline untouched.
+  const insets = new Map<number[], number>()
+  for (const { highway, points, width, name } of world.roads) {
+    if (name === 'Hauptstraße') {
+      for (const point of points) {
+        const r = Math.hypot(point[0] + 15.8, point[2] - 76.2)
+        if (r < 10) insets.set(point, 1.65 * (1 - THREE.MathUtils.smoothstep(r, 2, 10)))
+      }
+    }
     const channel = ['track', 'path'].includes(highway) ? 2 : ['footway', 'steps', 'cycleway'].includes(highway) ? 3 : 0
     for (let i = 1; i < points.length; i++) {
       const [ax, , az] = points[i - 1], [bx, , bz] = points[i]
-      segment(ax, az, bx, bz, width / 2, channel)
+      segment(ax, az, bx, bz, width / 2, channel, insets.get(points[i - 1]), insets.get(points[i]))
     }
   }
   // A vertical wall triangle projects to a line. Its two edges from the first vertex cover it.
@@ -252,10 +262,10 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       reflectedLight.indirectDiffuse *= .42 + .58 * smoothstep(0., 4.5, wall);
     `)
   }
-  return streetEdges(world, data, noise)
+  return streetEdges(world, data, noise, insets)
 }
 
-function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.DataTexture) {
+function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>) {
   const ground = terrainMesh(field)
   const { x0, z0, cols } = field.info
   const positions: number[] = [], colors: number[] = [], indices: number[] = [], uv: number[] = []
@@ -274,14 +284,17 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
         const a = p[Math.max(0, i - 2)], b = p[Math.min(p.length - 1, i + 1)]
         const na = new THREE.Vector2(a[2] - bz, bx - a[0]).normalize().multiplyScalar(side)
         const nb = new THREE.Vector2(az - b[2], b[0] - ax).normalize().multiplyScalar(side)
+        const ra = road.width / 2 - (side > 0 ? insets.get(p[i - 1]) ?? 0 : 0)
+        const rb = road.width / 2 - (side > 0 ? insets.get(p[i]) ?? 0 : 0)
         for (let j = 0; j < n; j++) {
           const span = length / n
           nextDrain -= span
           // Test the outer lip against the same union as the shader. Leave side roads open.
           const clear = [-1, 0, .5, 1, 2].map(part => {
             const t = (j + part) / n
-            const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * (road.width / 2 + .48)
-            const z = az + (bz - az) * t + (na.y + (nb.y - na.y) * t) * (road.width / 2 + .48)
+            const lip = ra + (rb - ra) * t + .48
+            const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * lip
+            const z = az + (bz - az) * t + (na.y + (nb.y - na.y) * t) * lip
             const k = 4 * (Math.round((z - z0) * 2) * cols * 2 + Math.round((x - x0) * 2))
             return data[k] >= 82 && data[k + 1] <= 192 && data[k + 3] >= 85
           })
@@ -297,8 +310,9 @@ function streetEdges({ roads, field }: World, data: Uint8Array, noise: THREE.Dat
               const t = (j + s / span) / n
               const ramp = (clear[0] ? 1 : s / span) * (clear[4] ? 1 : 1 - s / span)
               for (const [offset, lift, tone] of profile) {
-                const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * (road.width / 2 + offset)
-                const z = az + (bz - az) * t + (na.y + (nb.y - na.y) * t) * (road.width / 2 + offset)
+                const radius = ra + (rb - ra) * t + offset
+                const x = ax + (bx - ax) * t + (na.x + (nb.x - na.x) * t) * radius
+                const z = az + (bz - az) * t + (na.y + (nb.y - na.y) * t) * radius
                 positions.push(x, meshHeight(ground, field, x, z) + (offset > 0 ? lift * ramp : lift), z)
                 color.setHex(finish).multiplyScalar(tone * (1 + .13 * variation))
                 colors.push(color.r, color.g, color.b)

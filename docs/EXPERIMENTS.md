@@ -2,6 +2,12 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: the Hauptstraße bend (`haupt-corner`)
+
+**Kept.** The entry steps projected into the road. The eastward July 2022 view shows them descending along the house. Turned the flight, widened the bottom treads and tapered the house-side kerb and asphalt together by up to 1.65 m. This is a visual estimate, not a change to the OSM path or driving model. Also varied clay courses and limestone blocks, framed the timber gates and modeled lamp arms, sign fittings and their shadows.
+
+Against `69842e6`, Hauptstraße changed 0.808%, Birkenfelder descent 0.062%. All eight PNGs repeated exactly. Draws 36 → 37, triangles 700,444 → 706,869, world bytes unchanged at 4,676,313. SwiftShader p50 2,216.5 → 2,323.3 ms, p95 2,810.8 → 2,582.4 ms. No thresholds changed.
+
 ## 2026-12-23: reflected façades and asphalt repairs (`street-glass`)
 
 **Kept.** The repeating window grid in glass had no relation to the opposite buildings. Each detailed pane now tests its reflection against up to 16 nearby facing walls, using their actual layout, inferred openings and paint. This approximation excludes trees and roof planes. Tinting only the reflection data red changed 13,867 pixels by more than 15 red levels on the church approach, 596 on Hauptstraße and none on Würzburger Straße. On Hauptstraße a bounded 7 m utility repair and weathered valve surround replace the stripe that followed the kerb. Their placement is inferred.

@@ -160,29 +160,62 @@ function hauptstrasseDetails(field: Heightfield) {
   }
   for (const [x,z,yaw] of [[-16.4,81.3,2.52],[-51,79,-.1],[34,39,1.4]]) {
     const y = field.sample(x,z)
-    parts.push([new THREE.CylinderGeometry(.046,.079,7,10).translate(x,y+3.35,z), zinc],
-      [new THREE.CylinderGeometry(.1,.11,.58,10).translate(x,y+.2,z), iron],
-      [new THREE.BoxGeometry(.32,.12,.71).translate(0,0,.27).rotateY(yaw).translate(x,y+6.65,z), iron],
-      [new THREE.BoxGeometry(.26,.06,.46).translate(0,0,.35).rotateY(yaw).translate(x,y+6.57,z), 0xd2d0b8])
-  }
-  // Children's crossing warning beside the corner house. The two faces of the
-  // plate share a pole; the pictogram faces traffic coming from the west.
-  const signY = field.sample(-17,82.2)
-  parts.push([new THREE.CylinderGeometry(.032,.032,2.8,8).translate(-17,signY+1.26,82.2), zinc])
-  for (const [size, offset, tint] of [[.51,.04,0xb2241d],[.386,.045,0xebebe6],[.51,-.04,zinc]]) {
-    const plate = new THREE.CircleGeometry(size,3,Math.PI/2)
-    plate.rotateY(offset > 0 ? -1.04 : Math.PI-1.04).translate(-17-.86*offset,signY+2.53,82.2+.51*offset)
-    parts.push([plate,tint])
-  }
-  for (const [x,y,scale] of [[-.067,.042,1],[.095,-.02,.69]]) {
-    const head = new THREE.CircleGeometry(.045*scale,8).translate(x-.029,y+.079*scale,.051)
-    parts.push([head.rotateY(-1.04).translate(-17,signY+2.53,82.2),0x151514])
-    for (const [u,v,w,h,angle] of [[0,-.024,.064,.13,.3],[-.055,-.108,.038,.143,-.76],
-      [.052,-.115,.04,.145,.62],[.057,.006,.135,.032,-.45],[-.078,.004,.111,.034,.49]]) {
-      const limb = new THREE.PlaneGeometry(w*scale,h*scale).rotateZ(angle).translate(x+u*scale,y+v*scale,.052)
-      parts.push([limb.rotateY(-1.04).translate(-17,signY+2.53,82.2),0x151514])
+    const start = parts.length
+    // Recessed socket, protective sleeve and service hatch on the road side.
+    parts.push([new THREE.CylinderGeometry(.045,.083,6.1,12,1,true).translate(0,3.25,0), 0x999c9b],
+      [new THREE.CylinderGeometry(.148,.16,.28,12).translate(0,-.074,0), 0x847e74],
+      [new THREE.CylinderGeometry(.103,.116,.64,12).translate(0,.27,0), 0x454747],
+      [new THREE.CylinderGeometry(.083,.106,.055,12).translate(0,.61,0), 0x676967],
+      [new THREE.BoxGeometry(.087,.36,.02).translate(0,1.07,.07), iron],
+      [new THREE.BoxGeometry(.076,.336,.016).translate(0,1.07,.076), zinc])
+    const arm = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,6.29,0),
+      new THREE.Vector3(0,6.72,0), new THREE.Vector3(0,6.72,.57))
+    parts.push([new THREE.TubeGeometry(arm,6,.04,8), 0x999c9b],
+      [new THREE.CylinderGeometry(.055,.055,.105,8).rotateX(Math.PI/2).translate(0,6.72,.48), iron])
+    // Oval cast hood, gasket and shallow opal bowl.
+    for (const [tint, profile] of [
+      [0x525859, [[.15,-.055],[.19,-.04],[.166,.039],[.105,.073],[0,.086]]],
+      [0x282d2e, [[.145,-.074],[.174,-.065],[.174,-.046]]],
+      [0xeeeede, [[0,-.137],[.109,-.119],[.149,-.069]]]
+    ] as const) {
+      const shell = new THREE.LatheGeometry(profile.map(([r,h]) => new THREE.Vector2(r,h)),12)
+      parts.push([shell.scale(1,1,1.92).translate(0,6.72,.82), tint])
     }
+    for (let i = start; i < parts.length; i++) parts[i][0].rotateY(yaw).translate(x,y,z)
   }
+  // Children's crossing warning facing approaching traffic from the west.
+  const signY = field.sample(-17,82.2)
+  const signStart = parts.length
+  parts.push([new THREE.CylinderGeometry(.032,.032,2.8,8).translate(0,-1.27,0), zinc],
+    [new THREE.CylinderGeometry(.085,.105,.31,10).translate(0,-2.49,0), iron])
+  for (const h of [-.15,.105]) {
+    parts.push([new THREE.BoxGeometry(.32,.043,.025).translate(0,h,.042), zinc],
+      [new THREE.CylinderGeometry(.043,.043,.036,8).translate(0,h,0), iron])
+  }
+  const triangle = new THREE.Shape()
+  triangle.moveTo(-.04,.472)
+  triangle.quadraticCurveTo(0,.54,.04,.472)
+  triangle.lineTo(.407,-.164)
+  triangle.quadraticCurveTo(.447,-.233,.367,-.233)
+  triangle.lineTo(-.367,-.233)
+  triangle.quadraticCurveTo(-.447,-.233,-.407,-.164)
+  const backing = new THREE.ExtrudeGeometry(triangle, { depth: .022, bevelEnabled: false, curveSegments: 4 })
+  backing.setIndex(Array.from({ length: backing.attributes.position.count }, (_,i) => i))
+  parts.push([backing.translate(0,0,.054), 0xb4b5ae])
+  for (const [size, offset, tint] of [[.976,.078,0xc32116],[.729,.081,0xf8f8ef]]) {
+    parts.push([new THREE.ShapeGeometry(triangle,4).scale(size,size,1).translate(0,0,offset), tint])
+  }
+  // Linked hands and staggered strides, drawn in millimetres on the sign face.
+  parts.push([new THREE.CircleGeometry(.041,16).translate(-.086,.143,.084),0x151514],
+    [new THREE.CircleGeometry(.032,16).translate(.097,.064,.084),0x151514])
+  for (const outline of [
+    [[-96,98],[-50,98],[28,31],[12,10],[-41,47],[-9,-23],[-35,-23],[6,-84],[46,-59],[62,-80],[0,-124],[-68,-38],[-146,-128],[-177,-108],[-101,-22],[-124,-22],[-94,47],[-134,18],[-154,38]],
+    [[12,12],[27,33],[81,5],[115,27],[180,-15],[167,-35],[130,-16],[144,-56],[201,-112],[180,-132],[110,-67],[83,-132],[55,-124],[90,-42],[79,-22]]
+  ]) {
+    const silhouette = new THREE.Shape(outline.map(([x,y]) => new THREE.Vector2(x/1000,y/1000)))
+    parts.push([new THREE.ShapeGeometry(silhouette).translate(0,0,.084),0x151514])
+  }
+  for (let i = signStart; i < parts.length; i++) parts[i][0].rotateY(-1.67).translate(-17,signY+2.53,82.2)
   const color = new THREE.Color()
   const geometry = mergeGeometries(parts.map(([part, tint]) => {
     color.set(tint)
@@ -192,6 +225,7 @@ function hauptstrasseDetails(field: Heightfield) {
     return part
   }))
   const details = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true }))
+  details.castShadow = true
   details.receiveShadow = true
   return details
 }
