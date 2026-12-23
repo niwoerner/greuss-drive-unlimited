@@ -1,3 +1,4 @@
+import { lawnFrame, lawnFinish } from './meadowShader/lawn.ts'
 import { dorfplatz } from './meadowShader/dorfplatz.ts'
 import { wallContact } from './wallContact.ts'
 import { roadSurface } from './sim/roadSurface.ts'
@@ -290,6 +291,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       vec2 slopes = vec2(dFdx(d.b),dFdy(d.b));
       // Continue the yard material inside the village. Keep the church
       // terrace, bus stop, planted pits and mapped paths in their own finishes.
+      ${lawnFrame}
       float grounds = max(abs(p.x-5.)-26.,abs(p.y)-30.);
       float gardenMask = smoothstep(.02,.48,min(min(d.a,d.b),pit))
                    * smoothstep(.0,1.4,min(grounds,court))
@@ -329,13 +331,13 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         // Wrap each half separately. Derivatives come from unwrapped
         // world space, avoiding false low-resolution seams at tile edges.
         vec2 roughUV = vec2(p.x/4.2,.5*fract(p.y/2.1));
-        vec4 blades = textureGrad(aggregate,roughUV+vec2(.0,.5),dx/5.4,dy/5.4);
+        vec4 blades = textureGrad(aggregate,roughUV+vec2(.0,.5),dx/4.2,dy/4.2);
         // Keep the millimetre-scale texture close to the car. Exchange
         // the axes of the two layers to avoid obvious repeated tufts.
         float fine = 1.-smoothstep(.006,.036,footprint);
         vec2 fineUV = vec2(p.y/1.36,.5*fract(p.x/.68));
         vec4 shoots = vec4(.5,.36,.5,.5);
-        if (fine > 0.) shoots = textureGrad(aggregate,fineUV+vec2(0.,.5),dx.yx/1.5,dy.yx/1.5);
+        if (fine > 0.) shoots = textureGrad(aggregate,fineUV+vec2(0.,.5),dx.yx/1.36,dy.yx/1.36);
         float strand = blades.g-.34;
         float clods = textureGrad(aggregate,p/1610.,dx/1610.,dy/1610.).r - .5;
         vec3 sward = mix(vec3(.058,.103,.034),vec3(.218,.192,.076),clamp(.17+.47*dry+.65*clods+.48*mottling,0.,1.));
@@ -349,6 +351,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         ground = mix(ground,mix(yard,transition,smoothstep(.33,.51,grass)),reach + gardenReach);
         float openGrass = detail * meadow * grass * (outskirts + innerYard);
         relief = openGrass * (1.22*(blades.ba-.5)+.87*fine*(shoots.ab-.5));
+        ${lawnFinish}
         // A 3 m farm track has two tyre runs. Measured from the nearest
         // edge, the same offset puts a single tread on a narrow 1.5 m path.
         if (d.b < .56) {
