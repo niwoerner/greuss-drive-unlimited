@@ -32,3 +32,11 @@ Rerunning skips existing frames matching the world hash, viewport, time and game
 - **Surface checks** subtract DGM1 from DOM20 every 40 cm, starting at grid-cell centres, at least 60 cm inside each candidate. Require ten usable samples and at most 20% unknown. A raised surface may be a tree or temporary structure. Review notes describe the pinned DOP20 overview only. Revisit these notes after any imagery or OSM update.
 
 Run `bun test tools/survey/qa.test.ts` for the geometry, surface, projection and cache checks. The build also checks that all compiled shell IDs and coordinates match, every façade reference resolves, and camera round trips and heading errors stay within 1 cm and 0.01°.
+
+## Roof comparison
+
+The native DOM20 surface is compared to the upper envelope of projected LoD2 planes at 20 cm pixel centres. Exclude an 80 cm footprint border. Require at least 50 valid samples and 80% interior coverage. roofCheck.value is null for insufficient coverage. MedianM measures the signed surface minus model height. MedianAbsoluteM is the median of absolute differences. aboveOneM and belowMinusOneM are fractions. A median absolute difference of at least 1 m triggers a review. All dimensions use game coordinates.
+
+Cyan rings show the peak sample in each four-connected area of at least 15 pixels (0.60 m²) exceeding the model by at least 1 m. These can be vegetation, changed roofs or other objects. Do not model them without visual confirmation. The terrain, aerial and surface surveys may differ in date. LoD2 may also use aerial data, so agreement is a consistency check.
+
+The reviewed exception DEBY_LOD2_434083 has an exact ground duplicate under RoofSurface and two vertical surfaces also labelled as roofs. The survey moves these two vertical rings to the wall set, three sloped WallSurface rings to the roof set and drops the duplicate ring. The model instruction records zero-based indices per original class. Coordinates, source GML and game assets remain unchanged. The repair fails if the geometric preconditions or the DOM20 check cease to hold.

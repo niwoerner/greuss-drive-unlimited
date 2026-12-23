@@ -1,4 +1,5 @@
 import type { Evidence } from './architecture-photo.ts'
+import type { RoofCheck } from './roof-check'
 import type { Architecture } from './architecture.ts'
 import type { SurveyBuilding } from './geo.ts'
 import type { SurveyQA, qaReport } from './qa.ts'
@@ -6,7 +7,7 @@ import { mountMap } from './map.ts'
 import { cachePath, frameKey, frameFile, inSlice, matches, priority, type CaptureIndex } from './capture-view.ts'
 import { aerial, elevation, loadGame, outline, render, type Front, type Missing } from './dashboard-visuals.ts'
 
-type Building = SurveyBuilding & { architecture: Architecture, qa: SurveyQA }
+type Building = SurveyBuilding & { architecture: Architecture, qa: SurveyQA, roofCheck?: RoofCheck }
 type Report = ReturnType<typeof qaReport>
 const sources = Object.assign({}, ...Object.values(
   import.meta.glob<Evidence>('/data/survey/evidence*.json', {eager: true, import: 'default'})
@@ -30,6 +31,7 @@ const normalize = (s: string) => s.toLowerCase().replaceAll('ß', 'ss').normaliz
 const label = (b: Building) => b.architecture.lod2.value.addresses[0] || b.addressStreet || b.street || 'Unassigned'
 const mainStreet = (b: Building) => b.addressStreet || b.street
 const descriptions: Record<string, string> = {
+  'roof-surface-offset': 'Typical absolute roof difference reaches 1 m. Check foliage, dates and geometry.',
   'road-intersection': 'A road centreline crosses the LoD2 footprint.',
   'buried-base': 'The base is more than 1 m below median terrain. Check for a slope.',
   'floating-base': 'The base is more than 1 m above median terrain.',
@@ -86,6 +88,8 @@ function showRecords(b: Building, f: Front, missing: Missing[]) {
   }
   data('checks', [
     ['Visual importance', importance + ' / 100'], ['Evidence quality', quality + ' / 100'],
+    ['Median |DOM20 − roof|', b.roofCheck?.value ? metres(b.roofCheck.value.medianAbsoluteM) : 'Insufficient samples'],
+    ['Raised areas to review', b.roofCheck?.value ? String(b.roofCheck.value.raisedRegions.length) : 'Unknown'],
     ['Base − median terrain', groundGapM === null ? 'Unknown' : metres(groundGapM)],
     ['Road inside shell', metres(roadInsideM)], ['OSM footprint overlap', osmCoverage === null ? 'Unknown' : pct(osmCoverage)]
   ])
@@ -290,7 +294,7 @@ async function start() {
     $('aerialNote').textContent = 'Loading aerial…'
     aerial(canvas, byId.get(f.buildingId)!, f, missing.get(f.buildingId) ?? []).then(complete => {
       if (!canvas.isConnected) return
-      $('aerialNote').textContent = complete ? 'North up · Orange marks this wall' : 'Local aerial incomplete · Run bun tools/survey/aerial.ts'
+      $('aerialNote').textContent = complete ? 'North up · Orange wall · Cyan rings mark raised areas' : 'Local aerial incomplete · Run bun tools/survey/aerial.ts'
     })
   }
   button('photoPick').onclick = () => imageUrl ? showAerial(current) : photo.click()

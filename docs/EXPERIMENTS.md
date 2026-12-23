@@ -318,3 +318,7 @@ Hypothesis — matching each wall in its original metre frame enables direct geo
 ## 2026-12-23 · survey comparison
 
 Hypothesis — overlaying wall controls on game frames and registered imagery makes candidate structures and opening estimates reviewable. The dashboard verified 2,568/2,568 unique eligible poses with matching frame dimensions. Aerial inspection and a second municipality check reduced 25 candidate omissions to 23 by resolving two neighbouring buildings. Eight calibrated openings, up from four, and 135 observations across 39 façades. A local photo editor exports metadata using the same wall validation as the build. Keep after 22 passing tests, desktop/mobile browser checks and a local-only export round trip. No game inputs or benchmark images changed.
+
+## 2026-12-23 · survey roof alignment
+
+Hypothesis — comparing LoD2 planes against native DOM20 should reveal gross shape errors. Across 1,688 evaluable structures, the median building-level absolute residual was 0.210 m. A 2 m east or west shift of the sampling points increased it to 0.598 or 0.565 m before correction. On DEBY_LOD2_434083 reclassifying original rings lowered the median absolute error over 1,952 samples from 6.630 m to 0.101 m. Missing wall tops fell from one to zero across 47,566 stations. Keep this explicit correction with its source checks. 99 roofs retain discrepancies of at least 1 m and 56 have insufficient samples. Regenerated one affected game frame and verified all 2,568. 26 tests passed. Evidence coverage increased from 135 to 244 observations across 72 walls.

@@ -15,6 +15,7 @@
   },
   "flags": {
     "low-osm-overlap": 267,
+    "roof-surface-offset": 99,
     "buried-base": 461,
     "blocked-view": 98,
     "no-osm-overlap": 314,

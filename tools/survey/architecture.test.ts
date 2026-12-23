@@ -60,6 +60,17 @@ test('photo control points rectify a reversed wall and a perspective-distorted o
   expect(() => rectify(controls, corners.slice(0, 3))).toThrow()
 })
 
+test('four points from an independent pinhole camera recover a known metric rectangle', () => {
+  // 800 px focal length. Yaw the wall around its left edge so depth varies with u.
+  function photograph([u, v]: number[]) {
+    const magnification = 800 / (8 + 0.6 * u)
+    return [640 + magnification * (2 - 0.8 * u), 360 + magnification * (1.5 - v)]
+  }
+  const control = [[0, 0], [4, 0], [4, 4], [0, 4]].map(p => [...photograph(p), ...p])
+  const opening = [[1.1, 0.7], [2.4, 0.7], [2.4, 2.3], [1.1, 2.3]].map(photograph)
+  expect(rectify(control, opening)).toEqual({centerM: 1.75, widthM: 1.3, heightM: 1.6, heightAboveGroundM: 1.5})
+})
+
 test('opening checks include interior roof breaks and refuse missing height data', () => {
   const box = {centerM: 2, widthM: 2, heightM: 1, heightAboveGroundM: 2}
   validateOpening(box, facade, 10)

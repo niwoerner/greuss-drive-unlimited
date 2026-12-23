@@ -1,4 +1,5 @@
 import { gameToUtm, slice } from '../../src/world/coords.ts'
+import type { RoofCheck } from './roof-check'
 import type { Facade, SurveyBuilding } from './geo.ts'
 import type { Sightlines } from './geo-visibility.ts'
 import type { Station } from './profile.ts'
@@ -124,7 +125,7 @@ function loadImage(src: string) {
 
 // North-up DOP20 overview. Clip and position tiles in EPSG:25832 rather than
 // stretching the village to fit the image or relying on display coordinates.
-export async function aerial(canvas: HTMLCanvasElement, b: SurveyBuilding, f: Front | null, neighbours: Missing[]) {
+export async function aerial(canvas: HTMLCanvasElement, b: SurveyBuilding & { roofCheck?: RoofCheck }, f: Front | null, neighbours: Missing[]) {
   const ctx = context(canvas)
   const points = (f ? b.footprint : []).concat(neighbours.flatMap(n => n.footprint))
   const xs = points.map(p => p[0]), zs = points.map(p => p[1])
@@ -171,6 +172,17 @@ export async function aerial(canvas: HTMLCanvasElement, b: SurveyBuilding, f: Fr
     ctx.fill()
     ctx.strokeStyle = light
     ctx.lineWidth = 4
+    ctx.stroke()
+  }
+  if (f) for (const peak of b.roofCheck?.value?.raisedRegions ?? []) {
+    const [x, y] = xy([peak.x, peak.z])
+    ctx.beginPath()
+    ctx.arc(x, y, 11, 0, Math.PI * 2)
+    ctx.lineWidth = 9
+    ctx.strokeStyle = ink
+    ctx.stroke()
+    ctx.lineWidth = 5
+    ctx.strokeStyle = '#86f7ff'
     ctx.stroke()
   }
   caption(ctx, 'N ↑', W - 82, 44)

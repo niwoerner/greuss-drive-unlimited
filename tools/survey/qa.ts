@@ -1,5 +1,6 @@
 import { loadWorld, r3 } from '../../evals/lib.ts'
 import { lonLatToUtm, utmToGame } from '../../src/world/coords.ts'
+import type { RoofCheck } from './roof-check'
 import type { Architecture } from './architecture.ts'
 import type { Road, SurveyBuilding, Facade } from './geo.ts'
 import type { Sightlines } from './geo-visibility.ts'
@@ -10,7 +11,7 @@ import { aerialReview, excludeNeighbours } from './qa-review.ts'
 import { missingCandidates, spatialChecks, surfaceEvidence } from './qa-geometry.ts'
 
 type Context = { sample: Sample, surface?: Sample, roads: Road[], osmXml: string }
-type Entry = SurveyBuilding & { architecture: Architecture }
+type Entry = SurveyBuilding & { architecture: Architecture, roofCheck?: RoofCheck }
 type Front = Facade & { profile?: Station[], sightlines?: Sightlines }
 export type SurveyQA = {
   importance: number
@@ -65,6 +66,7 @@ export function scoreBuildings(buildings: Entry[], facades: Front[], { sample, r
     const terrain = b.footprint.map(([x, z]) => sample(x, z)).filter((v): v is number => v !== null).sort((a, b) => a - b)
     const groundGapM = terrain.length === b.footprint.length ? r3(b.ground - terrain[Math.floor(terrain.length / 2)]) : null
     const flags = architecturalConflicts(b)
+    if (b.roofCheck?.value && b.roofCheck.value.medianAbsoluteM >= 1) flags.push('roof-surface-offset')
     if (groundGapM === null) flags.push('terrain-unknown')
     else if (groundGapM < -1) flags.push('buried-base')
     else if (groundGapM > 1) flags.push('floating-base')
