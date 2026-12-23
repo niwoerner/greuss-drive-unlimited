@@ -4,14 +4,8 @@ import type { World } from './scene.ts'
 // Estimate one material per shell. The aerial includes shadows, reflections
 // and trees, so use median chroma to select a finish, never bake its lighting
 // into the rendered pitch. Sparse samples leave the existing paint unchanged.
-export function roofTones(world: World) {
-  const photo = world.orthophoto.image as HTMLImageElement
-  const canvas = document.createElement('canvas')
-  canvas.width = photo.width
-  canvas.height = photo.height
-  const ctx = canvas.getContext('2d')!
-  ctx.drawImage(photo,0,0)
-  const pixels = ctx.getImageData(0,0,photo.width,photo.height).data
+export function roofTones(world: World, photo: ImageData) {
+  const pixels = photo.data
   const { x0, z0, rows, cols } = world.field.info
   const samples = Array.from({length:world.manifest.buildings.count}, () => [] as number[])
   const p = world.triangles

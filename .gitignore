@@ -9,3 +9,6 @@ public/world-*/
 evals/runs/
 .amp/portals/
 .amp/in/
+
+/public/village*/
+/public/village-index.json

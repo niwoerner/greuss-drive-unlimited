@@ -63,3 +63,11 @@ The preview samples the rendered road masks for wheel grip at 120 Hz. Surface co
 ### Parked cars
 
 Visual checks against July 2022 Street View at [Hauptstraße](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.8140909,9.7644925&heading=187) and [Würzburger Straße](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=49.8139699,9.7663737&heading=79) informed the choice of two dark hatchbacks and a red compact. These are original generic meshes. Dimensions and poses are estimates fitted to the game kerbs and walls. The southern paved setback on Hauptstraße includes a local 0.75 m taper. Vehicles in travel lanes were excluded because they may be moving. No Google imagery, plates or measured geometry are imported.
+
+## Expanded driving areas
+
+The optional village compiler reads the [municipal inventory](../data/survey/README.md) and checks the additional tiles in `data/survey/sources.json`. Its main area keeps Kirchplatz as the origin and uses the same metre-spaced terrain centres. The DOP20 mosaic is filtered to 50 cm per pixel to keep textures at or below 4096 pixels per side. The complete set covers 1,744 distinct shells. Overlaps repeat some IDs. Each area contains complete footprints and its own drivable start. The original `public/world` remains the reference for tests.
+
+Building envelopes come from LoD2. Recorded façade descriptions inform selected paint, brick, plinth and shutter treatments. Source keys in `src/observedFinishes.ts` identify the observations. Colour swatches are estimates. Window spacing and most exterior details are still inferred. The roof surface classification check for DEBY_LOD2_434083 belongs to the survey tool. The driving mesh retains the raw GML surface classification.
+
+Water paths in `src/water.json` are derived from the pinned Greußenheim OpenStreetMap snapshot, © OpenStreetMap contributors under ODbL. Open stretches of Ziegelbach and two ponds visible in DOP20 are included. Culverts and dry basins are omitted. Widths, water heights, reflections and banks are illustrative. The tyres still follow terrain on these surfaces.

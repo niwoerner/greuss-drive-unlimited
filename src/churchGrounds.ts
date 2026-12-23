@@ -218,14 +218,30 @@ function refineTerrain(field: Heightfield, geometry: THREE.BufferGeometry) {
     }
 
   const n = 8, step = terrainStride / n
-  const position = Array.from(old.array), normal = Array.from(oldNormal.array), uv = Array.from(oldUv.array)
-  const index = Array.from(geometry.index!.array).filter((_, i) => {
-    const cell = Math.floor(i / 6)
-    return !cells.has(Math.floor(cell / (nc - 1)) * nc + (cell % (nc - 1)))
-  })
+  // The full village contains millions of terrain indices. Keep them in
+  // typed storage and copy uninterrupted runs between refined cells.
+  const extra = cells.size - covered.size
+  const vertices = old.count + extra * (n + 1) ** 2
+  const position = new Float32Array(vertices * 3), normal = new Float32Array(vertices * 3)
+  const uv = new Float32Array(vertices * 2)
+  position.set(old.array)
+  normal.set(oldNormal.array)
+  uv.set(oldUv.array)
+  const source = geometry.index!.array
+  const index = new Uint32Array(source.length + 6 * (extra * n * n - cells.size))
+  let start = 0, out = 0, vertex = old.count
+  // Set insertion order is row-major, as is the source index buffer.
+  for (const cell of cells) {
+    const stop = 6 * (cell - Math.floor(cell / nc))
+    index.set(source.subarray(start,stop), out)
+    out += stop - start
+    start = stop + 6
+  }
+  index.set(source.subarray(start),out)
+  out += source.length - start
   for (const cell of cells) {
     if (covered.has(cell)) continue
-    const r = Math.floor(cell / nc), c = cell % nc, first = position.length / 3
+    const r = Math.floor(cell / nc), c = cell % nc, first = vertex
     const corner = (i: number, j: number) => old.getY((r + j) * nc + c + i)
     for (let j = 0; j <= n; j++)
       for (let i = 0; i <= n; i++) {
@@ -238,20 +254,22 @@ function refineTerrain(field: Heightfield, geometry: THREE.BufferGeometry) {
           : (corner(0, 0) * (1 - s) + corner(1, 0) * s) * (1 - t) + (corner(0, 1) * (1 - s) + corner(1, 1) * s) * t
         const [gx, gz] = field.slope(x, z), flat = groundHeight(field, x, z) === field.sample(x, z)
         const l = flat ? Math.hypot(gx, 1, gz) : 1
-        position.push(x, y, z)
-        normal.push(flat ? -gx / l : 0, 1 / l, flat ? -gz / l : 0)
-        uv.push((x - x0 + 0.5) / cols, 1 - (z - z0 + 0.5) / rows)
+        position.set([x,y,z], vertex * 3)
+        normal.set([flat ? -gx / l : 0, 1 / l, flat ? -gz / l : 0], vertex * 3)
+        uv.set([(x - x0 + 0.5) / cols, 1 - (z - z0 + 0.5) / rows], vertex * 2)
+        vertex++
       }
     for (let j = 0; j < n; j++)
       for (let i = 0; i < n; i++) {
         const a = first + j * (n + 1) + i, d = a + n + 1
-        index.push(a, d, d + 1, a, d + 1, a + 1)
+        index.set([a, d, d + 1, a, d + 1, a + 1], out)
+        out += 6
       }
   }
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3))
-  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3))
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
-  geometry.setIndex(new THREE.Uint32BufferAttribute(index, 1))
+  geometry.setAttribute('position', new THREE.BufferAttribute(position, 3))
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normal, 3))
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+  geometry.setIndex(new THREE.BufferAttribute(index, 1))
 }
 
 type Part = { position: number[]; normal: number[]; uv: number[]; color: number[] }

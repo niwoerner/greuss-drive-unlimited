@@ -11,7 +11,7 @@ import { orbitCamera, type Orbit } from './orbit.ts'
 import { driveHud } from './driveHud.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, ground: (x: number, z: number) => number, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion, view: Orbit) => void) {
+export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, ground: (x: number, z: number) => number, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion, view: Orbit) => void, addMenu?: (panel: HTMLElement) => void) {
   const { field } = world
   const engine = instruments()
   const sound = previewSound()
@@ -38,6 +38,8 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     dirty = true
   }
   function spawn(x: number, z: number, heading: number) {
+    const { x0, z0, cols, rows } = field.info
+    if (x < x0 || z < z0 || x >= x0 + cols || z >= z0 + rows) return
     if (solids.blocked(x, z, heading)) throw new Error('Obstructed driving start')
     Object.assign(start, createCar(field, x, z, heading))
     reset()
@@ -47,6 +49,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     toggleMap()
   })
   let paused = false
+  addMenu?.(map.panel)
   function toggleMap() {
     keys.clear()
     dirty = true

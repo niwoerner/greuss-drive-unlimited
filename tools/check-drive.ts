@@ -18,7 +18,7 @@ try {
     const errors: string[] = []
     page.on('pageerror', e => errors.push(e.message))
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
-    await page.goto(server.resolvedUrls!.local[0] + '?drive&map')
+    await page.goto(server.resolvedUrls!.local[0] + '?drive&map&world=world')
     const map = page.locator('section canvas')
     await map.waitFor()
     const box = (await map.boundingBox())!
@@ -97,7 +97,12 @@ try {
     await key.press('t')
     await page.getByText('21:30', { exact: true }).waitFor()
     await page.evaluate(() => (window as any).greuss.teleport({x:22,z:-34,heading:252}))
-    await page.waitForFunction(() => (window as any).greuss.driveState().heading > 4)
+    // Teleport changes heading synchronously. Wait for the chase camera to
+    // move east of its previous north-facing line before recording the orbit.
+    await page.waitForFunction(() => {
+      const state = (window as any).greuss.driveState()
+      return state.heading > 4 && state.visible && state.cameraX > state.x + 1
+    })
     if (process.env.GREUSS_SHOTS) await page.screenshot({path: process.env.GREUSS_SHOTS + '/evening.png'})
     const startX = await page.evaluate(() => (window as any).greuss.driveState().cameraX)
     await page.mouse.move(viewport.width / 2, viewport.height / 2)

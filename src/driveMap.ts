@@ -7,6 +7,8 @@ export function driveMap(world: World, car: Car, solids: Obstacles, ground: (x: 
   const { cols, rows, x0, z0 } = world.field.info
   const west = x0 - .5, north = z0 - .5
   const roads = world.roads.filter(r => ['secondary','tertiary','residential','living_street','unclassified'].includes(r.highway))
+  // Some outlying areas are served exclusively by tracks and access roads.
+  if (!roads.length) roads.push(...world.roads.filter(r => ['track','service'].includes(r.highway)))
   const panel = document.createElement('section')
   panel.hidden = true
   panel.style.cssText = 'position:fixed;inset:0;background:#101b20;color:white;text-align:center;font:14px system-ui'
@@ -53,7 +55,7 @@ export function driveMap(world: World, car: Car, solids: Obstacles, ground: (x: 
     }
     marker(car, '#ff602d')
     if (target) marker(target, '#166d91')
-    label.textContent = target ? target.name || 'Village road' : '↑ N   ·   700 × 600 m'
+    label.textContent = target ? target.name || 'Village road' : `↑ N   ·   ${cols} × ${rows} m`
   }
   function marker(p: Pick<Car, 'x' | 'z' | 'heading'>, color: string) {
     ctx.save()
@@ -89,7 +91,10 @@ export function driveMap(world: World, car: Car, solids: Obstacles, ground: (x: 
         if (distance >= best || !(dx || dz)) continue
         // Some OSM lines cross solid LoD2 footprints. Prefer an adjacent
         // clear point within picking range, never spawn through a wall.
-        const outward = (Math.abs(px) > cols/2-12 && px*dx > 0) || (Math.abs(pz) > rows/2-12 && pz*dz > 0)
+        const east = west + cols, south = north + rows
+        if (Math.min(px-west, east-px, pz-north, south-pz) < 4) continue
+        const outward = (px < west+12 && dx < 0) || (px > east-12 && dx > 0) ||
+          (pz < north+12 && dz < 0) || (pz > south-12 && dz > 0)
         const heading = Math.atan2(dx,-dz) + (outward !== reverse ? Math.PI : 0)
         if (solids.blocked(px,pz,heading)) continue
         // At some retaining walls the mapped line crosses a steep DGM bank.

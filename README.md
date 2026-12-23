@@ -6,6 +6,12 @@ The foundation for an original browser racing game in a 1:1 Greußenheim, built 
 
 Start Vite, then open the [driving preview](http://127.0.0.1:5173/?drive), [evening chase camera](http://127.0.0.1:5173/?drive&chase&time=19:30) or [aerial map](http://127.0.0.1:5173/?drive&map). The default URL remains the benchmark.
 
+### Drive the full village
+
+After standard setup, use Bun 1.4.4 to run `bun run survey:fetch`, `bun run compile:village` and `bun run check:village`. These commands build and verify ten local areas from the pinned survey sources. Restart or reload the [driving preview](http://127.0.0.1:5173/?drive&chase) after compilation.
+
+The main 2,048 × 1,536 m area includes all 526 addressed buildings. Press **M** and use the area selector for the nine outlying areas. Changing areas loads a new scene. Driving off an edge resets the car. The [smaller preview](http://127.0.0.1:5173/?drive&chase&world=world) remains available for lower memory use and benchmark comparisons. Without a local village build the preview uses that smaller world.
+
 | Control | Action |
 |---|---|
 | WASD or arrows | Accelerate, steer, brake and reverse |

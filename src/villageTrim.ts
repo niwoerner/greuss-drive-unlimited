@@ -1,3 +1,4 @@
+import { finishStyle } from './observedFinishes.ts'
 import * as THREE from 'three'
 import type { World } from './scene.ts'
 
@@ -254,7 +255,9 @@ export function villageTrim(geo: THREE.BufferGeometry, world: World, fronts: Fro
     const style = id*.618034 % 1, period = id*.75487767 % 1
     const bays = grid.getZ(i) || Math.max(1, Math.floor(w/(2.55+.85*style)+.45))
     const bay = w/bays, half = Math.min(.46+.22*period,bay*.32)
-    const shutters = style < .44 && bay > 4*half+.4
+    const finish = geo.getAttribute('observed').getW(i)
+    const roller = finish >= finishStyle.Roller && finish <= finishStyle.Partial
+    const shutters = !roller && style < .44 && bay > 4*half+.4
     if (setback < 13 && (shutters || !grid.getZ(i)))
       candidates.push({i,end,left,base,id,h,w,style,bay,bays,half,shutters,score:setback-(shutters?2:0)})
   }

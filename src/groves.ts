@@ -3,7 +3,7 @@ import type { World } from './scene.ts'
 
 // Aerial colour suggests a canopy, not an individual surveyed tree. Keep the
 // hand-planted centre and courtyards, road widths and all projected roofs clear.
-function sites(world: World, random: () => number) {
+function sites(world: World, photo: ImageData, random: () => number) {
   const { field, roads, triangles, roofFloats } = world
   const { x0, z0, cols, rows } = field.info
   const blocked = new Uint8Array(cols * rows)
@@ -31,13 +31,7 @@ function sites(world: World, random: () => number) {
 
   // Read at native resolution. Sample on the 2 m terrain vertices so every
   // trunk touches the rendered surface, even where DGM heights change sharply.
-  const photo = world.orthophoto.image as HTMLImageElement
-  const canvas = document.createElement('canvas')
-  canvas.width = photo.width
-  canvas.height = photo.height
-  const ctx = canvas.getContext('2d')!
-  ctx.drawImage(photo, 0, 0)
-  const rgb = ctx.getImageData(0, 0, photo.width, photo.height).data
+  const rgb = photo.data
   const candidates = []
   for (let r = 6; r < rows - 6; r += 2) for (let c = 6; c < cols - 6; c += 2) {
     if (blocked[r * cols + c]) continue
@@ -171,11 +165,11 @@ function canopy(random: () => number) {
   return map
 }
 
-export function groves(world: World, roots: number[][]): THREE.Object3D {
+export function groves(world: World, photo: ImageData, roots: number[][]): THREE.Object3D {
   let seed = 3517
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
   const positions: number[] = [], normals: number[] = [], colors: number[] = [], uv: number[] = [], indices: number[] = []
-  for (const { x, y, z, radius, warmth, shade } of sites(world, random)) {
+  for (const { x, y, z, radius, warmth, shade } of sites(world, photo, random)) {
     roots.push([x,z,radius])
     const phase = random() * Math.PI, profile = Math.floor(random() * 3)
     const height = radius * ([2.1, 2.6, 1.75][profile] + .91 * random())

@@ -3,7 +3,7 @@ import { roadSurface } from './sim/roadSurface.ts'
 import * as THREE from 'three'
 import { verges } from './verges.ts'
 import type { World } from './scene.ts'
-import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
+import { meshHeight, terrainMesh, terrainStride } from './world/terrainMesh.ts'
 
 // Retain the original red noise used by paving and kerbs. Pack two
 // seamless height fields and their slopes into GBA so gravel and meadow
@@ -63,7 +63,7 @@ function aggregate() {
 }
 
 // Paint on the rendered ground itself: no lifted ribbons or terrain poking through on slopes.
-export function paintStreets(world: World, material: THREE.MeshStandardMaterial, turf: THREE.Texture, cars: THREE.Vector4[], contactSizes: THREE.Vector4[]) {
+export function paintStreets(world: World, material: THREE.MeshStandardMaterial, turf: THREE.Texture, cars: THREE.Vector4[], contactSizes: THREE.Vector4[], terrain: THREE.BufferGeometry) {
   const { cols, rows, x0, z0 } = world.field.info
   const width = cols * 2, height = rows * 2
   // Half-metre grid. Road, dirt and footpath edge distances use 5 cm steps with zero at byte 80.
@@ -287,9 +287,19 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       // with fresh close-up texture underneath the footway's outer edge.
       vec2 relief = vec2(0.);
       vec2 slopes = vec2(dFdx(d.b),dFdy(d.b));
-      if (outskirts > 0. && d.r > 0.) {
+      // Continue the yard material inside the village. Keep the church
+      // terrace, bus stop, planted pits and mapped paths in their own finishes.
+      float grounds = max(abs(p.x-5.)-26.,abs(p.y)-30.);
+      float gardenMask = smoothstep(.02,.48,min(min(d.a,d.b),pit))
+                   * smoothstep(.0,1.4,min(grounds,court))
+                   * smoothstep(1.38,1.62,d.r) * (1.-lawn);
+      float innerYard = (1.-outskirtsBlend) * (1.-haupt) * gardenMask;
+      if ((outskirts + innerYard) > 0. && d.r > 0.) {
         float detail = 1.-smoothstep(24.,63.,length(vViewPosition));
         float reach = outskirts * max(detail,1.-smoothstep(5.,8.,d.r));
+        // Treat exposed gardens across the street before fading back to
+        // aerial colour. Only the original outer reach may trim the verges.
+        float gardenReach = innerYard * (1.-smoothstep(42.,78.,length(vViewPosition)));
         float signedEdge = textureGrad(aggregate,p/119.,dx/119.,dy/119.).r - .5;
         float turfSample = textureGrad(turf,p/2.7,dx/2.7,dy/2.7).r;
         float mottling = textureGrad(turf,p.yx/71.,dx.yx/71.,dy.yx/71.).r - .5;
@@ -335,8 +345,8 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         sward *= 1. + fine*(.87*(shoots.g-.36)+.18*(shoots.r-.5));
         turfColour = mix(turfColour,sward,meadow);
         vec3 transition = mix(vec3(.107,.075,.039),turfColour,smoothstep(.35,.8,grass));
-        ground = mix(ground,mix(yard,transition,smoothstep(.33,.51,grass)),reach);
-        float openGrass = detail * meadow * grass * outskirts;
+        ground = mix(ground,mix(yard,transition,smoothstep(.33,.51,grass)),reach + gardenReach);
+        float openGrass = detail * meadow * grass * (outskirts + innerYard);
         relief = openGrass * (1.22*(blades.ba-.5)+.87*fine*(shoots.ab-.5));
         // A 3 m farm track has two tyre runs. Measured from the nearest
         // edge, the same offset puts a single tread on a narrow 1.5 m path.
@@ -659,11 +669,72 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       }
     `)
   }
-  return { kerbs: streetEdges(world, data, noise, insets, frontage, footways),
+  return { kerbs: streetEdges(world, data, noise, insets, frontage, footways, terrain),
     surface: roadSurface(world.field.info, data, frontage) }
 }
 
-function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>, frontage: Uint8Array, footways: THREE.DataTexture) {
+// The church grounds refine some 2 m terrain cells into 25 cm triangles.
+// Index the final surface by parent cell and clip the two granite courses
+// against the faces they actually sit on, preserving their metre UVs.
+type StripPoint = [x: number, z: number, u: number, v: number]
+function channelSurface(geometry: THREE.BufferGeometry, field: World['field']) {
+  const pos = geometry.getAttribute('position'), ix = geometry.index!
+  const { x0, z0, cols, rows } = field.info
+  const nc = Math.ceil(cols/terrainStride)
+  const first = new Int32Array(nc*Math.ceil(rows/terrainStride)).fill(-1)
+  const next = new Int32Array(ix.count/3)
+  const col = (x: number) => Math.floor((x-x0)/terrainStride)
+  const row = (z: number) => Math.floor((z-z0)/terrainStride)
+  const xyz = pos.array, indices = ix.array
+  for (let i=0; i<indices.length; i+=3) {
+    const a=indices[i]*3, b=indices[i+1]*3, c=indices[i+2]*3
+    const x=(xyz[a]+xyz[b]+xyz[c])/3
+    const z=(xyz[a+2]+xyz[b+2]+xyz[c+2])/3
+    const cell = row(z)*nc+col(x)
+    next[i/3] = first[cell]
+    first[cell] = i
+  }
+  function clip(panel: StripPoint[], a: number, b: number) {
+    const x=pos.getX(a), z=pos.getZ(a), dx=pos.getX(b)-x, dz=pos.getZ(b)-z
+    const side = ([u,v]: StripPoint) => (u-x)*dz-(v-z)*dx
+    const kept: StripPoint[] = []
+    let p=panel[panel.length-1], d=side(p)
+    for (const q of panel) {
+      const e=side(q)
+      if (d*e<0) {
+        const t=d/(d-e)
+        kept.push(p.map((v,i)=>v+t*(q[i]-v)) as StripPoint)
+      }
+      if (e>=0) kept.push(q)
+      p=q
+      d=e
+    }
+    return kept
+  }
+  return (corners: StripPoint[], emit: (panel: StripPoint[], height: (x: number,z: number)=>number)=>void) => {
+    const xs=corners.map(v=>v[0]), zs=corners.map(v=>v[1])
+    const right=col(Math.max(...xs)), bottom=row(Math.max(...zs))
+    for (let r=row(Math.min(...zs));r<=bottom;r++) for (let c=col(Math.min(...xs));c<=right;c++) {
+      for (let i=first[r*nc+c];i>=0;i=next[i/3]) {
+        const a=ix.getX(i), b=ix.getX(i+1), d=ix.getX(i+2)
+        let panel=clip(corners,a,b)
+        if (panel.length<3) continue
+        panel=clip(panel,b,d)
+        if (panel.length<3) continue
+        panel=clip(panel,d,a)
+        if (panel.length<3) continue
+        const base = new THREE.Vector3().fromBufferAttribute(pos,a)
+        const ab = new THREE.Vector3().fromBufferAttribute(pos,b).sub(base)
+        const ad = new THREE.Vector3().fromBufferAttribute(pos,d).sub(base)
+        const n = ab.cross(ad)
+        emit(panel,(x,z) => base.y - ((x-base.x)*n.x+(z-base.z)*n.z)/n.y)
+      }
+    }
+  }
+}
+
+function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, insets: Map<number[], number>, frontage: Uint8Array, footways: THREE.DataTexture, terrain: THREE.BufferGeometry) {
+  const drape = channelSurface(terrain, world.field)
   const { roads, field } = world
   const ground = terrainMesh(field)
   const { x0, z0, cols, rows } = field.info
@@ -846,13 +917,30 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
             }
           }
           if (!haupt && !outer) {
+            // Keep the granite just above the actual road, including
+            // where the slope changes inside a single stone.
+            const channel = (from: number, to: number) => {
+              const corners: StripPoint[] = []
+              for (const [s,d] of [[from,-.33],[from,0],[to,0],[to,-.33]]) {
+                const t = (j+s/span)/n, r = ra + (rb-ra)*t + d
+                corners.push([ax+(bx-ax)*t+(na.x+(nb.x-na.x)*t)*r,
+                  az+(bz-az)*t+(na.y+(nb.y-na.y)*t)*r,s,d])
+              }
+              drape(corners,(panel,height) => {
+                const first = positions.length/3
+                for (const [x,z,u,v] of panel) {
+                  positions.push(x,height(x,z)+.007,z)
+                  color.setHex(0x989284).multiplyScalar(.82*(1+.13*variation))
+                  colors.push(color.r,color.g,color.b)
+                  uv.push(u,v)
+                }
+                for (let k=2; k<panel.length; k++) indices.push(first,first+k-1,first+k)
+              })
+            }
             if (drain) {
-              const collar = [[-.33,.009,.81],[0,.009,.63]]
-              strip(0, start, collar, 0x989284)
-              strip(start + .54, span, collar, 0x989284)
-            } else strip(0, span, [
-              [-.33,.005,.65],[-.18,.012,.91],[-.17,.004,.44],[-.16,.012,.85],[0,.006,.52]
-            ], 0x989284)
+              channel(0,start)
+              channel(start+.54,span)
+            } else channel(0,span)
           }
         }
       }
@@ -881,7 +969,13 @@ function streetEdges(world: World, data: Uint8Array, noise: THREE.DataTexture, i
       float shade = smoothstep(.43,.5,joint) * (1. - smoothstep(.01,.08,size));
       diffuseColor.rgb *= 1. + .62*grit + .26*stain;
       diffuseColor.rgb *= mix(vec3(1.),vec3(.73,.70,.58),silt);
-      if (vMapUv.x >= 0. && vMapUv.y < 0.) diffuseColor.rgb *= 1. - .32*shade;
+      if (vMapUv.x >= 0. && vMapUv.y < 0.) {
+        float seam = abs(vMapUv.y+.17+.003*grit);
+        float mortar = 1.-smoothstep(.004,.012+size*.22,seam);
+        float rim = min(vMapUv.y+.33,-vMapUv.y);
+        float dark = 1.-smoothstep(.0,.075,rim);
+        diffuseColor.rgb *= (1.-.32*shade)*(1.-.51*mortar*min(1.,.04/size))*(1.-.31*dark);
+      }
       if (vMapUv.y > 0. && length(kerbXZ) > 74.) {
         float gap = abs(fract(abs(vMapUv.x)+.013*grit+.5)-.5);
         diffuseColor.rgb *= 1. - .57*(1.-smoothstep(.006,.023+size*.3,gap))*min(1.,.025/size);

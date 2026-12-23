@@ -14,7 +14,12 @@ import { meshHeight } from './world/terrainMesh.ts'
 const params = new URLSearchParams(location.search)
 const deg = Math.PI / 180
 
-const world = await loadWorld(`${import.meta.env.BASE_URL}${params.get('world') ?? 'world'}`)
+const region = params.has('drive') ? await (await import('./regions.ts')).drivingRegion(params) : undefined
+const requested = params.get('world') ?? 'world'
+// Remote areas require their own starting coordinates. With a missing
+// index, fall back to the original playable Kirchplatz map.
+const folder = region?.id ?? (params.has('drive') && requested.startsWith('village-') ? 'world' : requested)
+const world = await loadWorld(import.meta.env.BASE_URL + folder)
 const { scene, roots, surface, sun, fill, backdrop, car: carMesh, footprint, mesh } = buildScene(world)
 const cullTerrain = terrainVisibility((scene.getObjectByName('terrain') as THREE.Mesh).geometry)
 // Resolve edges in linear light before mapping the scene to the display.
@@ -319,7 +324,11 @@ if (!params.has('drive')) {
     const { temporalResolve } = await import('./temporal.ts')
     temporal = temporalResolve(camera, finish)
   }
-  setView('chase-kirchplatz')
+  if (region) {
+    if (solids.blocked(region.spawn[0], region.spawn[1], region.spawn[2] * deg))
+      throw new Error('Blocked area spawn in ' + region.id)
+    setView({ id: region.id, about: 'Area start', car: region.spawn, chase: true, fov: 65 })
+  } else setView('chase-kirchplatz')
   let trailing = car.heading, arm = 7
   Object.assign(api, {
     driveState: () => ({ ...car, pitch: carMesh.rotation.x, roll: carMesh.rotation.z,
@@ -384,5 +393,5 @@ if (!params.has('drive')) {
     camera.rotateZ(motion.cameraRoll)
     render()
     if (!document.body.dataset.ready) document.body.dataset.ready = '1'
-  })
+  }, region?.addMenu)
 }

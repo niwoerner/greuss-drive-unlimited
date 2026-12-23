@@ -473,6 +473,7 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
     return 4*(row*cols*2+col)
   }
   for (const [x,z] of beds) {
+    if (maskAt(x,z) < 0) continue
     let toward = 0, nearest = Infinity
     for (let i=0; i<16; i++) {
       const t = i*Math.PI/8

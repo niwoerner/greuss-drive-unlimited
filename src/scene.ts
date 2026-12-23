@@ -1,3 +1,4 @@
+import { water } from './water.ts'
 import { streetLighting } from './streetLighting.ts'
 import { streetFurniture } from './furniture.ts'
 import { vines } from './vines.ts'
@@ -88,7 +89,19 @@ function terrainObject(field: Heightfield, map: THREE.Texture) {
   return { terrain: obj, turf, mesh, roots }
 }
 
-function buildingsObject(world: World, sunDirection: THREE.Vector3) {
+// Share the default canvas readback for roofs and groves. Verges use
+// willReadFrequently, which can return different pixel values in Chrome.
+function readOrthophoto(world: World) {
+  const image = world.orthophoto.image as HTMLImageElement
+  const canvas = document.createElement('canvas')
+  canvas.width = image.width
+  canvas.height = image.height
+  const ctx = canvas.getContext('2d')!
+  ctx.drawImage(image, 0, 0)
+  return ctx.getImageData(0, 0, image.width, image.height)
+}
+
+function buildingsObject(world: World, photo: ImageData, sunDirection: THREE.Vector3) {
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.BufferAttribute(world.triangles, 3))
   geo.computeVertexNormals() // non-indexed: flat shading per triangle
@@ -103,7 +116,7 @@ function buildingsObject(world: World, sunDirection: THREE.Vector3) {
     for (let k = 0; k < 3; k++) colors.set([c.r, c.g, c.b], (t * 3 + k) * 3)
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  const { material, trim } = buildingMaterial(geo, world, sunDirection)
+  const { material, trim } = buildingMaterial(geo, world, photo, sunDirection)
   const obj = new THREE.Mesh(geo, material)
   obj.add(trim)
   obj.castShadow = obj.receiveShadow = true
@@ -292,9 +305,10 @@ export function buildScene(world: World) {
   const footprint = new THREE.Vector4()
   // Estimated parking on paved setbacks. Fit each rigid car to the four tyre
   // heights on the visible mesh and share the same contact shading as the coupé.
+  const central = !world.manifest.slice.name.startsWith('village-')
   const cars = [footprint]
   const contactSizes = [new THREE.Vector4(.79,1.3,.62,1.66)]
-  for (const [x, z, degrees, paint, model] of parking) {
+  for (const [x, z, degrees, paint, model] of central ? parking : []) {
     const parked = parkedCar(world.clouds, paint, world, [x, z], model)
     const { halfTrack: w, halfBase: l, width, length } = vehicleDimensions[model]
     contactSizes.push(new THREE.Vector4(w,l,width*.30,length*.39))
@@ -307,16 +321,24 @@ export function buildScene(world: World) {
     scene.add(parked)
     cars.push(new THREE.Vector4(x, z, c, s))
   }
-  const { kerbs, surface } = paintStreets(world, terrain.material, turf, cars, contactSizes)
+  const grounds = central ? churchGrounds(world.field, terrain.geometry) : null
+  const { kerbs, surface } = paintStreets(world, terrain.material, turf, cars, contactSizes, terrain.geometry)
   applySkylight(world, terrain.material, kerbs.material)
-  const posts = streetFurniture(world, mesh), details = hauptstrasseDetails(world.field)
-  const grounds = churchGrounds(world.field, terrain.geometry)
-  const buildings = buildingsObject(world, sun.userData.dir), church = churchObject(), covers = drainage(world)
-  const glow = streetLighting(world, sun.userData.dir, [terrain, kerbs, buildings, church, covers], posts, details, grounds)
-  scene.onBeforeRender = () => { glow.visible = sun.userData.dir.y < .075 }
-  scene.add(kerbs, posts, details, terrain, buildings, church, grounds)
+  const photo = readOrthophoto(world)
+  const buildings = buildingsObject(world, photo, sun.userData.dir)
   const backdrop = horizon(world)
-  scene.add(backdrop, eaves(world), groves(world, roots), covers, vines(world), glow)
+  // Hand-placed town-centre scenery must stay out of remote area loads.
+  if (grounds) {
+    const posts = streetFurniture(world, mesh), details = hauptstrasseDetails(world.field)
+    const church = churchObject(), covers = drainage(world)
+    const glow = streetLighting(world, sun.userData.dir, [terrain, kerbs, buildings, church, covers], posts, details, grounds)
+    scene.onBeforeRender = () => { glow.visible = sun.userData.dir.y < .075 }
+    scene.add(kerbs, posts, details, terrain, buildings, church, grounds)
+    scene.add(backdrop, eaves(world), groves(world, photo, roots), covers, vines(world), glow)
+  } else {
+    scene.add(kerbs, terrain, buildings, backdrop, eaves(world), groves(world, photo, roots))
+  }
+  scene.add(water(world))
   const car = carObject()
   scene.add(car)
   return { scene, roots, surface, sun, fill, backdrop, car, footprint, mesh }

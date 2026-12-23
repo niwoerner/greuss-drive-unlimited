@@ -1,3 +1,4 @@
+import { finishStyle, observedWalls, paintObserved } from './observedFinishes.ts'
 import { roofTones } from './roofTones.ts'
 import * as THREE from 'three'
 import { windowStreet } from './windowStreet.ts'
@@ -8,7 +9,7 @@ import type { World } from './scene.ts'
 
 // Only the shell is surveyed. Derive metre coordinates on it without changing
 // positions, topology or shadow geometry. All joinery and finishes are inferred.
-export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlight: THREE.Vector3) {
+export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo: ImageData, sunlight: THREE.Vector3) {
   const p = geo.getAttribute('position'), normals = geo.getAttribute('normal')
   const local = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3)
   const profile = new THREE.BufferAttribute(new Float32Array(p.count * 4), 4)
@@ -18,6 +19,8 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
   // DEBY_LOD2_433949 is the only shell over 20 m in this slice. Identify it
   // by height rather than a transient triangle index or another world download.
   const low = new Float32Array(world.manifest.buildings.count).fill(Infinity)
+  const table = observedWalls(world), roofs = new Map<number, number>()
+  for (const [id, walls] of table) for (const row of walls) if (row[9]) roofs.set(id, row[9])
   const high = new Float32Array(low.length).fill(-Infinity)
   const roofBase = new Float32Array(low.length).fill(Infinity)
   for (let i = 0; i < p.count; i++) {
@@ -26,15 +29,17 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
     low[id] = Math.min(low[id], p.getY(i))
     high[id] = Math.max(high[id], p.getY(i))
   }
-  const tones = roofTones(world), colors = geo.getAttribute('color')
+  const tones = roofTones(world, photo), colors = geo.getAttribute('color')
   const tile = new THREE.Color()
   for (let i = 0; i < walls; i += 3) {
     const id = world.ids[i / 3]
     n.fromBufferAttribute(normals, i)
     const slope = Math.hypot(n.x, n.z)
     const tone = tones[id]
-    if (tone && slope >= .12 && high[id]-low[id] <= 20) {
-      tile.fromBufferAttribute(colors,i).lerp(tone,.84)
+    const roof = roofs.get(id)
+    if ((tone || roof) && slope >= .12 && high[id]-low[id] <= 20) {
+      if (roof) tile.setHex(roof)
+      else tile.fromBufferAttribute(colors,i).lerp(tone!, .84)
       for (let j=i; j<i+3; j++) colors.setXYZ(j,tile.r,tile.g,tile.b)
     }
     for (let j = i; j < i + 3; j++) {
@@ -125,6 +130,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
   nearby.sort((a, b) => Number(!!a.street) - Number(!!b.street))
   const street = windowStreet(geo, low.length, fronts)
   const { trim, openings } = kirchplatzTrim(geo, world, nearby)
+  paintObserved(geo, world, table, [...nearby, ...fronts])
   // Filter the fine aggregate out at distance instead of sampling an aliased
   // hash in each fragment. Reuse the same noise at metre and centimetre scales.
   const samples = new Uint8Array(128 * 128)
@@ -154,9 +160,9 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
     shader.uniforms.clayNormal = { value: clayNormal }
     shader.uniforms.stucco = { value: stucco }
     shader.uniforms.stuccoNormal = { value: stuccoNormal }
-    const varyings = 'varying vec3 vWindowWorld; flat varying vec4 vProfile; flat varying vec4 vGrid; varying vec3 vSurface; varying vec4 vFacade;\n'
-    shader.vertexShader = varyings + 'attribute vec4 profile; attribute vec4 layoutGrid; attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWindowWorld = position; vProfile = profile; vGrid = layoutGrid; vSurface = surface; vFacade = facade;')
+    const varyings = 'flat varying vec4 vObserved; varying vec3 vWindowWorld; flat varying vec4 vProfile; flat varying vec4 vGrid; varying vec3 vSurface; varying vec4 vFacade;\n'
+    shader.vertexShader = varyings + 'attribute vec4 observed; attribute vec4 profile; attribute vec4 layoutGrid; attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWindowWorld = position; vObserved = observed; vProfile = profile; vGrid = layoutGrid; vSurface = surface; vFacade = facade;')
     shader.fragmentShader = varyings + finishes + shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glazing;')
@@ -284,10 +290,14 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     return ivory * lime * (.72 + .28*smoothstep(.0,1.5,splash));
   }
   float width = max(vFacade.x,.001), eave = vFacade.y;
+  float finish = vObserved.w;
+  bool documented = finish > .5;
+  bool roller = finish >= ${finishStyle.Roller}. && finish <= ${finishStyle.Partial}.;
   float style = vFacade.w < -1.5 ? vFacade.z : fract(round(vFacade.w) * 0.618034);
   float grade = uv.y - vSurface.z * (uv.x - width * 0.5);
   float plinth = 0.42 + style * 0.24;
   vec3 stone = mix(vec3(0.31,0.24,0.18), vec3(0.42,0.38,0.34), style);
+  if (vObserved.r > 0.) stone = vObserved.rgb / 255.;
   vec3 wood = style < 0.4 ? vec3(0.08,0.143,0.115) : vec3(0.21,0.109,0.074);
   vec2 block = vec2(uv.x, plinth-uv.y) / vec2(0.72,0.27);
   block.x += floor(block.y) * 0.5;
@@ -360,7 +370,15 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     vec3 pigment = accent < .17 ? vec3(.94,.656,.523) : accent < .34 ? vec3(.657,.769,.657)
                  : accent < .53 ? vec3(.988,.845,.558) : accent < .69 ? vec3(.653,.773,.875)
                  : accent < .8 ? vec3(.83,.676,.614) : vec3(.958,.935,.871);
-    vec3 render = mix(paint,pigment,.50+.32*setback);
+    vec3 render = documented ? paint : mix(paint,pigment,.50+.32*setback);
+    if (finish == ${finishStyle.Brick}.) {
+      vec2 units = uv / vec2(.255,.077);
+      units.x += .5*mod(floor(units.y),2.);
+      vec2 gap = abs(fract(units+.5)-.5)*vec2(.255,.077);
+      float mortar = 1.-smoothstep(.003,.007+max(aa.x,aa.y),min(gap.x,gap.y));
+      render *= 1.+grain(floor(units))*.28*fine;
+      render = mix(render,vec3(.44,.326,.244),mortar*fine*.74);
+    }
     wall = render * weather;
     // Flush painted corner strips or alternate sandstone blocks. Slightly
     // displaced lower shadows pick out each course without extra geometry.
@@ -391,6 +409,7 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     vec2 dist = abs(fract(course)-.5)*vec2(.43,.242);
     float gap = 1.-smoothstep(.004,.004+max(aa.x,aa.y),min(dist.x,dist.y));
     vec3 dado = mix(vec3(.146,.119,.099),vec3(.31,.295,.266),period);
+    if (vObserved.r > 0.) dado = stone;
     dado *= weather*(1.-.24*splash);
     if (accent<.6) dado *= 1.-.28*gap*fine+.076*grain(floor(course+.5)+id);
     wall = mix(dado,wall,smoothstep(-aa.y,aa.y,baseEdge));
@@ -403,7 +422,7 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     float trail = smoothstep(.10,.39,runoff+.24*wash);
     wall *= 1.-(.08+.27*trail)*exp(-1.6*max(0.,roofLine))*wear;
 
-    if (pitched && vProfile.y > 1.15 && (period < .35 || style > .74)) {
+    if (!documented && pitched && vProfile.y > 1.15 && (period < .35 || style > .74)) {
       // Narrow, partially faded timber boarding with a tucked metal apron.
       float panel = uv.x/.151;
       float tongue = smoothstep(.405,.495,abs(fract(panel)-.5))*fine;
@@ -572,7 +591,7 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   }
   if (!attic && vGrid.z > 0. && all(lessThan(abs(q),size))) discard;
   // Paired louvres with perimeter rails and a central crosspiece.
-  if (!door && !attic && style < .44 && bay > 4.*size.x+.4) {
+  if (!roller && !door && !attic && style < .44 && bay > 4.*size.x+.4) {
     vec2 leaf = vec2(abs(q.x)-1.5*size.x-.14,q.y);
     vec2 extent = vec2(.5*size.x,size.y+.08);
     float shutter = boxMask(leaf,extent,aa);
@@ -617,6 +636,8 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   float outer = 1.-smoothstep(.108,.108+max(aa.x,aa.y),rimDistance);
   float bevel = smoothstep(.06,.099,rimDistance)*fine;
   vec3 trim = mix(surround,vec3(.82,.77,.686)*weather,.28+.28*accent);
+  if (finish == ${finishStyle.Stone}.) trim = vec3(.64,.467,.298)*lime;
+  if (finish == ${finishStyle.RedStone}.) trim = vec3(.47,.185,.126)*lime;
   trim *= 1.+.09*cloud+bevel*(.1+.23*sign(q.y)*step(margin.y,margin.x));
   trim *= 1.-.29*exp(-36.*abs(rimDistance-.052))*fine;
   wall = mix(wall,trim,outer);
@@ -686,7 +707,7 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     glass += vec3(.16,.126,.08)*lampshade*visible*(1.-curtain);
     float transmission = 1.;
     // Vary the roller blind drop per opening, with no slat shimmer at distance.
-    if (style >= .44 && light > .52) {
+    if (!roller && style >= .44 && light > .52) {
       float drop = inset.y - size.y*(1.-3.8*(light-.52));
       transmission = 1.-smoothstep(-aa.y,aa.y,drop);
       vec3 blind = mix(vec3(.25,.22,.19),vec3(.49,.46,.41),period);
@@ -733,6 +754,9 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     float shadeLight = mix(.68*interior+glow*visible,.23+.095*fold,curtain)*(.7+.3*shade);
     glazing = pane*frame*(reflected + lamp * (attic ? 0. : lit)*shadeLight*transmission);
     vec3 sash = period < .28 ? wood : vec3(.62,.59,.53);
+    if (roller) sash = vec3(.82,.81,.77);
+    if (finish == ${finishStyle.DarkFrame}.) sash = vec3(.070,.073,.068);
+    if (finish == ${finishStyle.BrownFrame}.) sash = vec3(.22,.096,.052);
     // Inside edge of a deep reveal: the head shades the upper pane and the
     // centre stile casts a slim offset shadow across the glass.
     vec2 jamb = size-abs(inset);
@@ -743,6 +767,14 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
     if (!attic && period > .17) glass *= 1.-.3*exp(-28.*abs(inset.x-.048))*fine;
     sash *= 1.-.45*seal-.16*vertical-.17*sillShade;
     wall = mix(wall,mix(sash,glass,pane)*shade,frame);
+    if (roller && !attic && (finish == ${finishStyle.Roller}. || row == 0.)) {
+      float amount = finish == ${finishStyle.Closed}. ? .98 : finish == ${finishStyle.Partial}. ? .36 : .16+.22*light;
+      float drop = inset.y-size.y*(1.-2.*amount);
+      float cover = frame*smoothstep(-aa.y,aa.y,drop);
+      float slat = .85+.11*(1.-smoothstep(.008,.025,aa.y))*sin(drop*124.);
+      wall = mix(wall,vec3(.80,.78,.70)*shade*slat,cover);
+      glazing *= 1.-cover;
+    }
   }
 
   float below = -q.y-size.y;

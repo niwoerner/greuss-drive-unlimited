@@ -72,7 +72,11 @@ function assistedSteering(car: Car, input: Input, p: CarParams) {
   const limit = curvature / Math.hypot(1, curvature * speed * speed / Math.max(.1, lateral))
   const steer = car.rack * (.36 + .64 * Math.abs(car.rack))
   const target = Math.atan(wheelbase * limit * steer)
-  car.delta += clamp(target - car.delta, -step * 6, step * 6)
+  // At parking speeds, let an explicit reversal unwind the wheels faster.
+  // Leave ordinary turn-in and releasing both keys unchanged.
+  const unwind = car.delta * intent < 0 ? 2 * clamp((6 - speed) / 3, 0, 1) : 0
+  const travelLimit = (6 + unwind) * step
+  car.delta += clamp(target - car.delta, -travelLimit, travelLimit)
   car.wheelRate = 0
 }
 
@@ -111,9 +115,28 @@ function assistedStep(car: Car, input: Input, field: Heightfield, p: CarParams, 
   car.ax += (force - car.ax) * (1 - Math.exp(-step / .07))
   // Rear-axle bicycle geometry for parking. Carry progressively less body
   // sideslip at speed and settle residual contact impulses in fixed time.
+  // At parking speeds the filtered yaw and lateral velocity should slow
+  // with the wheels. Otherwise the last brake tick cancels residual slip
+  // in one step, especially when steering through centre in reverse.
+  // Preserve the collision solver's yaw kick and side slip during recovery.
+  const recovering = car.impact && car.ticks - car.impact.tick < .5 / step
+  if (!recovering && speed > 0 && speed < 6 && Math.abs(car.u) < speed) {
+    const ratio = 1 - (1 - Math.abs(car.u) / speed) * clamp((6 - speed) / 2, 0, 1)
+    car.r *= ratio
+    car.v *= ratio
+  }
   const yaw = car.u * Math.tan(car.delta) / (p.cgToFront + p.cgToRear)
-  car.r += (yaw - car.r) * (1 - Math.exp(-step / .036))
-  const lateral = car.r * p.cgToRear / (1 + (speed / 8) ** 2)
+  // At village speeds let the body follow the rack sooner, so more of a
+  // short tap is felt before release. Keep the rack travel and lock limits.
+  // Fade back to the original response near parking and highway speeds.
+  const recovery = car.impact ? clamp((car.ticks - car.impact.tick) * step * 5 - 2.5, 0, 1) : 1
+  const road = clamp((car.u - 4.9) / 2.1, 0, 1) * clamp((22 - speed) / 4, 0, 1) * recovery
+  const opposite = !recovering && car.r * car.u * input.steer < 0
+  const parking = opposite ? clamp((6 - speed) / 3, 0, 1) : 0
+  const yawTime = .036 - .014 * Math.max(parking, road)
+  car.r += (yaw - car.r) * (1 - Math.exp(-step / yawTime))
+  // A faster yaw response needs less of the low-speed lateral translation.
+  const lateral = car.r * p.cgToRear * (1 - .28 * road) / (1 + (speed / 8) ** 2)
   car.v += (lateral - car.v) * (1 - Math.exp(-step / .045))
   if (!car.u) car.v = car.r = 0
   integratePose(car, field)

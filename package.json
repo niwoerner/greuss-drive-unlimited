@@ -13,6 +13,8 @@
     "survey:test": "SURVEY_INTEGRATION=1 bun test tools/survey",
     "fetch": "bun tools/fetch.ts",
     "compile": "bun compiler/compile.ts",
+    "compile:village": "bun compiler/village.ts",
+    "check:village": "bun tools/check-village.ts",
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "eval:geo": "bun evals/geography.ts",

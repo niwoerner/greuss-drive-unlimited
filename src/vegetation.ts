@@ -24,9 +24,42 @@ const trees = [
   [-49.8, 48, 7.2, 3, 0x7f9b43, 1.38, -0.46], [66.5, 29.4, 7, 3.4, 0x6f873c]
 ]
 
+function turfGrain(random: () => number) {
+  // Short intersecting strokes at several scales, filtered by the texture mips.
+  const mat = document.createElement('canvas')
+  mat.width = mat.height = 256
+  const grass = mat.getContext('2d')!
+  grass.fillStyle = '#777'
+  grass.fillRect(0, 0, 256, 256)
+  for (let i = 0; i < 24000; i++) {
+    const x = random() * 256, y = random() * 256
+    const shade = Math.floor(20 + random() * 215)
+    grass.strokeStyle = `rgb(${shade},${shade},${shade})`
+    grass.lineWidth = 0.6 + random() * 1.2
+    grass.beginPath()
+    grass.moveTo(x, y)
+    grass.lineTo(x + random() * 8 - 4, y + random() * 8 - 4)
+    grass.stroke()
+  }
+  return grass
+}
+
+function turfTexture(mat: HTMLCanvasElement) {
+  const turf = new THREE.CanvasTexture(mat)
+  turf.wrapS = turf.wrapT = THREE.RepeatWrapping
+  turf.anisotropy = 4
+  return turf
+}
+
 export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMesh>, terrain: THREE.MeshStandardMaterial) {
   let seed = 947
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  // The detailed planting is a fixed group around Kirchplatz. meshHeight
+  // extrapolates outside the DGM, so remote worlds only need the street grain.
+  const { x0, z0, cols, rows } = field.info
+  if (x0 > -80 || x0 + cols < 128 || z0 > -72 || z0 + rows < 110) {
+    return { group: new THREE.Group(), turf: turfTexture(turfGrain(random).canvas), roots: [] }
+  }
   // Each spray grows from bottom centre. Leave transparent pockets between
   // groups of leaves. The outermost leaflets are lit more than the stem.
   const canvas = document.createElement('canvas')
@@ -515,22 +548,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     group.add(obj)
   }
 
-  // Short intersecting strokes at several scales, filtered by the texture mips.
-  const mat = document.createElement('canvas')
-  mat.width = mat.height = 256
-  const grass = mat.getContext('2d')!
-  grass.fillStyle = '#777'
-  grass.fillRect(0, 0, 256, 256)
-  for (let i = 0; i < 24000; i++) {
-    const x = random() * 256, y = random() * 256
-    const shade = Math.floor(20 + random() * 215)
-    grass.strokeStyle = `rgb(${shade},${shade},${shade})`
-    grass.lineWidth = 0.6 + random() * 1.2
-    grass.beginPath()
-    grass.moveTo(x, y)
-    grass.lineTo(x + random() * 8 - 4, y + random() * 8 - 4)
-    grass.stroke()
-  }
+  const grass = turfGrain(random)
   // The street and stone shaders read only the red grain. Store diffuse
   // occlusion in green for the square and blue for the two garden strips.
   // Each strip occupies half the texture so narrow beds still span 2–3 texels.
@@ -567,9 +585,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   }
   for (const [x,z,h] of verge) shade(x,z,.25+h,.36)
   grass.putImageData(pixels, 0, 0)
-  const turf = new THREE.CanvasTexture(mat)
-  turf.wrapS = turf.wrapT = THREE.RepeatWrapping
-  turf.anisotropy = 4
+  const turf = turfTexture(grass.canvas)
   // paintStreets supplies turf and streetXZ. Bound the sample to each tile
   // because the same texture must wrap when used as repeating grass grain.
   terrain.onBeforeCompile = shader => {
