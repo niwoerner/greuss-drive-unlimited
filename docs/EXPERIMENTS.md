@@ -548,3 +548,9 @@ In 7,950 isolated trials per control at 10–50 km/h, missed steering taps and m
 At Dorfplatz the paved bays retained grass grip and the car could climb the nearly vertical bank. Read the existing apron planes, planted beds, road masks and local mesh normals. Blend to the estimated dry paving coefficient of 0.84 inside the court. Protect the bank between ten DGM1 toe and crest pairs, only where all the steep drops are present. The collision follows terrain without implying a surveyed wall.
 
 Keep. At 18 km/h an assisted stop on the open bay fell from 1.046 m to 0.866 m. No grip changes at 683,075 road samples or in the planted beds. In 40 aisle launches, climbs over 2.8 m fell from 20 to zero. A driver can still go around the ends. Combined Metal check gave a single contact each from below, above, obliquely and against the shelter, clear reversal, and no contact along either aisle direction. 152 tests, all ten launches, drive, build and evaluation passed with eight unchanged captures and unchanged gated metrics.
+
+## 2026-12-23 · house-bases
+
+Level building bases can float above sloping terrain. Fill the space directly beneath the measured wall edge with inferred plinth material. Skip road and path buffers and the service bridge. No changes to surveyed walls, heights or collisions.
+
+Keep after inspecting the creek wall, factory, Dorfplatz and eight benchmark views. The 67 cm creek gap closed. Across ten expanded maps 633 building IDs received infill. In the central map the measured length of gaps over 10 cm fell from 2,724.5 to 199.8 m. Remaining gaps include walls next to roads and some elevated garage thresholds. One batched mesh adds 2,962 triangles in the centre and 32 in the south. Benchmark captures and gated metrics unchanged. 154 tests, ten area launches, build and drive passed. Concurrent software median 721.4 → 828.8 ms.

@@ -1,4 +1,5 @@
 import { bridgeSupport, deckY } from './world/bridge.ts'
+import { foundations } from './foundations.ts'
 import { water } from './water.ts'
 import { streetLighting } from './streetLighting.ts'
 import { streetFurniture } from './furniture.ts'
@@ -338,6 +339,8 @@ export function buildScene(world: World) {
   applySkylight(world, terrain.material, kerbs.material)
   const photo = readOrthophoto(world)
   const buildings = buildingsObject(world, photo, sun.userData.dir)
+  const bases = foundations(world, mesh)
+  if (bases) buildings.add(bases)
   const backdrop = horizon(world)
   // Hand-placed town-centre scenery must stay out of remote area loads.
   if (grounds) {
