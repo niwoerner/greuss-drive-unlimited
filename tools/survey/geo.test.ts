@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { surveyGeometry, wallRuns, type Building, type Road } from './geo.ts'
+import { photoReviewWalls, surveyGeometry, wallRuns, type Building, type Road } from './geo.ts'
 import { sightlines } from './geo-visibility.ts'
 import { gameToUtm, lonLatToUtm, utmToLonLat } from '../../src/world/coords.ts'
 import { project } from './capture-view.ts'
@@ -63,6 +63,27 @@ test('remote track fallback stays out of the game and is explicitly uncertain', 
   const core = surveyGeometry([{ ...home, inWorld: true }], [far, track])
   expect(core.facades[0].roadId).toBe(far.id)
   expect(core.facades[0].issues).toContain('distant')
+})
+
+test('Brunnengasse lane reviews preserve primaries, occlusion warnings and the road constraint', async () => {
+  const town: Building[] = await Bun.file('data/survey/buildings.json').json()
+  const roads: Road[] = await Bun.file('data/survey/roads.json').json()
+  const block = town.filter(b => b.footprint.some(([x, z]) => Math.hypot(x - 160, z - 40) < 45))
+  const before = surveyGeometry(block.map(b => ({ ...b, id: 'plain-' + b.id })), roads)
+  const after = surveyGeometry(block, roads)
+  const extra = after.facades.filter(f => photoReviewWalls.has(f.id))
+  expect(extra).toHaveLength(2)
+  expect(extra.find(f => f.id.endsWith('433941-1'))?.status).toBe('blocked')
+  expect(extra.find(f => f.id.endsWith('433932-8'))?.issues).toContain('grazing')
+  for (const f of extra) {
+    expect(f.issues).toContain('side-lane-review')
+    expect(f.street).toBe('Brunnengasse')
+    expect(f.incidenceDeg).toBeLessThanOrEqual(85)
+    const b = after.buildings.find(b => b.id === f.buildingId)!
+    const old = before.buildings.find(r => r.id === 'plain-' + b.id)!
+    expect(b.facadeIds.slice(0, -1)).toEqual(old.facadeIds.map(id => id.slice(6)))
+    expect(b.primaryFacadeId).toBe(old.primaryFacadeId?.slice(6) ?? null)
+  }
 })
 
 test('projected shadows are clipped and unioned, including narrow blockers between sample rays', () => {

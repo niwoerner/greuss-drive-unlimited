@@ -45,6 +45,14 @@ export type Facade = {
   issues: string[]
 }
 
+// Side-lane photographs confirm these recessed walls behind the street line.
+// The image position is off the compiled road network. Retain the best road
+// comparison even if it is blocked, and never let it displace a primary view.
+export const photoReviewWalls: ReadonlySet<string> = new Set([
+  'DEBY_LOD2_433941-1', // Brunnengasse 15, Mapillary 746170359385241
+  'DEBY_LOD2_433932-8', // Brunnengasse 19, Mapillary 945463679620808
+])
+
 const rad = Math.PI / 180
 const round = (n: number, precision = 3) => Number(n.toFixed(precision))
 const bearing = (angle: number) => round((angle + 360) % 360, 2) % 360
@@ -200,14 +208,14 @@ type View = {
 }
 
 function bestView(b: Building, wall: Wall, points: Position[], nearby: Block[], limit: number,
-  profile: Station[], sample?: (x: number, z: number) => number | null) {
+  profile: Station[], sample?: (x: number, z: number) => number | null, angleLimit = 65) {
   let best: View | undefined
   function evaluate(camera: Position) {
     const dx = camera.x - wall.x, dz = camera.z - wall.z
     const distance = Math.hypot(dx, dz)
     if (distance < 1.5 || distance > limit) return
     const cosine = (dx * wall.nx + dz * wall.nz) / distance
-    if (cosine < Math.cos(65 * rad)) return
+    if (cosine < Math.cos(angleLimit * rad)) return
     const framing = frame(b, wall, camera, distance, cosine, profile)
     const visible = visibility(camera, wall, nearby, b.id)
     // Prefer a broad, unobstructed view near the normal. Address agreement
@@ -301,19 +309,35 @@ export function surveyGeometry(
     const range = limit + radius
     const nearby = blocks.filter(b => b.left <= x + range && b.right >= x - range &&
       b.top <= z + range && b.bottom >= z - range)
-    const views = wallRuns(b.footprint).filter(w => w.widthM >= 1)
-      .map(w => {
-        const rings = walls?.get(b.id)
-        const profile = rings && sample
-          ? wallProfile({ ...w, widthM: round(w.widthM) }, rings, sample)
-          : [0, w.widthM].map(uM => ({ uM, terrainY: b.ground, topY: b.roof }))
-        return bestView(b, w, candidates, nearby, limit, profile, sample)
-      })
+    const runs = wallRuns(b.footprint).filter(w => w.widthM >= 1)
+    function choose(w: Wall, angle = 65, points = candidates) {
+      const rings = walls?.get(b.id)
+      const profile = rings && sample
+        ? wallProfile({ ...w, widthM: round(w.widthM) }, rings, sample)
+        : [0, w.widthM].map(uM => ({ uM, terrainY: b.ground, topY: b.roof }))
+      return bestView(b, w, points, nearby, limit, profile, sample, angle)
+    }
+    const views = runs.map(w => choose(w))
       .filter((v): v is View => !!v)
       .sort((a, b) => b.score - a.score)
     const selected = views.filter(v => v.visible > 0)
     if (!selected.length && views.length) selected.push(views[0])
     const rows = selected.map(v => facade(b, v))
+    for (const w of runs) {
+      const wallId = b.id + '-' + w.edges[0]
+      if (!photoReviewWalls.has(wallId) || rows.some(f => f.id === wallId)) continue
+      // Look through the lane mouth, even where no nine-ray target on
+      // the wall survives. (155, 43) lies in the gap between #13 and #19.
+      // Keep original road samples so interpolation cannot bypass this check.
+      const mouth = candidates
+        .filter(p => p.road.name === 'Brunnengasse' && clearRay(p, 155, 43, nearby, b.id, w))
+        .map(p => ({ ...p, prev: undefined }))
+      const review = choose(w, 85, mouth)
+      if (!review) throw new Error('No road comparison for ' + wallId)
+      const row = facade(b, review)
+      row.issues.push('side-lane-review')
+      rows.push(row)
+    }
     facades.push(...rows)
     return { ...b, street: rows[0]?.street ?? '', facadeIds: rows.map(r => r.id), primaryFacadeId: rows[0]?.id ?? null }
   })

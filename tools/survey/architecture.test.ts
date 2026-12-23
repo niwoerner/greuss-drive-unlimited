@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { roofPlane } from './architecture'
+import { roofPlane, shellProvenance } from './architecture'
 import { insideRoof, sampleRoof } from './architecture-colour'
 import { overlap, matchOsm } from './architecture-osm'
 import { photoObservation, rectify, validateOpening, validatePhotoSource, wallTransform } from './architecture-photo'
@@ -8,6 +8,14 @@ const square = [[0, 0], [4, 0], [4, 4], [0, 4]]
 const notch = [[0, 0], [4, 0], [4, 2], [2, 2], [2, 4], [0, 4]]
 const tile = (id: string, x: number, colour: number[]) => ({
   id, x, z: 0, width: 10, height: 20, rgb: new Uint8Array(Array(200).fill(colour).flat()),
+})
+
+test('shell confidence distinguishes laser heights, rule-based roofs and unknown methods', () => {
+  const source = (roof: string, method: string) => shellProvenance('1000', '1100', roof, method)
+  expect(source('1000', '2000').confidence).toBe('high')
+  expect(source('1000', '3100').confidence).toBe('low')
+  expect(source('6000', '9999').confidence).toBe('medium')
+  expect(source('6000', '9999').survey.method).toBe('9999')
 })
 
 test('roof pitch and downhill azimuth are independent of winding', () => {

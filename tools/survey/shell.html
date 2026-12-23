@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shell inspection · Greußenheim</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./dashboard.css">
+  <style>
+    header a { color: white; text-decoration: none }
+    main { grid-template-columns: minmax(0, 1fr) minmax(300px, 330px); max-width: 1540px }
+    #scene { position: relative; overflow: hidden; min-height: 440px; height: min(calc(100vh - 300px), 930px); border: 1px solid var(--line); border-radius: 9px; background: #eaece6 }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none }
+    canvas:active { cursor: grabbing }
+    #legend { position: absolute; bottom: 12px; left: 12px; pointer-events: none; background: #faf9f5ed; border-radius: 5px; font-size: 12px; padding: 8px 10px }
+    #legend b { padding-left: 8px; border-left: 4px solid #da631d; margin-right: 12px }
+    #legend b+b { border-color: #007f82 }
+    section h2 { font-size: 24px }
+    section { min-width: 0 }
+    aside { padding-top: 8px }
+    select { width: 100% }
+    #controls { margin: 12px 0; justify-content: flex-start; flex-wrap: wrap }
+    #actions { display: grid; gap: 7px; padding: 0; list-style: none }
+    #actions button { width: 100%; text-align: left; font-weight: 450 }
+    #actions strong { display: block; color: var(--accent) }
+    #actions button[aria-pressed=true] { border-color: var(--accent); background: #e1efeb }
+    p { color: var(--muted) }
+    #meta { font: 12px var(--mono); color: var(--muted) }
+    #note { margin: 10px 0 }
+    #facts { grid-template-columns: auto auto }
+    @media (max-width: 880px) {
+      main { grid-template-columns: 1fr; padding: 14px }
+      #scene { height: 53vh; min-height: 300px }
+      footer { position: static }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div><h1>Shell inspection</h1><span>Greußenheim · Survey preview</span></div></div>
+    <a id="back" href="./">← Survey</a>
+  </header>
+  <div id="error" hidden role="alert"></div>
+  <main hidden>
+    <section>
+      <p class="eyebrow" id="meta"></p>
+      <h2 id="address"></h2>
+      <div id="controls" class="row"><button id="reset">Street side</button><button id="above">Roof view</button>
+        <label><input id="show" type="checkbox" checked> Openings</label>
+        <label><input id="tint" type="checkbox" checked> Aerial roof tint</label>
+        <label><input id="outline" type="checkbox" checked> Wall outline</label>
+      </div>
+      <div id="scene"><canvas id="canvas" aria-label="Rotatable LoD2 building"></canvas>
+        <div id="legend"><b>Selected wall</b><b>Measured opening</b>Grid 1 m</div>
+      </div>
+      <p id="note">Drag to rotate, scroll to zoom. The grid marks the LoD2 base. The lower orange line follows the terrain.</p>
+    </section>
+    <aside>
+      <h2>Wall inspection</h2>
+      <select id="facade" aria-label="Select wall"></select>
+      <dl id="facts"></dl>
+      <div class="row"><a id="measure">Measure from photo</a><a id="street" target="_blank" rel="noopener noreferrer">Street View ↗</a></div>
+      <h2 id="count"></h2>
+      <p>Only openings with calibrated positions are shown. Blank areas remain unverified. Dimensions are width × height.</p>
+      <ul id="actions"></ul>
+      <p id="repair"></p>
+    </aside>
+  </main>
+  <footer>Datenquelle: Bayerische Vermessungsverwaltung · LoD2, DGM1 and DOP20 adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>
+  <script type="module" src="./shell.ts"></script>
+</body>
+</html>

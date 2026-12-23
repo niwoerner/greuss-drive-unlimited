@@ -91,7 +91,7 @@ function terrainObject(field: Heightfield, map: THREE.Texture) {
 
 // Share the default canvas readback for roofs and groves. Verges use
 // willReadFrequently, which can return different pixel values in Chrome.
-function readOrthophoto(world: World) {
+export function readOrthophoto(world: World) {
   const image = world.orthophoto.image as HTMLImageElement
   const canvas = document.createElement('canvas')
   canvas.width = image.width

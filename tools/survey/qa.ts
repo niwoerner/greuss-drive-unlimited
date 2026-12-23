@@ -76,26 +76,31 @@ export function scoreBuildings(buildings: Entry[], facades: Front[], { sample, r
     if (!views.length) flags.push('no-road-view')
     else if (views.every(v => v.status === 'blocked')) flags.push('blocked-view')
 
-    const { roofColour, observations } = b.architecture
-    // At most one observation per attribute per façade can count. An unreviewed
-    // side gets no photo credit even when the adjoining elevation is well documented.
-    let support = 0
-    for (const f of views) {
-      const weights = new Map<string, number>()
-      for (const o of observations) if (o.facadeId === f.id) {
-        const weight = { low: 0.25, medium: 0.6, high: 1 }[o.confidence]
-        weights.set(o.attribute, Math.max(weight, weights.get(o.attribute) ?? 0))
-      }
-      support += Math.min(1, [...weights.values()].reduce((s, n) => s + n, 0) / 12)
-    }
-    const quality = Math.round(25 + (groundGapM !== null && Math.abs(groundGapM) <= 1 ? 10 : 0)
-      + (!roadInsideM ? 10 : 0) + 10 * (osmCoverage ?? 0)
-      + (roofColour?.confidence === 'medium' ? 10 : roofColour ? 5 : 0)
-      + (b.architecture.osm && !flags.some(flag => flag.endsWith('-disagreement')) ? 5 : 0)
-      + 30 * support / Math.max(1, views.length))
+    const quality = evidenceQuality(b, { groundGapM, roadInsideM, osmCoverage, flags })
     scores[b.id] = { importance: visualImportance(b, views), quality, flags, groundGapM, roadInsideM, osmCoverage }
   }
   return scores
+}
+
+export function evidenceQuality(b: Entry, { groundGapM, roadInsideM, osmCoverage, flags }: Pick<SurveyQA,
+  'groundGapM' | 'roadInsideM' | 'osmCoverage' | 'flags'>) {
+  const { roofColour, observations } = b.architecture
+  // At most one observation per attribute per façade can count. An unreviewed
+  // side gets no photo credit even when the adjoining elevation is well documented.
+  let support = 0
+  for (const facadeId of b.facadeIds) {
+    const weights = new Map<string, number>()
+    for (const o of observations) if (o.facadeId === facadeId && o.source !== b.architecture.osm?.source) {
+      const weight = { low: 0.25, medium: 0.6, high: 1 }[o.confidence]
+      weights.set(o.attribute, Math.max(weight, weights.get(o.attribute) ?? 0))
+    }
+    support += Math.min(1, [...weights.values()].reduce((s, n) => s + n, 0) / 12)
+  }
+  return Math.round(25 + (groundGapM !== null && Math.abs(groundGapM) <= 1 ? 10 : 0)
+    + (!roadInsideM ? 10 : 0) + 10 * (osmCoverage ?? 0)
+    + (roofColour?.confidence === 'medium' ? 10 : roofColour ? 5 : 0)
+    + (b.architecture.osm && !flags.some(flag => flag.endsWith('-disagreement')) ? 5 : 0)
+    + 30 * support / Math.max(1, b.facadeIds.length))
 }
 
 export function qaReport(buildings: (Entry & {qa: SurveyQA})[], facades: Front[], {sample, surface, osmXml}: Context) {

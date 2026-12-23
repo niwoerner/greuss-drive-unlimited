@@ -1,0 +1,2062 @@
+{
+  "rendererRevision": "3fa89e964e69ff120633483c06d40c31e5452ef1",
+  "worldHash": "dac424a7718bae606fca489ed894e590d34cafe36cfc82a4214e332ba9093df5",
+  "description": "QA only. Nearest nominal game centre per photo measurement. Positive alongM points towards facade end, upM towards roof. Null means no comparison possible. Never infer absence or move openings automatically.",
+  "summary": {
+    "measured": 99,
+    "comparable": 91,
+    "beyond": 67,
+    "additionalConflicts": 0
+  },
+  "groups": [
+    {
+      "buildingId": "DEBY_LOD2_434011",
+      "facadeId": "DEBY_LOD2_434011-6",
+      "source": "res-map-488337742275408",
+      "address": "Kiesgasse 18",
+      "importance": 100,
+      "compatiblePairs": 3,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening below segmental brick lintel.",
+            "centerM": 10.38,
+            "heightAboveGroundM": 7.2,
+            "widthM": 0.77,
+            "heightM": 1.59,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 11,
+            "distanceM": 0.338,
+            "alongM": -0.214,
+            "upM": -0.261,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening below segmental brick lintel.",
+            "centerM": 7.68,
+            "heightAboveGroundM": 7.16,
+            "widthM": 0.9,
+            "heightM": 1.61,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 12,
+            "distanceM": 0.322,
+            "alongM": 0.113,
+            "upM": -0.301,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening below segmental brick lintel.",
+            "centerM": 4.91,
+            "heightAboveGroundM": 7.11,
+            "widthM": 0.87,
+            "heightM": 1.57,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 13,
+            "distanceM": 0.51,
+            "alongM": 0.37,
+            "upM": -0.351,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening below segmental brick lintel.",
+            "centerM": 2.27,
+            "heightAboveGroundM": 7.06,
+            "widthM": 0.99,
+            "heightM": 1.66,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 14,
+            "distanceM": 0.857,
+            "alongM": 0.757,
+            "upM": -0.401,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening below segmental brick lintel.",
+            "centerM": 7.71,
+            "heightAboveGroundM": 4.15,
+            "widthM": 0.89,
+            "heightM": 1.57,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 7,
+            "distanceM": 0.143,
+            "alongM": 0.143,
+            "upM": 0.011,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening below segmental brick lintel.",
+            "centerM": 5.04,
+            "heightAboveGroundM": 4.15,
+            "widthM": 0.86,
+            "heightM": 1.65,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 8,
+            "distanceM": 0.641,
+            "alongM": 0.5,
+            "upM": -0.401,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening below segmental brick lintel.",
+            "centerM": 2.35,
+            "heightAboveGroundM": 4.11,
+            "widthM": 0.98,
+            "heightM": 1.56,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 9,
+            "distanceM": 0.946,
+            "alongM": 0.837,
+            "upM": -0.441,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_433898",
+      "facadeId": "DEBY_LOD2_433898-1",
+      "source": "mly-main-588408399219607",
+      "address": "Hauptstraße 3",
+      "importance": 91,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 7.19,
+            "heightAboveGroundM": 4.46,
+            "widthM": 0.97,
+            "heightM": 1.74,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 1.188,
+            "alongM": -0.346,
+            "upM": 1.136,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 5.78,
+            "heightAboveGroundM": 4.47,
+            "widthM": 0.99,
+            "heightM": 1.73,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 1.152,
+            "alongM": -0.122,
+            "upM": 1.146,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 3.49,
+            "heightAboveGroundM": 4.44,
+            "widthM": 1.02,
+            "heightM": 1.77,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 1.159,
+            "alongM": 0.312,
+            "upM": 1.116,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 2.02,
+            "heightAboveGroundM": 4.45,
+            "widthM": 1.04,
+            "heightM": 1.76,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 1.223,
+            "alongM": 0.477,
+            "upM": 1.126,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 5.82,
+            "heightAboveGroundM": 7.17,
+            "widthM": 1.03,
+            "heightM": 1.28,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 1.036,
+            "alongM": 0.145,
+            "upM": 1.026,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 3.47,
+            "heightAboveGroundM": 7.27,
+            "widthM": 1.02,
+            "heightM": 1.46,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 1.128,
+            "alongM": 0.065,
+            "upM": 1.126,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_433977",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "source": "mapillary-1178710605892605",
+      "address": "Kirchplatz 5",
+      "importance": 90,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 11.04,
+            "heightAboveGroundM": 5.64,
+            "widthM": 1.69,
+            "heightM": 1.16,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 1.358,
+            "alongM": -1.25,
+            "upM": 0.531,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 6.94,
+            "heightAboveGroundM": 5.7,
+            "widthM": 1.87,
+            "heightM": 1.19,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 7,
+            "distanceM": 0.602,
+            "alongM": 0.112,
+            "upM": 0.591,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 2.13,
+            "heightAboveGroundM": 5.57,
+            "widthM": 1.64,
+            "heightM": 1.26,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 9,
+            "distanceM": 0.892,
+            "alongM": 0.764,
+            "upM": 0.461,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 10.98,
+            "heightAboveGroundM": 3.09,
+            "widthM": 1.78,
+            "heightM": 1.38,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 1.84,
+            "alongM": -1.31,
+            "upM": 1.292,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 6.69,
+            "heightAboveGroundM": 2.91,
+            "widthM": 1.96,
+            "heightM": 1.59,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 1.157,
+            "alongM": -0.138,
+            "upM": 1.149,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "garage",
+          "confidence": "low",
+          "observed": {
+            "centerM": 2.04,
+            "heightAboveGroundM": 2.03,
+            "widthM": 3.02,
+            "heightM": 3.35,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 0.726,
+            "alongM": 0.674,
+            "upM": 0.269,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434027",
+      "facadeId": "DEBY_LOD2_434027-2",
+      "source": "mly-main-613272739630037",
+      "address": "Würzburger Straße 27",
+      "importance": 87,
+      "compatiblePairs": 1,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 1.77,
+            "heightAboveGroundM": 1.56,
+            "widthM": 1.14,
+            "heightM": 1.48,
+            "uncertaintyM": 0.85
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 0.135,
+            "alongM": -0.119,
+            "upM": -0.063,
+            "beyondUncertainty": false
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_433924",
+      "facadeId": "DEBY_LOD2_433924-0",
+      "source": "mly-main-285453056544978",
+      "address": "Würzburger Straße 1",
+      "importance": 86,
+      "compatiblePairs": 2,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 7.9,
+            "heightAboveGroundM": 5.69,
+            "widthM": 0.79,
+            "heightM": 1.23,
+            "uncertaintyM": 0.75
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 0.858,
+            "alongM": -0.761,
+            "upM": 0.397,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 3.64,
+            "heightAboveGroundM": 5.67,
+            "widthM": 0.87,
+            "heightM": 1.33,
+            "uncertaintyM": 0.75
+          },
+          "nearest": {
+            "maskIndex": 6,
+            "distanceM": 0.384,
+            "alongM": -0.072,
+            "upM": 0.377,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 2.29,
+            "heightAboveGroundM": 5.67,
+            "widthM": 0.82,
+            "heightM": 1.28,
+            "uncertaintyM": 0.75
+          },
+          "nearest": {
+            "maskIndex": 7,
+            "distanceM": 1.118,
+            "alongM": 1.053,
+            "upM": 0.377,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 3.54,
+            "heightAboveGroundM": 3.03,
+            "widthM": 0.84,
+            "heightM": 1.28,
+            "uncertaintyM": 0.75
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 0.671,
+            "alongM": -0.172,
+            "upM": 0.649,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 2.22,
+            "heightAboveGroundM": 3,
+            "widthM": 0.77,
+            "heightM": 1.27,
+            "uncertaintyM": 0.75
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 1.162,
+            "alongM": 0.983,
+            "upM": 0.619,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 5.11,
+            "heightAboveGroundM": 7.95,
+            "widthM": 1.03,
+            "heightM": 0.6,
+            "uncertaintyM": 0.75
+          },
+          "nearest": {
+            "maskIndex": 8,
+            "distanceM": 2.408,
+            "alongM": -2.381,
+            "upM": 0.358,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 2.7,
+            "heightAboveGroundM": 0.93,
+            "widthM": 0.8,
+            "heightM": 0.4,
+            "uncertaintyM": 0.75
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 1.769,
+            "alongM": -1.012,
+            "upM": -1.451,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_433935",
+      "facadeId": "DEBY_LOD2_433935-3",
+      "source": "mly-main-213632800297118",
+      "address": "Würzburger Straße 15",
+      "importance": 84,
+      "compatiblePairs": 3,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 6.47,
+            "heightAboveGroundM": 4.8,
+            "widthM": 2.21,
+            "heightM": 1.36,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 0.954,
+            "alongM": 0.918,
+            "upM": 0.26,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 2.79,
+            "heightAboveGroundM": 4.67,
+            "widthM": 2.21,
+            "heightM": 1.48,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 0.414,
+            "alongM": -0.262,
+            "upM": -0.32,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 2.68,
+            "heightAboveGroundM": 1.81,
+            "widthM": 1.84,
+            "heightM": 1.35,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 0.385,
+            "alongM": -0.372,
+            "upM": 0.098,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 3.43,
+            "heightAboveGroundM": 7.52,
+            "widthM": 0.96,
+            "heightM": 1.26,
+            "uncertaintyM": 1
+          },
+          "nearest": {
+            "maskIndex": 6,
+            "distanceM": 1.394,
+            "alongM": -1.391,
+            "upM": -0.098,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434061",
+      "facadeId": "DEBY_LOD2_434061-10",
+      "source": "res-map-171338158262051",
+      "address": "Birkenfelder Straße 15",
+      "importance": 84,
+      "compatiblePairs": null,
+      "additionalConflicts": null,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Five bays in dark brown with a low transom.",
+            "centerM": 2.78,
+            "heightAboveGroundM": 5.98,
+            "widthM": 4.74,
+            "heightM": 2.79,
+            "uncertaintyM": 0.52
+          },
+          "nearest": null
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Dark brown frame.",
+            "centerM": 7.65,
+            "heightAboveGroundM": 6.26,
+            "widthM": 1.91,
+            "heightM": 1.62,
+            "uncertaintyM": 0.55
+          },
+          "nearest": null
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Dark brown frame.",
+            "centerM": 2.28,
+            "heightAboveGroundM": 3.22,
+            "widthM": 2.52,
+            "heightM": 1.68,
+            "uncertaintyM": 0.55
+          },
+          "nearest": null
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Dark brown frame.",
+            "centerM": 5.09,
+            "heightAboveGroundM": 9.2,
+            "widthM": 1.43,
+            "heightM": 1.31,
+            "uncertaintyM": 0.55
+          },
+          "nearest": null
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434013",
+      "facadeId": "DEBY_LOD2_434013-7",
+      "source": "res-map-222549126064615",
+      "address": "Hauptstraße 33",
+      "importance": 82,
+      "compatiblePairs": 1,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening with light frame.",
+            "centerM": 4.56,
+            "heightAboveGroundM": 3.24,
+            "widthM": 0.75,
+            "heightM": 0.9,
+            "uncertaintyM": 0.44
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 1.197,
+            "alongM": 0.268,
+            "upM": 1.167,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening with light frame.",
+            "centerM": 3.57,
+            "heightAboveGroundM": 3.28,
+            "widthM": 0.72,
+            "heightM": 0.92,
+            "uncertaintyM": 0.44
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 1.406,
+            "alongM": -0.722,
+            "upM": 1.207,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening with light frame.",
+            "centerM": 1.72,
+            "heightAboveGroundM": 3.3,
+            "widthM": 0.72,
+            "heightM": 0.89,
+            "uncertaintyM": 0.44
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 1.979,
+            "alongM": 0.289,
+            "upM": 1.958,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Narrow opening with light frame.",
+            "centerM": 2.86,
+            "heightAboveGroundM": 5.35,
+            "widthM": 0.7,
+            "heightM": 0.84,
+            "uncertaintyM": 0.44
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 0.35,
+            "alongM": 0.005,
+            "upM": 0.35,
+            "beyondUncertainty": false
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434059",
+      "facadeId": "DEBY_LOD2_434059-3",
+      "source": "res-map-232482588216590",
+      "address": "Birkenfelder Straße 12",
+      "importance": 75,
+      "compatiblePairs": 1,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White roller shutter. Calibration uses estimated level plinth cap anchored to left eave and terrain.",
+            "centerM": 2.54,
+            "heightAboveGroundM": 2.12,
+            "widthM": 2.21,
+            "heightM": 1.54,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 1.431,
+            "alongM": 1.029,
+            "upM": 0.995,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White roller shutter. Calibration uses estimated level plinth cap anchored to left eave and terrain.",
+            "centerM": 7.17,
+            "heightAboveGroundM": 5.04,
+            "widthM": 1.95,
+            "heightM": 1.57,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 0.481,
+            "alongM": -0.387,
+            "upM": 0.286,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White roller shutter. Calibration uses estimated level plinth cap anchored to left eave and terrain.",
+            "centerM": 2.6,
+            "heightAboveGroundM": 5.34,
+            "widthM": 2.33,
+            "heightM": 1.67,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 1.237,
+            "alongM": 1.089,
+            "upM": 0.586,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_433979",
+      "facadeId": "DEBY_LOD2_433979-17",
+      "source": "res-map-1240031873103712",
+      "address": "Wagnerstraße 1",
+      "importance": 70,
+      "compatiblePairs": 1,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Small pale-framed opening on the east gable.",
+            "centerM": 3.98,
+            "heightAboveGroundM": 9.81,
+            "widthM": 1.11,
+            "heightM": 1.21,
+            "uncertaintyM": 0.45
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 0.346,
+            "alongM": 0.062,
+            "upM": 0.34,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Small pale-framed opening on the east gable.",
+            "centerM": 2.45,
+            "heightAboveGroundM": 3.82,
+            "widthM": 1.23,
+            "heightM": 1.69,
+            "uncertaintyM": 0.45
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 1.277,
+            "alongM": 0.49,
+            "upM": 1.179,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434104",
+      "facadeId": "DEBY_LOD2_434104-8",
+      "source": "res-map-397364281262601",
+      "address": "Bergstraße 1",
+      "importance": 70,
+      "compatiblePairs": 6,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 11.92,
+            "heightAboveGroundM": 6.8,
+            "widthM": 0.86,
+            "heightM": 1.5,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 10,
+            "distanceM": 0.667,
+            "alongM": -0.667,
+            "upM": -0.023,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 10.44,
+            "heightAboveGroundM": 6.82,
+            "widthM": 0.82,
+            "heightM": 1.53,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 11,
+            "distanceM": 0.65,
+            "alongM": 0.65,
+            "upM": -0.003,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 7.94,
+            "heightAboveGroundM": 6.89,
+            "widthM": 0.92,
+            "heightM": 1.55,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 12,
+            "distanceM": 0.949,
+            "alongM": 0.947,
+            "upM": 0.067,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 6.85,
+            "heightAboveGroundM": 6.88,
+            "widthM": 0.87,
+            "heightM": 1.52,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 12,
+            "distanceM": 0.154,
+            "alongM": -0.143,
+            "upM": 0.057,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 4.56,
+            "heightAboveGroundM": 6.94,
+            "widthM": 0.95,
+            "heightM": 1.53,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 13,
+            "distanceM": 0.382,
+            "alongM": 0.364,
+            "upM": 0.117,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 2.23,
+            "heightAboveGroundM": 6.97,
+            "widthM": 0.95,
+            "heightM": 1.6,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 14,
+            "distanceM": 0.844,
+            "alongM": 0.831,
+            "upM": 0.147,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 10.38,
+            "heightAboveGroundM": 3.83,
+            "widthM": 0.95,
+            "heightM": 1.57,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 6,
+            "distanceM": 0.664,
+            "alongM": 0.59,
+            "upM": -0.305,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 7.99,
+            "heightAboveGroundM": 3.87,
+            "widthM": 0.89,
+            "heightM": 1.59,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 7,
+            "distanceM": 1.032,
+            "alongM": 0.997,
+            "upM": -0.265,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 6.91,
+            "heightAboveGroundM": 3.89,
+            "widthM": 0.93,
+            "heightM": 1.54,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 7,
+            "distanceM": 0.259,
+            "alongM": -0.083,
+            "upM": -0.245,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 4.55,
+            "heightAboveGroundM": 3.92,
+            "widthM": 0.96,
+            "heightM": 1.58,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 8,
+            "distanceM": 0.414,
+            "alongM": 0.354,
+            "upM": -0.215,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Tall window with rose reveal. West base control estimated along visible grade behind planting.",
+            "centerM": 2.21,
+            "heightAboveGroundM": 3.96,
+            "widthM": 0.85,
+            "heightM": 1.62,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 9,
+            "distanceM": 0.83,
+            "alongM": 0.811,
+            "upM": -0.175,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Small basement opening with rose reveal. West base control estimated along visible grade.",
+            "centerM": 7.37,
+            "heightAboveGroundM": 1.48,
+            "widthM": 0.86,
+            "heightM": 0.38,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 0.379,
+            "alongM": 0.377,
+            "upM": 0.034,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Small basement opening with rose reveal. West base control estimated along visible grade.",
+            "centerM": 4.56,
+            "heightAboveGroundM": 1.5,
+            "widthM": 0.88,
+            "heightM": 0.39,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 0.368,
+            "alongM": 0.364,
+            "upM": 0.054,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Small basement opening with rose reveal. West base control estimated along visible grade.",
+            "centerM": 2.23,
+            "heightAboveGroundM": 1.53,
+            "widthM": 0.83,
+            "heightM": 0.4,
+            "uncertaintyM": 0.48
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 0.835,
+            "alongM": 0.831,
+            "upM": 0.084,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_433949",
+      "facadeId": "DEBY_LOD2_433949-22",
+      "source": "commons-2015-k4-002",
+      "address": "Kirchplatz 4",
+      "importance": 65,
+      "compatiblePairs": null,
+      "additionalConflicts": null,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 8.55,
+            "heightAboveGroundM": 6.58,
+            "widthM": 2.03,
+            "heightM": 4.72,
+            "uncertaintyM": 0.6
+          },
+          "nearest": null
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 3.9,
+            "heightAboveGroundM": 6.68,
+            "widthM": 1.88,
+            "heightM": 4.62,
+            "uncertaintyM": 0.6
+          },
+          "nearest": null
+        },
+        {
+          "attribute": "niche",
+          "confidence": "low",
+          "observed": {
+            "shape": "arched",
+            "centerM": 6.22,
+            "heightAboveGroundM": 7.61,
+            "widthM": 1.6,
+            "heightM": 2.36,
+            "uncertaintyM": 0.6
+          },
+          "nearest": null
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "circular",
+            "centerM": 6.27,
+            "heightAboveGroundM": 11.44,
+            "widthM": 2.03,
+            "heightM": 2.13,
+            "uncertaintyM": 0.6
+          },
+          "nearest": null
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_433995",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "source": "mapillary-219599239739045",
+      "address": "Kirchplatz 3",
+      "importance": 64,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 8.73,
+            "heightAboveGroundM": 4.83,
+            "widthM": 0.78,
+            "heightM": 3.92,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 1.572,
+            "alongM": 0.807,
+            "upM": -1.349,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 7.56,
+            "heightAboveGroundM": 4.9,
+            "widthM": 0.88,
+            "heightM": 4.04,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 1.33,
+            "alongM": -0.363,
+            "upM": -1.279,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 6.39,
+            "heightAboveGroundM": 4.95,
+            "widthM": 0.83,
+            "heightM": 4.14,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 1.965,
+            "alongM": -1.533,
+            "upM": -1.229,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 5.22,
+            "heightAboveGroundM": 5.03,
+            "widthM": 0.9,
+            "heightM": 4.25,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 1.24,
+            "alongM": 0.466,
+            "upM": -1.149,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 3.98,
+            "heightAboveGroundM": 5.08,
+            "widthM": 0.93,
+            "heightM": 4.39,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 1.344,
+            "alongM": -0.774,
+            "upM": -1.099,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 2.67,
+            "heightAboveGroundM": 5.12,
+            "widthM": 1.02,
+            "heightM": 4.4,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 1.516,
+            "alongM": 1.085,
+            "upM": -1.059,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 1.17,
+            "heightAboveGroundM": 5.17,
+            "widthM": 1.04,
+            "heightM": 4.52,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 1.091,
+            "alongM": -0.415,
+            "upM": -1.009,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434058",
+      "facadeId": "DEBY_LOD2_434058-3",
+      "source": "res-map-232482588216590",
+      "address": "Birkenfelder Straße 10",
+      "importance": 56,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Ochre roller shutter with pale surround.",
+            "centerM": 1.67,
+            "heightAboveGroundM": 3.9,
+            "widthM": 0.81,
+            "heightM": 1.16,
+            "uncertaintyM": 0.38
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 1.613,
+            "alongM": 0.088,
+            "upM": 1.611,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_428503",
+      "facadeId": "DEBY_LOD2_428503-2",
+      "source": "mly-main-340992344340835",
+      "address": "Hauptstraße 41a",
+      "importance": 53,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 11.38,
+            "heightAboveGroundM": 6.65,
+            "widthM": 1.34,
+            "heightM": 1.67,
+            "uncertaintyM": 1.2
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 1.862,
+            "alongM": -1.081,
+            "upM": 1.516,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 8.01,
+            "heightAboveGroundM": 6.68,
+            "widthM": 1.26,
+            "heightM": 1.71,
+            "uncertaintyM": 1.2
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 1.784,
+            "alongM": -0.891,
+            "upM": 1.546,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 4.39,
+            "heightAboveGroundM": 6.71,
+            "widthM": 1.28,
+            "heightM": 1.49,
+            "uncertaintyM": 1.2
+          },
+          "nearest": {
+            "maskIndex": 6,
+            "distanceM": 1.841,
+            "alongM": -0.951,
+            "upM": 1.576,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 11.33,
+            "heightAboveGroundM": 3.33,
+            "widthM": 1.22,
+            "heightM": 1.58,
+            "uncertaintyM": 1.2
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 1.956,
+            "alongM": -1.131,
+            "upM": 1.596,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 7.94,
+            "heightAboveGroundM": 3.38,
+            "widthM": 1.31,
+            "heightM": 1.56,
+            "uncertaintyM": 1.2
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 1.906,
+            "alongM": -0.961,
+            "upM": 1.646,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 4.38,
+            "heightAboveGroundM": 3.38,
+            "widthM": 1.33,
+            "heightM": 1.47,
+            "uncertaintyM": 1.2
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 1.906,
+            "alongM": -0.961,
+            "upM": 1.646,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434546",
+      "facadeId": "DEBY_LOD2_434546-3",
+      "source": "res-map-313636247035526",
+      "address": null,
+      "importance": 51,
+      "compatiblePairs": 1,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "garage",
+          "confidence": "low",
+          "observed": {
+            "style": "Light horizontal panels with two upper rows of glazing.",
+            "centerM": 2.52,
+            "heightAboveGroundM": 1.48,
+            "widthM": 2.54,
+            "heightM": 2.66,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 0.164,
+            "alongM": 0.143,
+            "upM": -0.081,
+            "beyondUncertainty": false
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434056",
+      "facadeId": "DEBY_LOD2_434056-5",
+      "source": "mapillary-786906075552110",
+      "address": "Birkenfelder Straße 16",
+      "importance": 50,
+      "compatiblePairs": 2,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 1.44,
+            "heightAboveGroundM": 4.96,
+            "widthM": 0.94,
+            "heightM": 1.26,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 0.396,
+            "alongM": -0.203,
+            "upM": 0.34,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "centerM": 1.55,
+            "heightAboveGroundM": 1.54,
+            "widthM": 2.47,
+            "heightM": 2.04,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 0.193,
+            "alongM": -0.093,
+            "upM": -0.169,
+            "beyondUncertainty": false
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_21551170",
+      "facadeId": "DEBY_LOD2_21551170-3",
+      "source": "res-map-485451386047247",
+      "address": "Franz-Fleischer-Straße 12",
+      "importance": 47,
+      "compatiblePairs": 1,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White-framed opening. West base control estimated behind the terrace edge.",
+            "centerM": 8.63,
+            "heightAboveGroundM": 3.94,
+            "widthM": 0.86,
+            "heightM": 2.28,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 0.964,
+            "alongM": 0.333,
+            "upM": -0.905,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White-framed opening. West base control estimated behind the terrace edge.",
+            "centerM": 5.86,
+            "heightAboveGroundM": 3.96,
+            "widthM": 0.82,
+            "heightM": 2.13,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 1.249,
+            "alongM": 0.882,
+            "upM": -0.885,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White-framed opening. West base control estimated behind the terrace edge.",
+            "centerM": 4.4,
+            "heightAboveGroundM": 4.04,
+            "widthM": 0.93,
+            "heightM": 2.2,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 0.991,
+            "alongM": -0.578,
+            "upM": -0.805,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White-framed opening. West base control estimated behind the terrace edge.",
+            "centerM": 1.65,
+            "heightAboveGroundM": 4.4,
+            "widthM": 1.25,
+            "heightM": 1.5,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 0.445,
+            "alongM": -0.009,
+            "upM": -0.445,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White-framed opening measured to visible glazing edges. West base control estimated behind terrace.",
+            "centerM": 8.69,
+            "heightAboveGroundM": 1.14,
+            "widthM": 0.67,
+            "heightM": 1.82,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 0.59,
+            "alongM": 0.393,
+            "upM": -0.44,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White-framed opening measured to visible glazing edges. West base control estimated behind terrace.",
+            "centerM": 5.91,
+            "heightAboveGroundM": 1.18,
+            "widthM": 0.59,
+            "heightM": 1.91,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 1.014,
+            "alongM": 0.932,
+            "upM": -0.4,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White-framed opening measured to visible glazing edges. West base control estimated behind terrace.",
+            "centerM": 4.49,
+            "heightAboveGroundM": 1.17,
+            "widthM": 0.6,
+            "heightM": 1.9,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 0.637,
+            "alongM": -0.488,
+            "upM": -0.41,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "White-framed opening. West base control estimated behind the terrace edge.",
+            "centerM": 1.65,
+            "heightAboveGroundM": 1.58,
+            "widthM": 1.32,
+            "heightM": 1.22,
+            "uncertaintyM": 0.5
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 0.654,
+            "alongM": -0.009,
+            "upM": 0.654,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_433959",
+      "facadeId": "DEBY_LOD2_433959-0",
+      "source": "mly-main-796007657710224",
+      "address": "Brunnengasse 7",
+      "importance": 43,
+      "compatiblePairs": 2,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 7.24,
+            "heightAboveGroundM": 3.57,
+            "widthM": 1.13,
+            "heightM": 1.29,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 3,
+            "distanceM": 1.108,
+            "alongM": -0.127,
+            "upM": -1.101,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 4.64,
+            "heightAboveGroundM": 3.69,
+            "widthM": 1.15,
+            "heightM": 1.32,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 4,
+            "distanceM": 1.005,
+            "alongM": 0.22,
+            "upM": -0.981,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 1.81,
+            "heightAboveGroundM": 3.75,
+            "widthM": 1.19,
+            "heightM": 1.3,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 5,
+            "distanceM": 0.981,
+            "alongM": 0.337,
+            "upM": -0.921,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 6.03,
+            "heightAboveGroundM": 6.14,
+            "widthM": 0.99,
+            "heightM": 1.35,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 6,
+            "distanceM": 1.851,
+            "alongM": 1.607,
+            "upM": -0.919,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 3.05,
+            "heightAboveGroundM": 6.33,
+            "widthM": 1.09,
+            "heightM": 1.23,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 6,
+            "distanceM": 1.555,
+            "alongM": -1.373,
+            "upM": -0.729,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 4.61,
+            "heightAboveGroundM": 8.39,
+            "widthM": 0.72,
+            "heightM": 0.79,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 6,
+            "distanceM": 1.344,
+            "alongM": 0.187,
+            "upM": 1.331,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 7.3,
+            "heightAboveGroundM": 1.09,
+            "widthM": 0.96,
+            "heightM": 0.48,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 0.546,
+            "alongM": -0.067,
+            "upM": -0.542,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 4.71,
+            "heightAboveGroundM": 1.04,
+            "widthM": 1.01,
+            "heightM": 0.58,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 1,
+            "distanceM": 0.303,
+            "alongM": 0.29,
+            "upM": 0.088,
+            "beyondUncertainty": false
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "shape": "rectangular",
+            "centerM": 1.85,
+            "heightAboveGroundM": 0.98,
+            "widthM": 1,
+            "heightM": 0.47,
+            "uncertaintyM": 0.65
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 0.753,
+            "alongM": 0.377,
+            "upM": -0.652,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434083",
+      "facadeId": "DEBY_LOD2_434083-2",
+      "source": "res-map-175256461088218",
+      "address": "Franz-Fleischer-Straße 10",
+      "importance": 41,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Four-light wood frame with low transom. Ground controls estimated behind shrubs.",
+            "centerM": 3.29,
+            "heightAboveGroundM": 4.41,
+            "widthM": 2.78,
+            "heightM": 1.79,
+            "uncertaintyM": 0.45
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 1.49,
+            "alongM": -1.488,
+            "upM": 0.074,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    },
+    {
+      "buildingId": "DEBY_LOD2_434075",
+      "facadeId": "DEBY_LOD2_434075-9",
+      "source": "res-map-525049308522196",
+      "address": "Franz-Fleischer-Straße 7",
+      "importance": 29,
+      "compatiblePairs": 0,
+      "additionalConflicts": 0,
+      "measurements": [
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Broad dark-framed opening. Return and grade controls partly concealed by planting.",
+            "centerM": 5.36,
+            "heightAboveGroundM": 4.48,
+            "widthM": 1.92,
+            "heightM": 1.9,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 0,
+            "distanceM": 1.459,
+            "alongM": -0.96,
+            "upM": 1.099,
+            "beyondUncertainty": true
+          }
+        },
+        {
+          "attribute": "window",
+          "confidence": "low",
+          "observed": {
+            "style": "Broad dark-framed opening. Return and grade controls partly concealed by planting.",
+            "centerM": 1.1,
+            "heightAboveGroundM": 4.66,
+            "widthM": 2.06,
+            "heightM": 1.7,
+            "uncertaintyM": 0.55
+          },
+          "nearest": {
+            "maskIndex": 2,
+            "distanceM": 0.558,
+            "alongM": -0.164,
+            "upM": 0.533,
+            "beyondUncertainty": true
+          }
+        }
+      ]
+    }
+  ]
+}

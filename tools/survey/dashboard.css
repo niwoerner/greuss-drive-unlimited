@@ -42,6 +42,7 @@ main {
 aside { min-width: 0; display: flex; flex-direction: column; gap: 12px }
 .pair, .compare, .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 #map { height: clamp(360px, 46vh, 500px); border: 1px solid var(--line); border-radius: 9px; overflow: hidden }
+#missingPhotos { align-self: flex-start; font-size: 13px; font-weight: 550; text-underline-offset: 3px }
 #queue { max-height: 308px; overflow: auto; border-top: 1px solid var(--line) }
 #queue button {
   display: grid; text-align: left; width: 100%; background: transparent; padding: 10px 12px;
@@ -62,7 +63,7 @@ h3 { font-size: 15px; letter-spacing: -.25px }
 .step { gap: 9px }
 .step button { font-size: 18px; padding: 4px 10px }
 #actions { gap: 8px; margin: 18px 0 14px }
-#actions select { flex: 1; height: 39px }
+#actions select { flex: 1; min-width: 0; height: 39px }
 #streetView { white-space: nowrap; border-color: var(--accent); background: var(--accent); color: white; text-decoration: none }
 #streetView:hover { background: #0c5046 }
 .compare { gap: 14px }
@@ -122,7 +123,10 @@ footer {
   .compare, .split { grid-template-columns: 1fr }
   #detail > .row { align-items: flex-start; flex-direction: column }
   #actions select { flex: none; width: 100% }
-  #actions a { width: 100%; text-align: center }
+  #detail #actions { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center }
+  #actions select { grid-column: 1 / -1 }
+  #actions a { text-align: center }
+  #actions #streetView { white-space: normal }
   #map { height: 300px }
   .metrics { display: grid; grid-template-columns: repeat(3, 1fr) }
   #totals span { font-size: 9px }
@@ -131,7 +135,16 @@ footer {
 #totals button { background: transparent; padding: 0; color: inherit; text-align: left; border: 0 }
 #totals button span { text-decoration: underline; text-underline-offset: 3px }
 #totals button:hover span { color: white }
-#annotate { font-weight: 600; font-size: 13px; padding: 8px; text-underline-offset: 3px }
+#discrepancies { margin-top: 20px; padding: 14px; border-radius: 8px; background: #e8efeb; overflow-wrap: anywhere }
+#discrepancies .split { margin-top: 8px; font-size: 13px }
+#discrepancies article { border-top: 1px solid #c5d5cd; padding-top: 10px; margin-top: 10px }
+#discrepancies small { font-size: 12px; color: var(--muted) }
+#discrepancies h3 { margin-bottom: 4px }
+#discrepancies b { display: block }
+#openingCount::before, #maskCount::before { content: ''; display: inline-block; border: 2px solid #17867d; background: #58ffdc; margin-right: 4px; width: 7px; height: 7px }
+#maskCount::before { border: 2px dashed #5d2646; background: #ffacd9 }
+figcaption { flex-wrap: wrap }
+#annotate, #shell { font-weight: 600; font-size: 13px; padding: 8px; text-underline-offset: 3px }
 #evidence { overflow-wrap: anywhere }
 #candidates { width: min(96vw, 1550px); max-width: 100%; max-height: 92vh; border: 0; border-radius: 12px; color: var(--ink); background: var(--paper); padding: 0 18px 22px }
 #candidates::backdrop { background: #12282bcc }

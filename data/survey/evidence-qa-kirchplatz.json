@@ -1,0 +1,1006 @@
+{
+  "sources": {
+    "mapillary-916905852481362": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=916905852481362"
+    },
+    "mapillary-1363076907406661": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=1363076907406661"
+    },
+    "mapillary-314314830198646": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=314314830198646"
+    },
+    "mapillary-948640995962642": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=948640995962642"
+    },
+    "mapillary-1176970569430723": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=1176970569430723"
+    },
+    "mapillary-219599239739045": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=219599239739045"
+    },
+    "mapillary-2978856999101013": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=2978856999101013"
+    },
+    "mapillary-1178710605892605": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=1178710605892605"
+    },
+    "mapillary-153874410049626": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=153874410049626"
+    },
+    "mapillary-222837862982830": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=222837862982830"
+    },
+    "mapillary-972236643543361": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=972236643543361"
+    }
+  },
+  "observations": [
+    {
+      "source": "mapillary-916905852481362",
+      "facadeId": "DEBY_LOD2_8141517-3",
+      "attribute": "facadeColour",
+      "value": "Salmon pink gable with off-white rectangular window bands and a stone-grey plinth.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-916905852481362",
+      "facadeId": "DEBY_LOD2_8141517-3",
+      "attribute": "windowLayout",
+      "value": "Two vertically aligned pairs of windows above two small openings in the stone base. A narrow central arched recess separates the upper windows.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-916905852481362",
+      "facadeId": "DEBY_LOD2_8141517-3",
+      "attribute": "finish",
+      "value": "Horizontal rows of small, pale rectangular masonry blocks at the base.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-916905852481362",
+      "facadeId": "DEBY_LOD2_8141517-3",
+      "attribute": "gutters",
+      "value": "Dark rainwater pipe at the left corner when facing the gable.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1363076907406661",
+      "facadeId": "DEBY_LOD2_8141517-3",
+      "attribute": "gable",
+      "value": "Small single window high in the apex above the two lower pairs.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-314314830198646",
+      "facadeId": "DEBY_LOD2_8141517-3",
+      "attribute": "shutters",
+      "value": "Light roller shutter guides above the lower pair, with slats visible just below the heads.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-916905852481362",
+      "facadeId": "DEBY_LOD2_8141517-5",
+      "attribute": "doors",
+      "value": "Raised entrance reached by straight exterior steps, with a projecting translucent canopy on a dark metal frame.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-916905852481362",
+      "facadeId": "DEBY_LOD2_8141517-5",
+      "attribute": "windowLayout",
+      "value": "A narrow vertical window between the entrance and the street corner.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-948640995962642",
+      "facadeId": "DEBY_LOD2_433996-5",
+      "attribute": "facadeColour",
+      "value": "Pale cream-yellow rendered wall with muted reddish brown trim.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-948640995962642",
+      "facadeId": "DEBY_LOD2_433996-5",
+      "attribute": "finish",
+      "value": "High exposed foundation of light irregular stone courses. A narrow smooth horizontal band separates it from the render.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-948640995962642",
+      "facadeId": "DEBY_LOD2_433996-5",
+      "attribute": "windowLayout",
+      "value": "Small recessed basement openings below the main window row, with the uphill end partly obscured by a tree.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-948640995962642",
+      "facadeId": "DEBY_LOD2_433996-5",
+      "attribute": "trim",
+      "value": "Thick pink-brown rectangular surrounds and projecting sills.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1176970569430723",
+      "facadeId": "DEBY_LOD2_433996-5",
+      "attribute": "windowLayout",
+      "value": "Two main rows. Each has two widely spaced rectangular windows at the west end and a closer pair nearer the centre. Trees obscure the eastern edge.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1176970569430723",
+      "facadeId": "DEBY_LOD2_433996-5",
+      "attribute": "fences",
+      "value": "Curved pale metal railing above the rough stone retaining wall at the western end.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "facadeColour",
+      "value": "Pale off-white gable over a darker grey base.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "windowLayout",
+      "value": "Seven closely spaced tall narrow openings across the lower row, three centred above, one small dark opening in the apex.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "shutters",
+      "value": "Dark external horizontal slats shade the seven lower and three upper openings.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "garden",
+      "value": "Slender conifers and a low planted bed stand in front of this gable.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-2978856999101013",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "trim",
+      "value": "Slim light wall strips between openings. Shallow grey rectangular boxes cap the slatted blinds.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "facadeColour",
+      "value": "Salmon-pink rendered street front over a narrow light stone base.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "windowLayout",
+      "value": "Three paired windows above two paired ground-floor windows and a garage at the right.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "trim",
+      "value": "Dark window frames, light sills and a small recessed figure between the two rightmost upper windows.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "roofMaterial",
+      "value": "Dark grey overlapping tiles visible below the dormer.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "roofFeatures",
+      "value": "Box dormer with pale metal cheeks and dark twin glazing. Roof window and dish on the right, dark panel array on the left.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "gutters",
+      "value": "Metal gutter beneath the eave and a vertical pipe at the right edge.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "garden",
+      "value": "A narrow planted strip below the two lower windows includes rounded bushes.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-153874410049626",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "garageDoors",
+      "value": "Grey sectional garage door at the east end with two glazed rows across the top and an inset pedestrian door.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-222837862982830",
+      "facadeId": "DEBY_LOD2_106759670-2",
+      "attribute": "facadeColour",
+      "value": "Light cool grey with a darker grey base and a dark horizontal cap.",
+      "confidence": "low"
+    },
+    {
+      "source": "mapillary-222837862982830",
+      "facadeId": "DEBY_LOD2_106759670-2",
+      "attribute": "finish",
+      "value": "Vertically seamed metal panel above the rendered front, sloping down toward the courtyard gate.",
+      "confidence": "low"
+    },
+    {
+      "source": "mapillary-972236643543361",
+      "facadeId": "DEBY_LOD2_433976-10",
+      "attribute": "facadeColour",
+      "value": "Light lemon yellow gable with pale window frames.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-972236643543361",
+      "facadeId": "DEBY_LOD2_433976-10",
+      "attribute": "windowLayout",
+      "value": "Three pairs of slim rectangular windows on the upper main floor with a centred pair above. Lower windows partially hidden by the courtyard wall.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-972236643543361",
+      "facadeId": "DEBY_LOD2_433976-10",
+      "attribute": "fences",
+      "value": "Low dark lattice fence at the foot of the gable. Grey courtyard wall to the west with a dark pedestrian gate beside a large geometric double gate.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-972236643543361",
+      "facadeId": "DEBY_LOD2_433976-10",
+      "attribute": "gutters",
+      "value": "Light metallic downpipe at the west corner.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-972236643543361",
+      "facadeId": "DEBY_LOD2_433976-10",
+      "attribute": "trim",
+      "value": "Light projecting sills below the individual windows.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-153874410049626",
+      "facadeId": "DEBY_LOD2_433976-10",
+      "attribute": "chimneys",
+      "value": "Tall rectangular grey-clad stack rises from the western roof plane.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-153874410049626",
+      "facadeId": "DEBY_LOD2_433976-10",
+      "attribute": "roofFeatures",
+      "value": "A small roof window sits downslope of the stack.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-153874410049626",
+      "facadeId": "DEBY_LOD2_433976-10",
+      "attribute": "roofMaterial",
+      "value": "Red tile courses on the west-facing roof plane.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          716,
+          81,
+          13.655,
+          6.84
+        ],
+        [
+          1193,
+          166,
+          0,
+          6.783
+        ],
+        [
+          1194,
+          412,
+          0,
+          -0.083
+        ],
+        [
+          723,
+          393,
+          13.655,
+          0.257
+        ]
+      ],
+      "corners": [
+        [
+          795,
+          127
+        ],
+        [
+          864,
+          134
+        ],
+        [
+          864,
+          184
+        ],
+        [
+          796,
+          176
+        ]
+      ],
+      "uncertaintyM": 0.55
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          716,
+          81,
+          13.655,
+          6.84
+        ],
+        [
+          1193,
+          166,
+          0,
+          6.783
+        ],
+        [
+          1194,
+          412,
+          0,
+          -0.083
+        ],
+        [
+          723,
+          393,
+          13.655,
+          0.257
+        ]
+      ],
+      "corners": [
+        [
+          951,
+          146
+        ],
+        [
+          1015,
+          155
+        ],
+        [
+          1016,
+          203
+        ],
+        [
+          952,
+          192
+        ]
+      ],
+      "uncertaintyM": 0.55
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          716,
+          81,
+          13.655,
+          6.84
+        ],
+        [
+          1193,
+          166,
+          0,
+          6.783
+        ],
+        [
+          1194,
+          412,
+          0,
+          -0.083
+        ],
+        [
+          723,
+          393,
+          13.655,
+          0.257
+        ]
+      ],
+      "corners": [
+        [
+          1111,
+          174
+        ],
+        [
+          1154,
+          183
+        ],
+        [
+          1158,
+          228
+        ],
+        [
+          1112,
+          219
+        ]
+      ],
+      "uncertaintyM": 0.55
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          716,
+          81,
+          13.655,
+          6.84
+        ],
+        [
+          1193,
+          166,
+          0,
+          6.783
+        ],
+        [
+          1194,
+          412,
+          0,
+          -0.083
+        ],
+        [
+          723,
+          393,
+          13.655,
+          0.257
+        ]
+      ],
+      "corners": [
+        [
+          798,
+          238
+        ],
+        [
+          870,
+          242
+        ],
+        [
+          870,
+          302
+        ],
+        [
+          799,
+          297
+        ]
+      ],
+      "uncertaintyM": 0.55
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          716,
+          81,
+          13.655,
+          6.84
+        ],
+        [
+          1193,
+          166,
+          0,
+          6.783
+        ],
+        [
+          1194,
+          412,
+          0,
+          -0.083
+        ],
+        [
+          723,
+          393,
+          13.655,
+          0.257
+        ]
+      ],
+      "corners": [
+        [
+          960,
+          254
+        ],
+        [
+          1026,
+          262
+        ],
+        [
+          1027,
+          324
+        ],
+        [
+          961,
+          313
+        ]
+      ],
+      "uncertaintyM": 0.55
+    },
+    {
+      "source": "mapillary-1178710605892605",
+      "facadeId": "DEBY_LOD2_433977-16",
+      "attribute": "garage",
+      "confidence": "low",
+      "controls": [
+        [
+          716,
+          81,
+          13.655,
+          6.84
+        ],
+        [
+          1193,
+          166,
+          0,
+          6.783
+        ],
+        [
+          1194,
+          412,
+          0,
+          -0.083
+        ],
+        [
+          723,
+          393,
+          13.655,
+          0.257
+        ]
+      ],
+      "corners": [
+        [
+          1094,
+          267
+        ],
+        [
+          1179,
+          281
+        ],
+        [
+          1180,
+          396
+        ],
+        [
+          1098,
+          389
+        ]
+      ],
+      "uncertaintyM": 0.55
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          373,
+          202,
+          9.509,
+          7.822
+        ],
+        [
+          628,
+          186,
+          0,
+          8.159
+        ],
+        [
+          628,
+          335,
+          0,
+          1.978
+        ],
+        [
+          373,
+          370,
+          9.509,
+          0.523
+        ]
+      ],
+      "corners": [
+        [
+          383,
+          227
+        ],
+        [
+          403,
+          225
+        ],
+        [
+          403,
+          315
+        ],
+        [
+          383,
+          316
+        ]
+      ],
+      "uncertaintyM": 0.65
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          373,
+          202,
+          9.509,
+          7.822
+        ],
+        [
+          628,
+          186,
+          0,
+          8.159
+        ],
+        [
+          628,
+          335,
+          0,
+          1.978
+        ],
+        [
+          373,
+          370,
+          9.509,
+          0.523
+        ]
+      ],
+      "corners": [
+        [
+          412,
+          224
+        ],
+        [
+          435,
+          221
+        ],
+        [
+          435,
+          315
+        ],
+        [
+          412,
+          315
+        ]
+      ],
+      "uncertaintyM": 0.65
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          373,
+          202,
+          9.509,
+          7.822
+        ],
+        [
+          628,
+          186,
+          0,
+          8.159
+        ],
+        [
+          628,
+          335,
+          0,
+          1.978
+        ],
+        [
+          373,
+          370,
+          9.509,
+          0.523
+        ]
+      ],
+      "corners": [
+        [
+          443,
+          220
+        ],
+        [
+          465,
+          218
+        ],
+        [
+          465,
+          315
+        ],
+        [
+          443,
+          315
+        ]
+      ],
+      "uncertaintyM": 0.65
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          373,
+          202,
+          9.509,
+          7.822
+        ],
+        [
+          628,
+          186,
+          0,
+          8.159
+        ],
+        [
+          628,
+          335,
+          0,
+          1.978
+        ],
+        [
+          373,
+          370,
+          9.509,
+          0.523
+        ]
+      ],
+      "corners": [
+        [
+          473,
+          216
+        ],
+        [
+          497,
+          214
+        ],
+        [
+          497,
+          314
+        ],
+        [
+          473,
+          314
+        ]
+      ],
+      "uncertaintyM": 0.65
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          373,
+          202,
+          9.509,
+          7.822
+        ],
+        [
+          628,
+          186,
+          0,
+          8.159
+        ],
+        [
+          628,
+          335,
+          0,
+          1.978
+        ],
+        [
+          373,
+          370,
+          9.509,
+          0.523
+        ]
+      ],
+      "corners": [
+        [
+          506,
+          212
+        ],
+        [
+          531,
+          210
+        ],
+        [
+          531,
+          314
+        ],
+        [
+          506,
+          314
+        ]
+      ],
+      "uncertaintyM": 0.65
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          373,
+          202,
+          9.509,
+          7.822
+        ],
+        [
+          628,
+          186,
+          0,
+          8.159
+        ],
+        [
+          628,
+          335,
+          0,
+          1.978
+        ],
+        [
+          373,
+          370,
+          9.509,
+          0.523
+        ]
+      ],
+      "corners": [
+        [
+          540,
+          209
+        ],
+        [
+          568,
+          208
+        ],
+        [
+          568,
+          313
+        ],
+        [
+          540,
+          313
+        ]
+      ],
+      "uncertaintyM": 0.65
+    },
+    {
+      "source": "mapillary-219599239739045",
+      "facadeId": "DEBY_LOD2_433995-12",
+      "attribute": "window",
+      "confidence": "low",
+      "controls": [
+        [
+          373,
+          202,
+          9.509,
+          7.822
+        ],
+        [
+          628,
+          186,
+          0,
+          8.159
+        ],
+        [
+          628,
+          335,
+          0,
+          1.978
+        ],
+        [
+          373,
+          370,
+          9.509,
+          0.523
+        ]
+      ],
+      "corners": [
+        [
+          581,
+          206
+        ],
+        [
+          610,
+          204
+        ],
+        [
+          610,
+          312
+        ],
+        [
+          581,
+          313
+        ]
+      ],
+      "uncertaintyM": 0.65
+    }
+  ],
+  "note": "Manual observation of Mapillary photographs by zoegglmeyr1, CC BY-SA 4.0. Controls and corners use the 1280 × 720 landscape photo view. Kirchplatz 5 uses the rendered wall corners at the eaves and estimated grade. Kirchplatz 3 uses the front gable's eaves and estimated contacts with sloping terrain. Plants and vehicles obscure some sill and base edges. Use the uncertainty estimates as review guidance only."
+}

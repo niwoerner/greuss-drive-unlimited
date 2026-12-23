@@ -2,6 +2,7 @@ import { gameToUtm, slice } from '../../src/world/coords.ts'
 import type { RoofCheck } from './roof-check'
 import type { Facade, SurveyBuilding } from './geo.ts'
 import type { Sightlines } from './geo-visibility.ts'
+import type { Mask } from './qa-layout'
 import type { Station } from './profile.ts'
 import type { qaReport } from './qa.ts'
 import { captureViewport, captureTime, gameView, project, type GameApi } from './capture-view.ts'
@@ -77,6 +78,32 @@ export function outline(canvas: HTMLCanvasElement, f: Front) {
   }
 }
 
+export type Opening = Mask & { uncertaintyM: number }
+type Screen = (u: number, y: number) => number[] | null
+
+// Storey offsets use LoD2 ground at the building, not the sloping terrain at each sill.
+export function openingOverlay(canvas: HTMLCanvasElement, f: Front, ground: number, openings: Mask[], flat?: Screen, synthetic = false) {
+  const ctx = context(canvas)
+  const toScreen: Screen = flat ?? ((u, y) => {
+    const [x, z] = coordinates(f, u)
+    const p = project(f.camera, x, y, z)
+    return p && [p.u * W, p.v * H]
+  })
+  for (const o of openings) {
+    const l = o.centerM - o.widthM / 2, r = l + o.widthM
+    const b = ground + o.heightAboveGroundM - o.heightM / 2, t = b + o.heightM
+    const points = [toScreen(l, b), toScreen(r, b), toScreen(r, t), toScreen(l, t)].filter(p => p !== null)
+    if (points.length !== 4) continue
+    if (synthetic) ctx.setLineDash([12, 8])
+    line(ctx, points, synthetic ? '#5d2646' : '#124542', 8, true)
+    line(ctx, points, synthetic ? '#ffacd9' : '#58ffdc', 4, true)
+    if (!synthetic) {
+      ctx.fillStyle = '#58ffdc28'
+      ctx.fill()
+    }
+  }
+}
+
 export function elevation(canvas: HTMLCanvasElement, f: Front) {
   const ctx = context(canvas)
   ctx.fillStyle = '#e9eee7'
@@ -112,6 +139,7 @@ export function elevation(canvas: HTMLCanvasElement, f: Front) {
   ctx.fillText('Grid ' + step + ' m', 24, 40)
   ctx.textAlign = 'center'
   ctx.fillText(f.widthM.toFixed(2) + ' m', W / 2, base + 48)
+  return (u: number, y: number) => [X(u), Y(y)]
 }
 
 function loadImage(src: string) {

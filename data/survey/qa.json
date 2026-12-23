@@ -3,8 +3,8 @@
   "counts": {
     "buildings": 1744,
     "inWorld": 977,
-    "facades": 5058,
-    "eligible": 2568,
+    "facades": 5060,
+    "eligible": 2570,
     "clipped": 245,
     "clippedPrimary": 124,
     "missingCandidates": 23
