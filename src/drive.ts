@@ -25,6 +25,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
 
   let firstPerson = !new URLSearchParams(location.search).has('chase')
   let carry = 0
+  let settle = 0
   let previous = 0
   let dirty = true
   const orbit = orbitCamera(document.querySelector<HTMLCanvasElement>('body > canvas')!,
@@ -32,6 +33,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
   function reset() {
     orbit.reset()
     Object.assign(car, start)
+    settle = 0
     carry = 0
     keys.clear()
     dirty = true
@@ -121,12 +123,14 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     const { x0, z0, cols, rows } = field.info
     if (car.x < x0 || car.x >= x0 + cols || car.z < z0 || car.z >= z0 + rows) reset()
     const impact = motion(car, dt)
-    if (dirty || impact.active) {
+    if (Math.hypot(car.u,car.v) > .1) settle = .65
+    else settle = Math.max(0,settle-dt)
+    if (dirty || impact.active || settle > 0) {
       const readout = engine(car, accelerating && !braking, dt)
       sound.update(car, readout, firstPerson)
       update(car,readout)
       draw(firstPerson, dt, braking, impact, orbit.update(Math.abs(car.u),dt))
-      dirty = impact.active
+      dirty = impact.active || settle > 0
     }
     requestAnimationFrame(tick)
   }

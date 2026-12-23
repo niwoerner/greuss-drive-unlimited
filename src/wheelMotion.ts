@@ -1,14 +1,15 @@
 import * as THREE from 'three'
+import { tyreTravel } from './ride.ts'
 import { wheelAxles } from './coupe.ts'
 import type { Car } from './sim/car.ts'
 
 // The coupé combines trim and metal across all four wheels and the body.
 // Keep the original buffers for absolute rotations, avoiding cumulative drift.
-export function createWheelMotion(carMesh: THREE.Group) {
+export function createWheelMotion(carMesh: THREE.Group, ground: (x: number,z: number) => number) {
   const wheels = wheelAxles.flatMap(({ z, face, width, radius }) => [-1, 1].map(side => ({
     hub: new THREE.Vector3(side * (face - width / 2), radius, z),
     rotation: new THREE.Quaternion(),
-    spin: 0
+    lift: 0, spin: 0
   })))
   const batches = carMesh.children.flatMap(mesh => {
     if (!(mesh instanceof THREE.Mesh)) return []
@@ -31,12 +32,14 @@ export function createWheelMotion(carMesh: THREE.Group) {
   const wheelbase = wheelAxles[1].z - wheelAxles[0].z
   const euler = new THREE.Euler(), vertex = new THREE.Vector3()
   let previousTick = -1
-  return (car: Car, dt: number, suspension: { pitchOffset: number, rollOffset: number, heave: number }) => {
+  return (car: Car, dt: number) => {
     const reset = car.ticks === 0 || car.ticks < previousTick
     previousTick = car.ticks
+    carMesh.updateMatrix()
     const curvature = Math.tan(car.delta) / wheelbase
     for (const wheel of wheels) {
       const { x, y: radius, z } = wheel.hub
+      wheel.lift = tyreTravel(carMesh.matrix,x,z,ground)
       // Ackermann steering. Project the velocity at this hub onto its rolling
       // direction, so the outside wheels cover more ground and reverse unwinds.
       const steer = z < 0 ? Math.atan2(wheelbase * curvature, 1 - x * curvature) : 0
@@ -46,10 +49,9 @@ export function createWheelMotion(carMesh: THREE.Group) {
     }
     for (const { start, position, normal, restPosition, restNormal, hubs } of batches) {
       for (let i = 0; i < hubs.length; i++) {
-        const { hub, rotation } = hubs[i]
+        const { hub, rotation, lift } = hubs[i]
         vertex.fromArray(restPosition, 3 * i).sub(hub).applyQuaternion(rotation).add(hub)
         // Keep tyre contacts on the road as the sprung body pitches and rolls.
-        const lift = hub.z*suspension.pitchOffset - hub.x*suspension.rollOffset - suspension.heave
         position.setXYZ(start + i, vertex.x, vertex.y + lift, vertex.z)
         vertex.fromArray(restNormal, 3 * i).applyQuaternion(rotation)
         normal.setXYZ(start + i, vertex.x, vertex.y, vertex.z)

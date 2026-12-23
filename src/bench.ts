@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import viewpoints from '../evals/viewpoints.json'
 import { terrainVisibility } from './visibility.ts'
+import { followSun } from './shadowGrid.ts'
 import { buildScene, loadWorld, sunDirection } from './scene.ts'
 import { advance, createCar } from './sim/car.ts'
 import { lonLatToUtm, utmToGame } from './world/coords.ts'
@@ -176,6 +177,7 @@ setTime(params.get('time') ?? viewpoints.time)
 
 // Keep the shadow box centred on what the camera looks at.
 function placeSun(focus: THREE.Vector3) {
+  if (params.has('drive')) return followSun(sun, sun.userData.dir, focus)
   sun.target.position.copy(focus)
   sun.position.copy(focus).addScaledVector(sun.userData.dir, 500)
 }
@@ -303,11 +305,11 @@ if (!params.has('drive')) {
   const solids = obstacles([...await world.footprints(), ...parkedFootprints, ...roadObjects])
   const ride = createRide()
   const { createWheelMotion } = await import('./wheelMotion.ts')
-  const wheels = createWheelMotion(carMesh)
+  const ground = (x: number, z: number) => meshHeight(mesh, world.field, x, z)
+  const wheels = createWheelMotion(carMesh, ground)
   const { createLamps } = await import('./lamps.ts')
   const lamps = createLamps(carMesh)
   const { createRoadEffects } = await import('./roadEffects.ts')
-  const ground = (x: number, z: number) => meshHeight(mesh, world.field, x, z)
   const effects = createRoadEffects(scene, ground, surface, solids)
   const { lowBeams } = await import('./headlights.ts')
   const lights = lowBeams(scene, carMesh)
@@ -323,8 +325,8 @@ if (!params.has('drive')) {
   })
   spawn = drive(car, world, solids, surface, ground, setTime, (firstPerson, dt, braking, motion, view) => {
     placeCarMesh()
-    const suspension = ride(car, carMesh, dt, motion)
-    wheels(car, dt, suspension)
+    ride(car, carMesh, dt, motion)
+    wheels(car, dt)
     lights(sun.userData.dir.y)
     lamps(car, braking, sun.userData.dir.y)
     effects(car, dt, braking, sun.userData.dir.y)
