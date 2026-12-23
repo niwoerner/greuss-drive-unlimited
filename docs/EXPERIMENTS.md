@@ -489,3 +489,9 @@ Keep. 131 tests passed including the new keyboard regression. Eight captures, ga
 A low LoD2 shell blocked mapped service bridge 38913580. Use its top as the inferred deck, keep solid shoulders, and redrape the runtime road in village and village-south only. The identity, alignment and width checks protect other structures. DGM source samples remain unchanged on disk. A 2 m grid raises the abutment beside one nearby house by up to 1.45 m. The crossing has no drivable underpass.
 
 Keep. Previously the car hit the footprint within 3.9 m. Both directions and modes now clear 24 m on both maps. All 406 shoulder probes per map still block. 1,008 additional steering cases completed, with one extra scrape per area under a 300 ms steering input toward the shoulder at 72 km/h after the steering change. Metal crossing views showed the tyres seated. 134 tests, ten area launches and drive smoke passed. Eight benchmark captures and gated metrics unchanged.
+
+## Meadow shader / Dorfplatz apron (meadow-court-39c02eb)
+
+The wall-distance fallback classified open parking as lawn even where DOP20 shows pale paving. Two overlapping footprints now extend the existing sett material, excluding four planted pockets, the steep bank, through-road walk and verge planting. Edges beneath parked cars and trees are estimates. The mapped service road still wins. No new geometry or grip edits.
+
+Keep. At 960 × 504, 8,114 village pixels changed by day and 8,009 at dusk against 39c02eb. Checked both worlds, chase, ground and plan views. The first prototype climbed the bank and left a strip through the eastern bed. Rejected it and added a slope cutoff and wider cutout. Official aerial change 0.025%, church approach 0.002%, zero failures. Calls 53 → 53, triangles 763,193 → 763,193, bytes 5,096,313 → 5,096,313. SwiftShader median/p95 852.6/1418.8 → 967/1320.4 ms (informational). Typecheck, 125 tests and village validation passed. Pale aerial streaks remain on the bank.

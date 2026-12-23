@@ -1,3 +1,4 @@
+import { dorfplatz } from './meadowShader/dorfplatz.ts'
 import { wallContact } from './wallContact.ts'
 import { roadSurface } from './sim/roadSurface.ts'
 import * as THREE from 'three'
@@ -405,6 +406,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       float joinWidth = clamp(.24*footprint,.018,.23);
       float hardscape = 1.-smoothstep(-joinWidth,joinWidth,setback);
       verge = max(verge,hardscape);
+      ${dorfplatz}
       float polish = 0.;
       if (road + verge > 0.) {
         float chip = textureGrad(aggregate,p/5.1,dx/5.1,dy/5.1).r - .5;
