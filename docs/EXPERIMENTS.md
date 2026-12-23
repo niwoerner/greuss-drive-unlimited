@@ -270,3 +270,7 @@ Apply friction and bounded torque on glancing impacts, maintain velocity consist
 ## 2026-12-23 · room-depth
 
 Flat windows should read as glass with depth from a moving car. Added local wall reflections and approximate room intersections with recessed curtains and inferred evening lights. The generated lookup uses 750,336 bytes. Reviewed day and dusk views. Birkenfelder and Würzburger changed, six captures stayed identical. Chase remained at 51 draws and 762,862 triangles. SwiftShader load went from 29.05 to 32.80 s and p99 from 2288 to 2452 ms. Keep for the visible depth, with hardware timing still unverified.
+
+## 2026-12-23 · street-compacts
+
+Recheck the parked cars against July 2022 street views. Replaced two long bodies with three shorter hatchbacks, moved the dark pair to the south side of Hauptstraße and placed the red one farther down Würzburger Straße. Matched contact shadows and obstacle extents to each mesh. With a 0.75 m taper, all three clear the asphalt by at least 0.26 m and walls by 0.31 m. Six unchanged images, reviewed both changed streets and closer shots. Chase draws 51 → 52, triangles 762,862 → 766,978. SwiftShader median 992 → 1,408 ms with concurrent browser work. Zero gated failures. Keep the more representative scale and arrangement.

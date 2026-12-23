@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { vehicleDimensions } from './world/parking.ts'
 import type { World } from './scene.ts'
 
 type Point = [number, number, number]
@@ -56,12 +57,34 @@ function localWalls(world: World, [x, z]: [number, number]) {
   return map
 }
 
-// A five-door hatch, 2.6 m wheelbase, with its front at -Z. Depth and width
+// A family of hatchbacks with their fronts at -Z. Depth and width
 // vary along the panel edges. Trim and glazing follow those same surfaces.
-export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at: [number, number]): THREE.Mesh {
+export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at: [number, number],
+                          variant: keyof typeof vehicleDimensions): THREE.Mesh {
+  const { length, width: span, halfTrack: track, halfBase: axle } = vehicleDimensions[variant]
+  const [height, rolling, rake] = variant === 'city' ? [1.50, .86, .052]
+    : variant === 'compact' ? [1.455, .91, .095] : [1.505, .89, .047]
+  const panel: number[] = []
+  const city = variant === 'city', red = variant === 'red'
   const pos: number[] = [], rgb: number[] = [], gloss: number[] = [], indices: number[] = []
   const color = new THREE.Color()
   function vertex(x: number, y: number, z: number, tint: number) {
+    // Retain original panel coordinates for window edges and seams.
+    // Shorten the overhangs separately to keep round tyres and arches.
+    panel.push(x, y, z)
+    const u = Math.abs(x), v = Math.abs(z)
+    const a = axle - .4 * rolling, b = axle + .4 * rolling
+    const depth = v < .9 ? v * a / .9 : v < 1.7 ? axle + (v - 1.3) * rolling
+      : lerp(b, length / 2, (v - 1.7) / .436)
+    z = Math.sign(z) * depth + rake * smoothstep(y, .98, 1.42) * smoothstep(z, .7, 1.42)
+    if (city && z > .7) {
+      const rise = smoothstep(y, .98, 1.43)
+      z += (.096 * rise * (1 - rise) - .042 * rise * rise) * smoothstep(z, .7, 1.13)
+    }
+    const w = track / .763
+    x = Math.sign(x) * (u < .92 ? u * w : lerp(.92 * w, span / 2, (u - .92) / .161))
+    y = y < .71 ? y * rolling : y < .96 ? lerp(.71 * rolling, .915, (y - .71) / .25)
+      : lerp(.915, height, (y - .96) / .522)
     pos.push(x, y, z)
     color.setHex(tint)
     rgb.push(color.r, color.g, color.b)
@@ -108,7 +131,7 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
   }
   stations.unshift([nose, .185])
   stations.push([tail, .185])
-  const levels = [.185, .265, .48, .59, .70, .79, .875, .929, 1]
+  const levels = [.185, .265, .48, .59, .70, .79, .929, 1]
   function flank(z: number, level: number, low = .185) {
     return low + (level - .185) / .815 * (shoulder(z) - low)
   }
@@ -124,8 +147,14 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
       })
     }
     box(trim, s * .831, .202, 0, .063, .078, 1.847)
+    if (city || red) {
+      grid(city ? trim : 0x392325, 10, 1, -s, (i,j) => {
+        const z = lerp(-.89, .89, i/10), y = (city ? .501 : .299) + .014*z + (city ? .047 : .028)*j
+        return [s * (width(y,z) + .012), y, z]
+      })
+    }
     // Recessed handles.
-    for (const z of [.05, 1.032]) {
+    for (const z of city ? [.35] : [.05, 1.032]) {
       const y = shoulder(z) - .102, x = width(y, z)
       part(new THREE.SphereGeometry(1, 6, 3).scale(.012, .029, .087), trim, s * x, y, z)
       box(paint, s * (x + .013), y + .008, z, .023, .025, .173)
@@ -176,7 +205,7 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
   box(trim, 0, 1.025, 1.88, .43, .018, .045, -.025)
   for (const s of [-1, 1]) {
     box(trim, s * .857, 1.024, -.637, .168, .039, .096)
-    part(new THREE.SphereGeometry(1, 10, 5).scale(.123, .067, .085), paint, s * .958, 1.072, -.643)
+    part(new THREE.SphereGeometry(1, 8, 4).scale(.123, .067, .085), city ? trim : paint, s * .958, 1.072, -.643)
     part(new THREE.CircleGeometry(1, 14).scale(.104, .052, 1), glass, s * .958, 1.072, -.593)
   }
 
@@ -190,8 +219,8 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
         return end(e, s * x, y, lift + .009)
       })
     }
-    band(trim, -1, 0, .398, .539, .685, .02, .007)
-    for (const y of [.56, .589, .618, .647]) band(0x42454a, -1, 0, .389, y, y + .009, .02, .012)
+    band(trim, -1, 0, .398, city ? .606 : .539, red ? .646 : .685, .02, .007)
+    for (const y of city ? [.634] : red ? [.58, .62] : [.56, .589, .618, .647]) band(0x42454a, -1, 0, .389, y, y + .009, .02, .012)
     band(trim, -1, 0, .563, .236, .453, .011, .008, .075)
     for (const y of [.294, .33, .365, .4]) band(0x36393c, -1, 0, .471, y, y + .007, .02, .014)
     band(trim, -1, .612, .807, .277, .45, .05, .01, .038)
@@ -203,7 +232,12 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
     band(clear, -1, .395, .817, .667, .683, .147, .028)
     band(clear, -1, .409, .426, .566, .677, .04, .031, .014)
     band(0xc38334, -1, .744, .802, .658, .681, .22, .031)
-    for (const x of [.518, .65]) {
+    if (city || red) {
+      // A low bumper strip across the nose and around the loading sill.
+      band(trim, -1, .294, .802, .469, .514, .045, .023)
+      band(trim, 1, 0, .799, .407, .46, .012, .023)
+    }
+    for (const x of [.573]) {
       const y = .625 + .15 * (x - .39)
       for (const [radius, depth, tint] of [[.046, .028, alloy], [.038, .033, trim], [.027, .038, 0x697580], [.013, .044, clear]]) {
         const [u, v, w] = end(-1, s * x, y, depth)
@@ -212,15 +246,37 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
     }
 
     band(trim, 1, 0, .388, .765, .813, .016, .009)
-    band(0x33080a, 1, .364, .845, .701, .838, .118, .013, .025)
-    band(lens, 1, .385, .828, .71, .828, .118, .025, .025)
-    band(0xd42521, 1, .402, .814, .799, .815, .117, .034)
-    band(0xc11b1a, 1, .443, .808, .726, .741, .16, .034)
-    band(0xa6a7a5, 1, .445, .606, .757, .783, .14, .037)
-    band(0xac4213, 1, .623, .765, .772, .794, .14, .038)
+    // High lamps turn around the pillars along two adjacent cabin facets.
+    // Clear and amber bands interrupt the red faces beneath the top cap.
+    const heights = city ? [1, 1.34, 1.58, 2.04, 2.25, 2.47, 3, 3.4] :
+      red ? [1, 1.25, 1.52, 1.74, 1.9, 2.25, 2.6, 2.85] :
+      [1, 1.43, 1.81, 2.13, 2.31, 2.48, 2.76, 3.06]
+    const tints = [0x551113, lens, 0xb01e1b, clear, 0xb34b23, lens, 0x9d161a]
+    for (let k = 0; k < tints.length; k++) grid(tints[k], 2, 1, s, (i,j) => {
+      const h = heights[k+j], row = Math.floor(h), t = h-row
+      const [u,v] = circle[3+i]
+      function point(n: number) {
+        const [y, w, a, b] = cabin[n]
+        return [s * (u*w+.009), y, lerp(a,b,.5+.5*v)+.012]
+      }
+      const p = point(row), q = point(row+1)
+      return [lerp(p[0],q[0],t),lerp(p[1],q[1],t),lerp(p[2],q[2],t)]
+    })
+    // Connect the D-pillar reflector to the shoulder lens.
+    grid(lens, 2, 1, s, (i,j) => {
+      if (!j) return end(1, s * [.679, .786, .83][i], .946, .029)
+      const [u,v] = circle[3+i], [y,w,a,b] = cabin[1]
+      return [s * (u*w+.009), y, lerp(a,b,.5+.5*v)+.012]
+    })
+    const inner = red ? .44 : city ? .653 : .58
+    band(0x430e10, 1, inner, .845, .74, .962, .09, .01, .045)
+    band(lens, 1, inner + .012, .83, .76, .949, .09, .025, .04)
+    band(0xba1d20, 1, inner + .026, .811, .885, .922, .1, .031)
+    band(clear, 1, inner + .028, .802, .822, .851, .09, .033)
     band(0x9d1517, 1, .58, .77, .374, .405, .25, .012)
     // Wrap the rear lens and the amber corner of the headlamp around the wing.
     for (const e of [-1, 1]) {
+      if (e > 0) continue
       const low = e > 0 ? .781 : .671, high = e > 0 ? .894 : .695
       grid(e > 0 ? lens : 0xab6f2e, 4, 1, s * e, (i, j) => {
         const h = j ? high : low
@@ -231,6 +287,7 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
       })
     }
     band(trim, 1, 0, .758, .19, .276, .028, .022)
+    if (s === 1) continue
     part(new THREE.CylinderGeometry(.046, .046, .138, 12, 1, true).rotateX(Math.PI / 2), alloy, s * .561, .235, 2.041)
     part(new THREE.RingGeometry(.035, .046, 12), alloy, s * .561, .235, 2.11)
     part(new THREE.CircleGeometry(.036, 12), trim, s * .561, .235, 2.11)
@@ -247,7 +304,10 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
       [[-134, 32], [-132, 32]], [[-109, 32], [-107, 32]],
       [[30, 25], [21, 33], [-3, 33], [-10, 25], [-10, 9], [-2, 1], [22, -3], [30, -9], [30, -25], [22, -33], [-3, -33], [-10, -26]],
       [[54, -33], [54, 33], [78, 33], [92, 21], [92, -21], [78, -33], [54, -33]],
-      [[117, 19], [132, 33], [132, -33]],
+      city ? [[112, 33], [152, 33], [121, -33]] :
+        red ? [[147, 33], [147, -33], [147, -9], [110, -9], [132, 33]] :
+        variant === 'compact' ? [[141, 33], [115, 33], [115, 3], [141, 3], [151, -7], [151, -24], [142,-33], [112,-33]] :
+        [[117, 19], [132, 33], [132, -33]],
       paint > 0x808080
         ? [[174, 24], [182, 33], [205, 33], [213, 25], [213, 12], [174, -27], [174, -33], [214, -33]]
         : [[174, 25], [182, 33], [205, 33], [213, 25], [213, 10], [203, 1], [188, 1], [204, 1], [213, -8], [213, -25], [205, -33], [182, -33], [174, -25]]
@@ -281,24 +341,28 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
         if (indices[i] >= last) indices[i] -= steps * profile.length
       }
     }
-    spin(tyre, 20, [[.662, .288], [.677, .336], [.849, .336], [.875, .313], [.89, .267], [.88, .221]])
-    spin(alloy, 20, [[.879, .235], [.895, .224], [.884, .208], [.821, .198]])
-    spin(0x484846, 12, [[.817, .186], [.817, .044]])
-    spin(trim, 10, [[.794, .224], [.794, .001]])
-    spin(alloy, 10, [[.861, .063], [.876, .05], [.876, .016]])
-    for (let k = 0; k < 5; k++) {
-      const a = k * 2 * Math.PI / 5
-      const u = Math.cos(a), v = Math.sin(a)
-      grid(alloy, 3, 2, -s, (i, j) => {
-        const r = [.036, .133, .223][j], x = [.868, .868, .885][j] - (i === 0 || i === 3 ? .027 : 0)
-        const w = [-1.23, -1, 1, 1.23][i] * [.025, .016, .024][j]
-        return [s * x, .33 + r * u - w * v, z + r * v + w * u]
+    // Shallow pressed silver wheel covers with dark radial vents.
+    spin(tyre, 16, [[.662,.288],[.677,.336],[.849,.336],[.889,.297],[.885,.212]])
+    spin(alloy, 16, [[.881,.222],[.899,.205],[.894,.163],[.901,.072],[.907,.001]])
+    const vents = city ? 10 : red ? 6 : 8
+    for (let k = 0; k < vents; k++) {
+      const a = k * 2 * Math.PI / vents
+      grid(0x292a2c, 2, 1, -s, (i,j) => {
+        const radius = j ? .19 : city ? .144 : .111
+        const t = a + (i-1) * (j ? .188 : .117) * 8 / vents
+        return [s * .902, .33 + radius*Math.cos(t), z + radius*Math.sin(t)]
       })
-      part(new THREE.CircleGeometry(.009, 5).rotateY(s * Math.PI / 2), trim, s * .878, .33 + .037 * u, z + .037 * v)
     }
+    for (let k = 0; k < 4; k++) {
+      const a = k*Math.PI/2 + Math.PI/4
+      part(new THREE.CircleGeometry(.012, 6).rotateY(s*Math.PI/2), trim,
+        s*.907, .33+.061*Math.cos(a), z+.061*Math.sin(a))
+    }
+    part(new THREE.CircleGeometry(.046, 10).rotateY(s*Math.PI/2), 0x67696d, s*.909, .33, z)
   }
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  geometry.setAttribute('panel', new THREE.Float32BufferAttribute(panel, 3))
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3))
   geometry.setAttribute('gloss', new THREE.Float32BufferAttribute(gloss, 1))
   geometry.setIndex(indices)
@@ -314,17 +378,20 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
   const finish = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .46 })
   const walls = localWalls(world, at)
   finish.onBeforeCompile = shader => {
+    shader.uniforms.enamel = { value: city || variant === 'compact' ? 1.28 : 1 }
+    shader.uniforms.longDoor = { value: city ? .3 : 0 }
     shader.uniforms.bodyTint = { value: new THREE.Color(paint) }
     shader.uniforms.localWalls = { value: walls }
     shader.uniforms.skyPhoto = { value: clouds }
     shader.vertexShader = `
       attribute float gloss;
+      attribute vec3 panel;
       varying float vGloss;
       varying vec3 localPos, offset, sight;
     ` + shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vGloss = gloss;
-      localPos = position;
+      localPos = panel;
       offset = mat3(modelMatrix) * position;
       sight = (cameraPosition-modelMatrix[3].xyz)*mat3(modelMatrix)-position;
     `)
@@ -333,6 +400,7 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
       varying float vGloss;
       varying vec3 localPos, offset, sight;
       uniform vec3 bodyTint;
+      uniform float longDoor, enamel;
 
       // Approximate the nearest headrest seen through the tinted glass.
       // Project a short padded box onto the viewing ray in car space.
@@ -353,7 +421,7 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
         if (vGloss > .98 && abs(p.x) < .85) {
           float h = (p.y-.96)/.432;
           float width = .77-.16*h;
-          float post = abs(p.z-.217-.035*h)-.048;
+          float post = abs(p.z-.217-.035*h-longDoor)-.048;
           float side = max(-.79+.684*h-p.z, p.z-1.549+.36*h);
           float screen = max(abs(p.x)-width,min(p.z+.777-.65*h,1.53-.32*h-p.z));
           float edge = max(max(.955-p.y,p.y-1.381),min(screen,max(side,-post)));
@@ -366,7 +434,7 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
             cabin = smoothstep(.032,.058,seat)*smoothstep(.0,.06,-edge);
           }
           float rubber = 1.-smoothstep(.0,.018,abs(edge));
-          float pillar = smoothstep(.015,.024,edge)*max(smoothstep(1.38,1.4,p.y),smoothstep(.057,.07,abs(p.z-.218-.035*h)));
+          float pillar = smoothstep(.015,.024,edge)*max(smoothstep(1.38,1.4,p.y),smoothstep(.057,.07,abs(p.z-.218-.035*h-longDoor)));
           diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.004),max(rubber,step(0.,edge)));
           diffuseColor.rgb = mix(diffuseColor.rgb,bodyTint,pillar);
           coat = mix(coat,.51,pillar)*(1.-.86*rubber);
@@ -375,9 +443,9 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
         // Panel gaps follow the bodywork even at grazing angles.
         if (abs(vGloss-.52)<.02 && abs(p.x) > .76 && p.y < .99 && p.y > .22) {
           float h = clamp((p.y-.23)/(.71+.027*p.z),0.,1.);
-          float door = min(abs(p.z+.85-.02*h),abs(p.z-.24+.05*h));
+          float door = min(abs(p.z+.85-.02*h),abs(p.z-.24+.05*h-longDoor));
           float arch = .851+.55*smoothstep(.43,1.,h);
-          float seam = min(door,abs(p.z-arch));
+          float seam = longDoor > 0. ? door : min(door,abs(p.z-arch));
           float shut = (1.-smoothstep(.001,.004+filterSize*.6,seam))*min(1.,.008/filterSize);
           diffuseColor.rgb *= 1.-.94*shut;
           coat *= 1.-.94*shut;
@@ -436,12 +504,13 @@ export function parkedCar(clouds: THREE.Texture, paint: number, world: World, at
         float finish = .11 + .105*glossiness + (.195+.316*glossiness)*grazing;
         // Dark, metallic body ink remains visible even at grazing angles.
         vec3 tint = mix(vec3(.48,.62,.73),vec3(1.),max(glossiness,smoothstep(.03,.38,bodyTint.r)));
+        finish *= mix(1., enamel, smoothstep(.34,.48,coat) * (1.-smoothstep(.55,.65,coat)));
         outgoingLight += coat * finish * tint * env;
         outgoingLight += cabin*vec3(.008,.010,.011);
         #include <opaque_fragment>`)
   }
   const model = new THREE.Mesh(geometry, finish)
   model.castShadow = model.receiveShadow = true
-  model.name = 'parked hatchback'
+  model.name = 'parked ' + variant
   return model
 }

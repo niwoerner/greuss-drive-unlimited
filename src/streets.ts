@@ -62,7 +62,7 @@ function aggregate() {
 }
 
 // Paint on the rendered ground itself: no lifted ribbons or terrain poking through on slopes.
-export function paintStreets(world: World, material: THREE.MeshStandardMaterial, turf: THREE.Texture, cars: THREE.Vector4[]) {
+export function paintStreets(world: World, material: THREE.MeshStandardMaterial, turf: THREE.Texture, cars: THREE.Vector4[], contactSizes: THREE.Vector4[]) {
   const { cols, rows, x0, z0 } = world.field.info
   const width = cols * 2, height = rows * 2
   // Half-metre grid. Road, dirt and footpath edge distances use 5 cm steps with zero at byte 80.
@@ -100,6 +100,13 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
   for (const { highway, points, width, name } of world.roads) {
     if (name === 'Hauptstraße') {
       for (const point of points) {
+        // Widen the existing southern parking apron without moving the OSM
+        // centreline. The same taper moves the kerb mesh and the grip mask.
+        if (point[0] > -60 && point[0] < -37) {
+          const west = THREE.MathUtils.smoothstep(point[0],-60,-54.73)
+          const east = 1 - THREE.MathUtils.smoothstep(point[0],-42.20,-37)
+          insets.set(point,.75*west*east)
+        }
         const r = Math.hypot(point[0] + 15.8, point[2] - 76.2)
         if (r < 10) insets.set(point, 1.65 * (1 - THREE.MathUtils.smoothstep(r, 2, 10)))
       }
@@ -194,6 +201,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
     shader.uniforms.streetDistances = { value: distances }
     shader.uniforms.aggregate = { value: noise }
     shader.uniforms.carPoses = { value: cars }
+    shader.uniforms.contactSizes = { value: contactSizes }
     shader.uniforms.streetGrid = { value: new THREE.Vector4(x0 - 0.25, z0 - 0.25, cols, rows) }
     shader.vertexShader = 'varying vec2 streetXZ;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nstreetXZ = position.xz;')
@@ -202,7 +210,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       uniform sampler2D streetDistances, footways;
       uniform sampler2D aggregate, turf;
       uniform sampler2D tarMap, tarNormal, settMap, settNormal;
-      uniform vec4 streetGrid, carPoses[${cars.length}];
+      uniform vec4 streetGrid, carPoses[${cars.length}], contactSizes[${cars.length}];
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       vec2 gridUV = (streetXZ - streetGrid.xy) / streetGrid.zw;
@@ -625,8 +633,8 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         if (dot(carPose.zw,carPose.zw) > .5 && dot(delta,delta) < 9.) {
           vec2 local = mat2(carPose.z,-carPose.w,carPose.w,carPose.z) * delta;
           vec2 q = abs(local - vec2(0.,i == 0 ? .1 : 0.));
-          float chassis = length(max(q - vec2(.62,1.66),0.));
-          float tyre = length((q - vec2(.79,1.3))*vec2(1.25,1.));
+          float chassis = length(max(q - contactSizes[i].zw,0.));
+          float tyre = length((q - contactSizes[i].xy)*vec2(1.25,1.));
           reflectedLight.indirectDiffuse *= (.22 + .78*smoothstep(.0,.67,chassis)) * (.08 + .92*smoothstep(.09,.38,tyre));
         }
       }

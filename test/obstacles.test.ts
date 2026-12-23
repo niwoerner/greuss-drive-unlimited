@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { advance, createCar, idle, step } from '../src/sim/car.ts'
 import { halfLength, halfWidth, obstacles } from '../src/sim/obstacles.ts'
 import { Heightfield } from '../src/world/heightfield.ts'
-import { parkedFootprints } from '../src/world/parking.ts'
+import { parkedFootprints, parking, vehicleDimensions } from '../src/world/parking.ts'
 
 const flat = new Heightfield({ cols: 2, rows: 2, x0: 0, z0: 0 }, new Float32Array(4))
 const wall = { footprint: [[-25,-5],[25,-5],[25,-5.05],[-25,-5.05]] }
@@ -38,7 +38,16 @@ test('concave courtyards, parked bodies, mirrors and camera arm respect clearanc
   expect(courtyard.blocked(10,10,0)).toBe(false)
   expect(courtyard.blocked(4+halfWidth-.01,10,0)).toBe(true)
   expect(courtyard.blocked(4+halfWidth+.01,10,0)).toBe(false)
-  expect(courtyard.blocked(-28.6,77.55,0)).toBe(true)
+  expect(courtyard.blocked(-28.6,77.55,0)).toBe(false)
+  expect(courtyard.blocked(78.9,94.85,0)).toBe(false)
+  for (const [index, [x,z,degrees,,model]] of parking.entries()) {
+    const single = obstacles([parkedFootprints[index]])
+    const h = degrees*Math.PI/180
+    const front = halfLength + vehicleDimensions[model].length/2
+    const blocked = (d: number) => single.blocked(x+d*Math.sin(h),z-d*Math.cos(h),h)
+    expect(blocked(front-.01)).toBe(true)
+    expect(blocked(front+.01)).toBe(false)
+  }
   expect(solid.chaseDistance(createCar(flat,0,0,Math.PI))).toBeCloseTo(4.6)
   expect(solid.chaseDistance(createCar(flat,0,0,0))).toBe(7)
 })

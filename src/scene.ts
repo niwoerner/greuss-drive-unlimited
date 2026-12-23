@@ -8,7 +8,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
 import { churchGrounds } from './churchGrounds.ts'
-import { parking } from './world/parking.ts'
+import { parking, vehicleDimensions } from './world/parking.ts'
 import { parkedCar } from './parked.ts'
 import { eaves } from './eaves.ts'
 import { groves } from './groves.ts'
@@ -293,18 +293,21 @@ export function buildScene(world: World) {
   // Estimated parking on paved setbacks. Fit each rigid car to the four tyre
   // heights on the visible mesh and share the same contact shading as the coupé.
   const cars = [footprint]
-  for (const [x, z, degrees, paint] of parking) {
-    const parked = parkedCar(world.clouds, paint, world, [x, z])
+  const contactSizes = [new THREE.Vector4(.79,1.3,.62,1.66)]
+  for (const [x, z, degrees, paint, model] of parking) {
+    const parked = parkedCar(world.clouds, paint, world, [x, z], model)
+    const { halfTrack: w, halfBase: l, width, length } = vehicleDimensions[model]
+    contactSizes.push(new THREE.Vector4(w,l,width*.30,length*.39))
     const heading = degrees * Math.PI / 180
     const c = Math.cos(heading), s = Math.sin(heading)
-    const [fl, fr, rl, rr] = [[-.778,-1.3],[.778,-1.3],[-.778,1.3],[.778,1.3]].map(([u,v]) =>
+    const [fl, fr, rl, rr] = [[-w,-l],[w,-l],[-w,l],[w,l]].map(([u,v]) =>
       meshHeight(mesh, world.field, x + u*c - v*s, z + u*s + v*c))
     parked.position.set(x, (fl + fr + rl + rr) / 4 - .01, z)
-    parked.rotation.set(Math.atan((fl + fr - rl - rr) / 5.2), -heading, Math.atan((fr + rr - fl - rl) / 3.112), 'YXZ')
+    parked.rotation.set(Math.atan((fl + fr - rl - rr) / (4*l)), -heading, Math.atan((fr + rr - fl - rl) / (4*w)), 'YXZ')
     scene.add(parked)
     cars.push(new THREE.Vector4(x, z, c, s))
   }
-  const { kerbs, surface } = paintStreets(world, terrain.material, turf, cars)
+  const { kerbs, surface } = paintStreets(world, terrain.material, turf, cars, contactSizes)
   applySkylight(world, terrain.material, kerbs.material)
   const posts = streetFurniture(world, mesh), details = hauptstrasseDetails(world.field)
   const grounds = churchGrounds(world.field, terrain.geometry)
