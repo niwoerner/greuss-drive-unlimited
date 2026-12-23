@@ -397,7 +397,30 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
         if (vMapUv.y > .56) diffuseColor.a *= smoothstep(.02,.31,facing);
         #include <alphatest_fragment>
       `)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb /= max(diffuseColor.a, .65);')
+      .replace('#include <map_fragment>', `
+        #include <map_fragment>
+        diffuseColor.rgb /= max(diffuseColor.a, .65);
+        // Long hedges repeat the same 2.56 m strip. Crossfade a second
+        // leaf scale through irregular pockets of older, cooler growth.
+        // Keep the cutout unchanged so its shadow still matches the tips.
+        vec2 du = dFdx(vMapUv), dv = dFdy(vMapUv);
+        if (vMapUv.y < .56) {
+          float u = vMapUv.x, h = vMapUv.y;
+          // The tint ratio is constant along each run, even at the dark base.
+          float phase = 7.*vColor.r/max(.001,vColor.g);
+          float drift = sin(3.47*u+phase+2.6*h);
+          float flush = .5+.27*drift+.23*sin(8.63*u-4.1*h-2.*phase);
+          vec2 offset = vec2(1.24*u+.086*drift+phase,.27+.745*(h-.29)+.025*drift);
+          vec2 scale = vec2(1.24,.745);
+          vec3 spray = textureGrad(map,offset,du*scale,dv*scale).rgb;
+          // Reduce washout at equal weights by restoring some contrast
+          // around the atlas midtone. A single scale keeps its own detail.
+          float blend = smoothstep(.16,.76,flush);
+          vec3 foliage = mix(diffuseColor.rgb,spray,blend);
+          vec3 mid = vec3(.057,.092,.032);
+          diffuseColor.rgb = max(vec3(0.),foliage+blend*(1.-blend)*(foliage-mid));
+          diffuseColor.rgb *= mix(vec3(.56,.76,.98),vec3(1.39,1.22,.91),flush);
+        }`)
   }
   const mesh = new THREE.Mesh(geo,mat)
   mesh.name = 'Garden hedges and grassy verges'

@@ -1,3 +1,4 @@
+import { roofTones } from './roofTones.ts'
 import * as THREE from 'three'
 import { windowStreet } from './windowStreet.ts'
 import { villageTrim } from './villageTrim.ts'
@@ -25,10 +26,17 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlig
     low[id] = Math.min(low[id], p.getY(i))
     high[id] = Math.max(high[id], p.getY(i))
   }
+  const tones = roofTones(world), colors = geo.getAttribute('color')
+  const tile = new THREE.Color()
   for (let i = 0; i < walls; i += 3) {
     const id = world.ids[i / 3]
     n.fromBufferAttribute(normals, i)
     const slope = Math.hypot(n.x, n.z)
+    const tone = tones[id]
+    if (tone && slope >= .12 && high[id]-low[id] <= 20) {
+      tile.fromBufferAttribute(colors,i).lerp(tone,.84)
+      for (let j=i; j<i+3; j++) colors.setXYZ(j,tile.r,tile.g,tile.b)
+    }
     for (let j = i; j < i + 3; j++) {
       face.setXYZ(j, high[id] - low[id] > 20 ? -1 : id, p.getY(j) - roofBase[id], n.z)
       // Across the pitch and up the slope; nearly flat roofs get zinc instead.
