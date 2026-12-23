@@ -186,3 +186,7 @@ Recorded normal impact velocity and direction at 120 Hz, drove suspension and ca
 ## 2026-12-23 · village-rooflines
 
 Hypothesis — repeated doors and bare rooflines make the side roads read as identical boxes. Fit gable ends to the roof, vary door finishes, add 133 chimney stacks, 178 hoods, 57 timber balconies and 84 flower troughs. Checked 12 extra angles as well as fixed views. Birkenfelder descent changes 13.145%, Würzburger Straße 2.688%. Clearer roof edges and entrances justify 43 → 44 draws and 790,025 → 805,123 triangles. Keep. These details are inferred, receive shadows without casting, and may intersect lower wings in tight courtyards.
+
+## 2026-12-23 · garden-canopy
+
+Hypothesis — straight trunks, flat sprays and foliage passing through walls break the roadside silhouette. Built continuous branching trunks, folded leaf sprays and flower heads. Shorten growth facing walls and add climbing roses. No tested wood or foliage vertex from the detailed trees fell inside a building or intruded below 2.1 m into sampled residential, living and secondary roads. Three repeated close captures matched byte for byte. Inspected all views including 17.959% change on Kirchplatz and 9.665% in chase. Keep at 44 → 45 draws, 805,123 → 822,589 triangles.
