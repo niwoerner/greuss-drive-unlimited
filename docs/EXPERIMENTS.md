@@ -260,3 +260,9 @@ Compared to 415515d at the start of this work, the daylight chase frame changed 
 ## 2026-12-23 · sprung-chassis
 
 Hypothesis — fitting one rigid plane to uneven paving leaves tyres floating, while a moving shadow grid makes static edges appear to crawl. Project each contact through the chassis transform and resample along the suspension axis. Dampen vertical bumps after subtracting the steady grade. Let the body settle for 650 ms after a stop. Of 10,748 wheel positions sampled along residential, secondary and living streets, 570 → 24 differed from the intended ground height by over 2 cm. Extreme bank travel stays limited. Snapped the sun target in the shadow plane. A 120-frame chase test at two elevations keeps fixed shadow coordinates within 0.000001 texel of an integer offset. Chrome drive checks passed. Eight fixed PNGs identical at 51 draws and 762,862 triangles. Keep.
+
+## 2026-12-23 · brake-and-slide
+
+Hypothesis — digital steering recovery and vanishing brake grip destabilize the car when unwinding a turn. Limit steering acceleration and accelerator travel, preserve lateral grip during braking and hold at rest. In a 72 km/h brake-and-unwind test heading change fell 49.35° → 12.92° and peak sideslip 48.53° → 4.82°. The curved stop took 22.82 m instead of 20.60 m. Straight stop unchanged at 20.44 m. Keyboard turn 0.720 → 0.725 m.
+
+Apply friction and bounded torque on glancing impacts, maintain velocity consistency when a corner cannot rotate. At 20 m/s and 15° into a wall, post-impact speed fell 19.243 → 18.315 m/s. Heading error after half a second fell 14.975° → 0.928°. All 31 tests passed, including a pinned reverse corner and no tunnelling. Fixed views identical, 51 draws and 762,862 triangles. Keep both changes.

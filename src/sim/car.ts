@@ -36,7 +36,7 @@ export const idle: Input = { steer: 0, throttle: 0, brake: 0 }
 // Heading turns clockwise from north (-z). Forward = (sin h, -cos h); right = (cos h, sin h).
 // u: forward speed, v: rightward speed (m/s); r: yaw rate, clockwise positive (rad/s).
 export function createCar(field: Heightfield, x: number, z: number, heading: number) {
-  return { x, z, y: field.sample(x, z), heading, u: 0, v: 0, r: 0, delta: 0, rack: 0, grip: 1, ax: 0, t: 0, ticks: 0,
+  return { x, z, y: field.sample(x, z), heading, u: 0, v: 0, r: 0, delta: 0, rack: 0, wheelRate: 0, pedal: 0, grip: 1, ax: 0, t: 0, ticks: 0,
     impact: null as null | { tick: number, speed: number, forward: number, right: number } }
 }
 export type Car = ReturnType<typeof createCar>
@@ -46,6 +46,8 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
 // Separate keyboard turn-in and return rates, inspired by Fuji Drift.
 // Analogue inputs already have proportional control. Leave them unshaped.
 export function steerWheels(car: Car, input: Input, p: CarParams = defaultParams) {
+  // The preview also calls this while parked, without advancing physics.
+  if (input.brake > 0) car.pedal = 0
   // Steering: less lock at speed so full input stays drivable.
   const speed = Math.hypot(car.u, car.v)
   const lock = p.maxSteer * (0.18 + 0.82 / (1 + (speed / 12) ** 2))
@@ -57,7 +59,24 @@ export function steerWheels(car: Car, input: Input, p: CarParams = defaultParams
   car.rack = input.digital ? car.rack + clamp(change, -step*rate, step*rate) : intent
   const limit = Math.min(lock, .034 + .59 / (1 + (speed/7)**2))
   const target = input.digital ? car.rack*(.56+.44*Math.abs(car.rack))*limit : intent*lock
-  car.delta += clamp(target - car.delta, -p.steerRate * step, p.steerRate * step)
+  const error = target - car.delta
+  if (!input.digital) {
+    car.wheelRate = 0
+    car.delta += clamp(error, -p.steerRate * step, p.steerRate * step)
+    return
+  }
+  const desired = clamp(error / step, -p.steerRate, p.steerRate)
+  // Limit steering acceleration on digital input. Reduce angular velocity
+  // as the remaining travel approaches the stopping distance.
+  const acceleration = 65
+  const bound = Math.sqrt(2 * acceleration * Math.abs(error))
+  // Stop winding on lock when the key is released before the rack catches up.
+  const rateTarget = !intent && error*car.delta > 0 ? 0 : clamp(desired, -bound, bound)
+  car.wheelRate += clamp(rateTarget - car.wheelRate, -acceleration * step, acceleration * step)
+  if (Math.sign(error) === Math.sign(car.wheelRate) && Math.abs(error) <= Math.abs(car.wheelRate * step)) {
+    car.delta = target
+    car.wheelRate = 0
+  } else car.delta += car.wheelRate * step
 }
 
 export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams = defaultParams, surface?: RoadSurface) {
@@ -84,8 +103,17 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
 
   // Longitudinal forces: rear-wheel drive, power limited; brakes split front/rear.
   // Negative throttle requests reverse. Normal reverse uses up to one third of the drive force.
-  const throttle = clamp(input.throttle, -1 / 3, 1), brake = clamp(input.brake, 0, 1)
+  const request = clamp(input.throttle, -1 / 3, 1), brake = clamp(input.brake, 0, 1)
   const available = Math.min(p.maxDriveForce, p.power / Math.max(1, Math.abs(car.u)))
+  // A short accelerator stroke gives a key tap part throttle. Release
+  // immediately for braking or a gear change.
+  if (!input.digital || brake || request < 0 || (!request && speed < .2)) car.pedal = 0
+  else {
+    // At launch take up enough throttle to resist rollback during pedal travel.
+    const preload = speed < .5 ? clamp(-slopeF * p.mass / Math.max(1, available), 0, request) : 0
+    car.pedal = Math.max(preload, car.pedal + clamp(request - car.pedal, -step * 16, step * 9))
+  }
+  const throttle = input.digital && !brake && request >= 0 ? car.pedal : request
   // Reverse hill start. Above a roughly 7% grade, allow extra torque at
   // low speed only while backing up under power. Keep normal drivetrain
   // and rear tyre limits, and leave the slope force itself unchanged.
@@ -97,8 +125,11 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   // requested curvature to taper longitudinal force before slip builds.
   const demand = Math.min(1, Math.abs(car.delta)*speed*speed/(mu*g*L + 1e-6))
   const grip = mu * loadR * (1 - .63*demand*demand)
-  const brakeF = dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, mu * loadF * (1 - .33*demand*demand))
-  const brakeR = dir * Math.min(brake * p.maxBrakeForce * (1 - p.brakeFront), grip)
+  // Keep the rear axle tracking through a brake-and-release manoeuvre.
+  // Steering angle alone goes to zero before the car stops rotating.
+  const turning = input.digital ? clamp((Math.abs(car.v) + Math.abs(car.r) * L) * 2, 0, 1) : 0
+  const brakeF = dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, mu * loadF * (1 - Math.max(.33*demand*demand, .05*turning)))
+  const brakeR = dir * Math.min(brake * p.maxBrakeForce * (1 - p.brakeFront), grip, mu * loadR * (1 - .20*turning))
   const fxF = -brakeF
   // Retain some lateral bite under full keyboard throttle on lower-grip
   // surfaces. Otherwise a cross slope alone can spin the car on setts.
@@ -133,6 +164,10 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   // Dynamic model at speed, kinematic rolling near rest where slip angles are ill-defined.
   let uNext = car.u + (accelU + dynamic * car.v * car.r) * step
   if (dir !== 0 && Math.sign(uNext) !== dir && (brake > 0 || throttle === 0)) uNext = 0 // brakes and drag stop, never reverse
+  // Once stopped, hold the bank using only the requested braking force
+  // and available tyre friction. A released brake still allows rolling.
+  if (input.digital && brake && !throttle && Math.abs(car.u) <= .05 &&
+      Math.abs(slopeF) <= Math.min(mu*g, brake*p.maxBrakeForce/p.mass)) uNext = 0
   const rKin = (uNext * Math.tan(car.delta)) / L
   car.r = dynamic * (car.r + accelR * step) + (1 - dynamic) * rKin
   car.v = dynamic * (car.v + (accelV - car.u * car.r) * step) + (1 - dynamic) * rKin * p.cgToRear

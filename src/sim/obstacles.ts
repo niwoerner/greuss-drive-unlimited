@@ -1,4 +1,4 @@
-import type { Car } from './car.ts'
+import { step, type Car } from './car.ts'
 import type { Heightfield } from '../world/heightfield.ts'
 
 // Driver and obstacle geometry are in metres in the game XZ plane. The box
@@ -91,6 +91,15 @@ export function obstacles(solids: Footprint[]) {
     if (car.heading !== heading && blocked(x,z,car.heading)) {
       car.heading = heading
       car.r = 0
+      // At parking speeds the bicycle model generates lateral velocity
+      // from yaw. If the car cannot pivot or slide, suppress this component
+      // using the same speed blend as stepCar. Leave outward motion free.
+      const dynamic = Math.max(0, Math.min(1, (Math.abs(car.u)-1.5)/2.5))
+      if (dynamic < 1 && blocked(car.x,car.z,heading)) car.v *= dynamic
+      const c = Math.cos(heading), s = Math.sin(heading)
+      car.x = x + (car.u*s + car.v*c)*step
+      car.z = z + (car.v*s - car.u*c)*step
+      car.y = field.sample(car.x,car.z)
     }
     let dx = car.x-x, dz = car.z-z
     for (let pass = 0; pass < 2; pass++) {
@@ -106,8 +115,6 @@ export function obstacles(solids: Footprint[]) {
       const t = Math.max(0, time - .001 / Math.max(.001, -into))
       x += t*dx
       z += t*dz
-      dx = (dx - into*nx)*(1-t)
-      dz = (dz - into*nz)*(1-t)
       const s = Math.sin(car.heading), c = Math.cos(car.heading)
       const forward = nx*s - nz*c, right = nx*c + nz*s
       const normal = Math.min(0, car.u*forward + car.v*right)
@@ -116,9 +123,24 @@ export function obstacles(solids: Footprint[]) {
       if (normal < -1 && (!car.impact || car.ticks - car.impact.tick > 12 || -normal > car.impact.speed)) {
         car.impact = { tick: car.ticks, speed: -normal, forward, right }
       }
-      car.u -= normal*forward
-      car.v -= normal*right
-      car.r = 0
+      // Inelastic normal impulse and dry sliding friction. Limit scrub to a
+      // fraction of the incoming normal speed, never reverse the slide. Apply
+      // it to the rest of this tick too, before sweeping for a second wall.
+      const tangent = car.v*forward - car.u*right
+      const keep = Math.max(0, 1 + .18*normal / Math.max(1e-8, Math.abs(tangent)))
+      dx = (dx - into*nx)*(1-t)*keep
+      dz = (dz - into*nz)*(1-t)*keep
+      const scrub = (1-keep)*tangent
+      car.u -= normal*forward - scrub*right
+      car.v -= normal*right + scrub*forward
+
+      // Torque about the centre from the corner facing the wall. The lever
+      // changes sign when backing in. At a square hit both corners share the
+      // impulse. Keep the yaw kick bounded and let the tyres settle it.
+      const side = (n: number) => Math.max(-1, Math.min(1, n/.05))
+      const lever = halfWidth*side(right)*forward - halfLength*side(forward)*right
+      const kick = Math.min(.9, Math.abs(tangent)*keep*.15, -normal*Math.abs(lever)*.095)
+      car.r = car.r*.7 + Math.sign(lever)*kick
       car.ax = 0
     }
     car.x = x
