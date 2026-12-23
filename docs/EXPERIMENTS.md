@@ -489,3 +489,9 @@ Keep. 131 tests passed including the new keyboard regression. Eight captures, ga
 A low LoD2 shell blocked mapped service bridge 38913580. Use its top as the inferred deck, keep solid shoulders, and redrape the runtime road in village and village-south only. The identity, alignment and width checks protect other structures. DGM source samples remain unchanged on disk. A 2 m grid raises the abutment beside one nearby house by up to 1.45 m. The crossing has no drivable underpass.
 
 Keep. Previously the car hit the footprint within 3.9 m. Both directions and modes now clear 24 m on both maps. All 406 shoulder probes per map still block. 1,008 additional steering cases completed, with one extra scrape per area under a 300 ms steering input toward the shoulder at 72 km/h after the steering change. Metal crossing views showed the tyres seated. 134 tests, ten area launches and drive smoke passed. Eight benchmark captures and gated metrics unchanged.
+
+## 2026-12-23 · brook-banks
+
+A uniform green strip and round stream endcaps extending onto the walk made the water look pasted on. Cluster sedges and soften the waterline with a narrow strip of estimated wet silt. Allow for the 1.38 m walk, 55 cm stream fringe and road sample spacing. Keep the survey centreline and buried reaches intact.
+
+Keep after checking four public crossings, the brook, pond, Dorfplatz and eight benchmark views. All 36 expanded sections remain, with 7.914 m less exposed water along 1,060.380 m of channel. At Kreuzwegstraße 32 and 63 cm of overlap became 65 and 35 cm of clearance. One private driveway texture still meets water at Raiffeisenstraße. Expanded water geometry adds 278 triangles. Benchmark submission fell from 763,193 to 763,177 at 53 draws. 134 tests, ten area launches, build, drive and evaluation passed. Concurrent software load time rose from 28.0 to 42.5 s.

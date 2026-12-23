@@ -140,6 +140,12 @@ for (const id of ['world', 'village']) {
     const roads = await Bun.file(base + 'roads.json').json()
     const grid = new Heightfield(manifest.terrain, new Float32Array(await Bun.file(base + 'terrain.bin').arrayBuffer()))
     const surface = mesh(roads, grid, manifest.slice.name)
+    // Keep the rounded ends off both Kreuzwegstraße walks while
+    // preserving the open Ziegelbach reaches beside the crossing.
+    expect(streamAt(surface, -260.8, 172.6)).toBe(false)
+    expect(streamAt(surface, -253.7, 171.54)).toBe(false)
+    expect(streamAt(surface, -262.5, 173)).toBe(true)
+    expect(streamAt(surface, -252.4, 171.5)).toBe(true)
     expect(digest(surface)).toEqual(digest(mesh(roads, grid, manifest.slice.name)))
     expect(surface.children.length).toBe(id === 'world' ? 0 : 1)
     const { position: p, channel: c, normal: n } = surface.geometry.attributes

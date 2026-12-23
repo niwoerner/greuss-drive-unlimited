@@ -20,9 +20,13 @@ export function shoreline(field: Heightfield) {
       (v > u ? (v - u) * field.at(c, r + step) : (u - v) * field.at(c + step, r))
     )
   }
-  function tuft(x: number, y: number, z: number, height: number, seed: number) {
-    const hue = new THREE.Color().lerpColors(new THREE.Color(0x6a7536), new THREE.Color(0xb7a756), hash(seed) * 0.82)
-    for (let i = 0; i < 13; i++) {
+  function tuft(x: number, y: number, z: number, height: number, seed: number, stream = false) {
+    const hue = new THREE.Color().lerpColors(
+      new THREE.Color(stream ? 0x78843d : 0x6a7536),
+      new THREE.Color(stream ? 0xb4b363 : 0xb7a756),
+      hash(seed) * 0.82
+    )
+    for (let i = 0; i < (stream ? 5 : 13); i++) {
       const n = seed * 19.78 + i + 0.17
       const angle = hash(n) * 6.283,
         t = hash(n + 0.2)
@@ -31,8 +35,8 @@ export function shoreline(field: Heightfield) {
       const bx = x + 0.17 * t * dx,
         bz = z + 0.17 * t * dz
       const h = height * (0.45 + 0.76 * hash(n + 0.4)),
-        lean = h * (0.12 + 0.6 * t * t),
-        w = 0.015 + 0.027 * hash(n + 0.6)
+        lean = h * ((stream ? 0.24 : 0.12) + 0.6 * t * t),
+        w = (stream ? 0.031 : 0.015) + 0.027 * hash(n + 0.6)
       const base = Math.min(y, ground(bx, bz) + 0.12) - 0.065
       pos.push(bx + dz * w, base, bz - dx * w, bx - dz * w, base, bz + dx * w, bx + dx * lean, base + h, bz + dz * lean)
       for (const shade of [0.22, 0.22, 0.85 + hash(n + 0.7)]) rgb.push(hue.r * shade, hue.g * shade, hue.b * shade)

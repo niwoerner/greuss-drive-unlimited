@@ -21,10 +21,14 @@ export function water({ field, roads, clouds, manifest, ripplePhase }: World): T
   // is ambiguous at bridges and driveways, even for narrow crossings.
   const exclusions = new Map<number, number[][]>()
   const key = (x: number, z: number) => Math.floor(x / 10) * 10000 + Math.floor(z / 10)
-  for (const road of roads)
+  for (const road of roads) {
+    // Match the public walk in paintStreets, then allow for a 55 cm
+    // stream fringe including rounded endcaps. Pad the point radius
+    // for the 1 m half-gap between road samples and stream sampling.
+    const walk = road.highway === 'residential' || road.highway === 'secondary'
+    const radius = walk ? Math.hypot(road.width * 0.5 + 1.38 + 0.55, 1) + 0.01 : road.width * 0.5 + 0.9
     for (const [x, , z] of road.points) {
       if (x < -830 || x > 270 || z < 75 || z > 465) continue
-      const radius = road.width * 0.5 + 0.9
       for (let i = -1; i <= 1; i++)
         for (let j = -1; j <= 1; j++) {
           const k = key(x + i * 10, z + j * 10)
@@ -32,6 +36,7 @@ export function water({ field, roads, clouds, manifest, ripplePhase }: World): T
           exclusions.get(k)!.push([x, z, radius * radius])
         }
     }
+  }
 
   const shore = manifest?.slice.name === 'village' ? shoreline(field) : null
   for (const { id, kind, points } of courses) {
@@ -60,15 +65,21 @@ export function water({ field, roads, clouds, manifest, ripplePhase }: World): T
       function reach(start: number, end: number) {
         if (end - start < 0.5) return
         if (shore) {
-          for (let t = start + 1; t < end - 1; t += 1.36) {
+          // Break up the sedge margin in colonies, leaving gaps at crossings.
+          for (let t = start + 0.75; t < end - 0.75; t += 1.12) {
             const px = x + t * dx,
               pz = z + t * dz
-            const seed = px + 0.7 * pz
-            if (Math.sin(seed * 1.4) < 0.27) continue
-            const offset = Math.cos(seed * 0.36) < 0 ? -0.48 : 0.48
-            const bx = px + dz * offset,
-              bz = pz - dx * offset
-            shore.tuft(bx, shore.ground(bx, bz), bz, 0.49 + 0.22 * Math.sin(seed * 6), seed)
+            for (const side of [-1, 1]) {
+              const seed = px * 1.46 - pz * 0.73 + side * 4.7
+              const stand = Math.sin(px * 0.54 + pz * 0.81 + side * 1.3) + 0.7 * Math.cos(seed * 1.7)
+              if (stand < 0.05) continue
+              const offset = side * (0.54 + 0.09 * Math.cos(seed * 3.2))
+              const along = 0.38 * Math.sin(seed * 4.2)
+              const bx = px + dz * offset + dx * along,
+                bz = pz - dx * offset + dz * along
+              if (exclusions.get(key(bx, bz))?.some(([X, Z, r2]) => (X - bx) ** 2 + (Z - bz) ** 2 < r2)) continue
+              shore.tuft(bx, shore.ground(bx, bz), bz, 0.28 + 0.23 * stand + 0.12 * Math.cos(seed * 1.9), seed, true)
+            }
           }
         }
         const seen = new Set<number>()
@@ -132,11 +143,22 @@ export function water({ field, roads, clouds, manifest, ripplePhase }: World): T
         .replace(
           '#include <color_fragment>',
           `
-        float edge=0.;
+        float edge=0., bank=0., grain=0.;
         if(course.z>0.){
           float width=.38+.05*sin(dot(waterXZ,vec2(.73,.58)));
           edge=length(vec2(course.x-clamp(course.x,0.,course.z),course.y))/width;
-          if(edge>1.) discard;
+          ${shore ? `
+          // A narrow strip of silt on the same DGM cells, outside the
+          // measured centreline's estimated wetted width. Keep within 55 cm.
+          float d=edge*width;
+          if(d>.55) discard;
+          grain=sin(dot(waterXZ,vec2(23.,17.))) * sin(dot(waterXZ,vec2(7.,-34.)));
+          float fringe=.504+.027*sin(dot(waterXZ,vec2(2.2,-4.8)))+.018*grain;
+          float along=min(course.x,course.z-course.x);
+          float seam=smoothstep(.04,.66,along);
+          if(d>mix(width,fringe,seam)) discard;
+          bank=smoothstep(width-.023+.024*grain,width+.025,d)*seam;
+          ` : 'if(edge>1.) discard;'}
         }
         // Whole cycles close the loop. Shared world coordinates keep adjacent
         // stream reaches continuous, with quicker cross-ripples than the ponds.
@@ -148,10 +170,17 @@ export function water({ field, roads, clouds, manifest, ripplePhase }: World): T
       `
         )
         .replace(
+          '#include <roughnessmap_fragment>',
+          '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.94,bank);'
+        )
+        .replace(
           '#include <normal_fragment_maps>',
           `
+        detail*=1.-bank;
         normal=normalize(normal+mat3(viewMatrix)*vec3(.026*ripple,0.,.042*sin(4.*ripple))*detail);
         diffuseColor.rgb+=vec3(.115,.155,.19)*pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);
+        vec3 silt=mix(vec3(.042,.031,.018),vec3(.11,.119,.036),smoothstep(1.,1.42,edge));
+        diffuseColor.rgb=mix(diffuseColor.rgb,silt*(1.+.38*grain),bank);
       `
         )
   }
