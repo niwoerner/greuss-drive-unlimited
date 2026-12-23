@@ -7,12 +7,13 @@ import viewpoints from '../evals/viewpoints.json'
 import { buildScene, loadWorld, sunDirection } from './scene.ts'
 import { advance, createCar } from './sim/car.ts'
 import { lonLatToUtm, utmToGame } from './world/coords.ts'
+import { meshHeight } from './world/terrainMesh.ts'
 
 const params = new URLSearchParams(location.search)
 const deg = Math.PI / 180
 
 const world = await loadWorld(`${import.meta.env.BASE_URL}${params.get('world') ?? 'world'}`)
-const { scene, sun, car: carMesh } = buildScene(world)
+const { scene, sun, car: carMesh, footprint, mesh } = buildScene(world)
 // Resolve edges in linear light before mapping the scene to the display.
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
 renderer.setPixelRatio(1)
@@ -26,6 +27,16 @@ document.body.appendChild(renderer.domElement)
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.3, 3000)
 
 const hdr = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float')
+const surroundings = new THREE.WebGLCubeRenderTarget(128, { type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType })
+const probe = new THREE.CubeCamera(.25, 110, surroundings)
+carMesh.traverse(part => {
+  if (!(part instanceof THREE.Mesh)) return
+  const mat = part.material
+  if (mat.name !== 'trim') {
+    mat.envMap = surroundings.texture
+    mat.envMapIntensity = mat.name === 'glass' ? 1.45 : 1.05
+  }
+})
 const frame = new THREE.WebGLRenderTarget(innerWidth, innerHeight, {
   type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType,
   samples: 4, depthTexture: new THREE.DepthTexture(innerWidth, innerHeight)
@@ -92,6 +103,22 @@ const finish = new FullScreenQuad(new THREE.ShaderMaterial({
 renderer.info.autoReset = false
 function render() {
   renderer.info.reset()
+  footprint.set(0, 0, 0, 0)
+  if (carMesh.visible) {
+    // Like Fuji Drift, sample the surroundings without the vehicle. Reuse
+    // the probe over short driving distances, never across distinct stills.
+    const distance = Math.hypot(probe.position.x - car.x, probe.position.z - car.z)
+    if (distance > (car.ticks ? 4 : 0)) {
+      probe.position.set(car.x, carMesh.position.y + 1.15, car.z)
+      carMesh.visible = false
+      sun.shadow.autoUpdate = false
+      sun.shadow.needsUpdate = true
+      probe.update(renderer, scene)
+      sun.shadow.autoUpdate = true
+      carMesh.visible = true
+    }
+    footprint.set(car.x, car.z, Math.cos(car.heading), Math.sin(car.heading))
+  }
   renderer.setRenderTarget(frame)
   renderer.render(scene, camera)
   viewSun.copy(sun.userData.dir).transformDirection(camera.matrixWorldInverse)
@@ -103,6 +130,8 @@ let car = createCar(world.field, 22, -34, 252 * deg)
 
 function setTime(time: string) {
   sun.userData.dir.copy(sunDirection(time))
+  probe.position.x = Infinity
+  sun.position.copy(sun.target.position).addScaledVector(sun.userData.dir, 500)
 }
 setTime(params.get('time') ?? viewpoints.time)
 
@@ -113,10 +142,15 @@ function placeSun(focus: THREE.Vector3) {
 }
 
 function placeCarMesh() {
-  const [gx, gz] = world.field.slope(car.x, car.z)
-  const fx = Math.sin(car.heading), fz = -Math.cos(car.heading)
-  carMesh.position.set(car.x, car.y, car.z)
-  carMesh.rotation.set(Math.atan(gx * fx + gz * fz), -car.heading, Math.atan(gx * Math.cos(car.heading) + gz * Math.sin(car.heading)), 'YXZ')
+  // Fit the rigid body to the four tyre contacts on the rendered triangles.
+  // The driving model continues to sample the original one-metre heightfield.
+  const s = Math.sin(car.heading), c = Math.cos(car.heading)
+  const [fl, fr, rl, rr] = [[-.79,-1.2],[.79,-1.2],[-.79,1.4],[.79,1.4]].map(([x,z]) =>
+    meshHeight(mesh, world.field, car.x + x*c - z*s, car.z + x*s + z*c))
+  const pitch = (fl + fr - rl - rr) / (2 * 2.6)
+  const roll = (fr + rr - fl - rl) / (2 * 1.58)
+  carMesh.position.set(car.x, (fl + fr + rl + rr) / 4 + .1 * pitch - .01, car.z)
+  carMesh.rotation.set(Math.atan(pitch), -car.heading, Math.atan(roll), 'YXZ')
 }
 
 const chaseTarget = new THREE.Vector3()
@@ -184,6 +218,7 @@ const api = {
   teleport(o: { x?: number; z?: number; lat?: number; lon?: number; heading: number }) {
     const [x, , z] = o.lat !== undefined ? utmToGame(...lonLatToUtm(o.lon!, o.lat)) : [o.x!, 0, o.z!]
     car = createCar(world.field, x, z, o.heading * deg)
+    carMesh.visible = true
     placeCarMesh()
     chase()
   },

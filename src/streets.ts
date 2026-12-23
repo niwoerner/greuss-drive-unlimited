@@ -3,7 +3,7 @@ import type { World } from './scene.ts'
 import { meshHeight, terrainMesh } from './world/terrainMesh.ts'
 
 // Paint on the rendered ground itself: no lifted ribbons or terrain poking through on slopes.
-export function paintStreets(world: World, material: THREE.MeshStandardMaterial, turf: THREE.Texture) {
+export function paintStreets(world: World, material: THREE.MeshStandardMaterial, turf: THREE.Texture, footprint: THREE.Vector4) {
   const { cols, rows, x0, z0 } = world.field.info
   const width = cols * 2, height = rows * 2
   // Half-metre grid. Road, dirt and footpath edge distances use 5 cm steps with zero at byte 80.
@@ -101,6 +101,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
     shader.uniforms.turf = { value: turf }
     shader.uniforms.streetDistances = { value: distances }
     shader.uniforms.aggregate = { value: noise }
+    shader.uniforms.carPose = { value: footprint }
     shader.uniforms.streetGrid = { value: new THREE.Vector4(x0 - 0.25, z0 - 0.25, cols, rows) }
     shader.vertexShader = 'varying vec2 streetXZ;\n' + shader.vertexShader.replace(
       '#include <begin_vertex>', '#include <begin_vertex>\nstreetXZ = position.xz;')
@@ -109,7 +110,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       uniform sampler2D streetDistances;
       uniform sampler2D aggregate, turf;
       uniform sampler2D tarMap, tarNormal, settMap, settNormal;
-      uniform vec4 streetGrid;
+      uniform vec4 streetGrid, carPose;
     ` + shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       vec4 sampleGrid = texture2D(streetDistances, (streetXZ - streetGrid.xy) / streetGrid.zw);
@@ -260,6 +261,15 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       #include <aomap_fragment>
       // Walls screen the diffuse sky. Keep direct sun separate so lit paving stays bright.
       reflectedLight.indirectDiffuse *= .42 + .58 * smoothstep(0., 4.5, wall);
+      // Project ambient shade onto the actual paving, including its crossfall.
+      vec2 delta = streetXZ - carPose.xy;
+      if (dot(carPose.zw,carPose.zw) > .5 && dot(delta,delta) < 9.) {
+        vec2 local = mat2(carPose.z,-carPose.w,carPose.w,carPose.z) * delta;
+        vec2 q = abs(local - vec2(0.,.1));
+        float chassis = length(max(q - vec2(.62,1.66),0.));
+        float tyre = length((q - vec2(.79,1.3))*vec2(1.25,1.));
+        reflectedLight.indirectDiffuse *= (.22 + .78*smoothstep(.0,.67,chassis)) * (.08 + .92*smoothstep(.09,.38,tyre));
+      }
     `)
   }
   return streetEdges(world, data, noise, insets)

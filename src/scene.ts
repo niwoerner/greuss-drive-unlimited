@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
 import { churchGrounds } from './churchGrounds.ts'
+import { carObject } from './coupe.ts'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
 import { terrainMesh } from './world/terrainMesh.ts'
 import { paintStreets } from './streets.ts'
@@ -71,7 +72,7 @@ function terrainObject(field: Heightfield, map: THREE.Texture) {
   obj.name = 'terrain'
   const { group, turf } = vegetation(field, mesh)
   obj.add(group)
-  return { terrain: obj, turf }
+  return { terrain: obj, turf, mesh }
 }
 
 function buildingsObject(world: World) {
@@ -95,27 +96,6 @@ function buildingsObject(world: World) {
   obj.castShadow = obj.receiveShadow = true
   obj.name = 'buildings'
   return obj
-}
-
-export function carObject() {
-  const car = new THREE.Group()
-  const paint = new THREE.MeshStandardMaterial({ color: 0x1f5fbf, roughness: 0.35, metalness: 0.4 })
-  const glass = new THREE.MeshStandardMaterial({ color: 0x1a2028, roughness: 0.1, metalness: 0.2 })
-  const tyre = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 })
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 4.2), paint)
-  body.position.y = 0.65
-  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.55, 2.1), glass)
-  cabin.position.set(0, 1.25, 0.25)
-  car.add(body, cabin)
-  for (const [x, z] of [[-0.82, -1.3], [0.82, -1.3], [-0.82, 1.3], [0.82, 1.3]]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.25, 16), tyre)
-    w.rotation.z = Math.PI / 2
-    w.position.set(x, 0.33, z)
-    car.add(w)
-  }
-  car.traverse((o) => (o.castShadow = true))
-  car.name = 'car'
-  return car
 }
 
 // Solar position for Greußenheim on 21 June 2026 at local summer time (UTC+2). NOAA approximation.
@@ -278,11 +258,12 @@ export function buildScene(world: World) {
   sun.shadow.normalBias = 0.055
   sun.shadow.radius = 2.3
   scene.add(sun, sun.target)
-  const { terrain, turf } = terrainObject(world.field, world.orthophoto)
-  scene.add(paintStreets(world, terrain.material, turf))
+  const { terrain, turf, mesh } = terrainObject(world.field, world.orthophoto)
+  const footprint = new THREE.Vector4()
+  scene.add(paintStreets(world, terrain.material, turf, footprint))
   scene.add(hauptstrasseDetails(world.field))
   scene.add(terrain, buildingsObject(world), churchObject(), churchGrounds(world.field, terrain.geometry))
   const car = carObject()
   scene.add(car)
-  return { scene, sun, car }
+  return { scene, sun, car, footprint, mesh }
 }
