@@ -9,6 +9,15 @@ export const lawnFinish = `
   float distanceM = length(vViewPosition);
   float cover = smoothstep(.52,.85,grass) * smoothstep(.56,.85,d.b)
               * smoothstep(1.38,1.58,d.r);
+  // Use the nearby wall distance on the steep, shadowed Dorfplatz bank
+  // where the aerial blends the gable of 434062 into the ground.
+  vec2 bankEdge = abs(p-vec2(-33.5,-116.5)) - vec2(12.,9.);
+  float dorfBank = 1.-smoothstep(0.,2.5,max(bankEdge.x,bankEdge.y));
+  float bankGrass = smoothstep(.56,.85,d.b) * smoothstep(1.38,1.58,d.r)
+                  * smoothstep(.12,.52,d.a) * (1.-access) * smoothstep(1.1,4.9,wall);
+  float upBank = abs(dot(normalize(vNormal),viewMatrix[1].xyz));
+  float flatCover = cover * smoothstep(2.5,4.,wall);
+  cover = mix(cover,mix(bankGrass,flatCover,smoothstep(.86,.98,upBank)),dorfBank);
   if (cover > 0. && distanceM < 110.) {
     vec3 n = abs(normalize(vNormal) * mat3(viewMatrix));
     vec3 weights = n*n;

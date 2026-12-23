@@ -554,3 +554,11 @@ Keep. At 18 km/h an assisted stop on the open bay fell from 1.046 m to 0.866 m. 
 Level building bases can float above sloping terrain. Fill the space directly beneath the measured wall edge with inferred plinth material. Skip road and path buffers and the service bridge. No changes to surveyed walls, heights or collisions.
 
 Keep after inspecting the creek wall, factory, Dorfplatz and eight benchmark views. The 67 cm creek gap closed. Across ten expanded maps 633 building IDs received infill. In the central map the measured length of gaps over 10 cm fell from 2,724.5 to 199.8 m. Remaining gaps include walls next to roads and some elevated garage thresholds. One batched mesh adds 2,962 triangles in the centre and 32 in the south. Benchmark captures and gated metrics unchanged. 154 tests, ten area launches, build and drive passed. Concurrent software median 721.4 → 828.8 ms.
+
+## 2026-12-23 · dorf-bank-finish
+
+On the shaded west bank the aerial colour threshold put a dark triangle on one continuous face. Infer turf on steep ground near the gable from wall distance, fading the override on level surfaces. The first gradient trial also repainted 14,605 of 32,437 upper paving pixels by more than eight levels. The slope guard reduced this to zero in the expanded daylight sample. Keep. In the exact owner view at (591,425) and (604,425), the peak channel difference dropped from 68 to 6. This is a material estimate. The steep grade remains.
+
+All 154 tests, ten area launches, production build, drive and eight-view evaluation passed. No change in gated metrics. Concurrent software median increased 828.8 → 1,036.5 ms.
+
+Separate rejected experiment. Dynamic grove indices reduced moving chase submissions by 5,024–10,371 triangles with identical images, but total frame time showed no reliable gain in 24 paired Metal trials per route. Central GPU mean rose from 8.284 to 8.767 ms. Keep the existing grove submission path.
