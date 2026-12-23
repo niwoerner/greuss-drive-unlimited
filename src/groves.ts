@@ -3,7 +3,11 @@ import type { World } from './scene.ts'
 
 // Aerial colour suggests a canopy, not an individual surveyed tree. Keep the
 // hand-planted centre and courtyards, road widths and all projected roofs clear.
-function sites(world: World, photo: ImageData, random: () => number) {
+export function groveSites(
+  world: Pick<World, 'field' | 'roads' | 'triangles' | 'roofFloats'>,
+  photo: {width: number, height: number, data: Uint8Array | Uint8ClampedArray},
+  random: () => number, channels = 4
+) {
   const { field, roads, triangles, roofFloats } = world
   const { x0, z0, cols, rows } = field.info
   const blocked = new Uint8Array(cols * rows)
@@ -39,7 +43,7 @@ function sites(world: World, photo: ImageData, random: () => number) {
     // Flat green fields lack the broken pattern of sky-lit and shaded leaves.
     let green = 0, dark = 0, bright = 0, warmth = 0
     for (let j = -4; j <= 4; j += 2) for (let i = -4; i <= 4; i += 2) {
-      const k = ((py + j) * photo.width + px + i) * 4
+      const k = ((py + j) * photo.width + px + i) * channels
       const g = rgb[k+1]
       if (g - rgb[k] < 11 || g - rgb[k+2] < 14) continue
       green++
@@ -66,20 +70,21 @@ function sites(world: World, photo: ImageData, random: () => number) {
   // Distinguish an isolated orchard tree from a stand with a continuous
   // canopy. Preserve the selected trunk positions and collision radii.
   // Broad crowns can overlap their neighbours, never the existing masks.
-  return chosen.map(site => {
+  const trees = chosen.map(site => {
     const col = site.x-x0, row = site.z-z0
     let cover = 0, room = Math.min(7,col,row,cols-1-col,rows-1-row)
     for (let j=-7; j<=7; j++) for (let i=-7; i<=7; i++) {
       if (i*i+j*j < room*room && blocked[(row+j)*cols+col+i]) room = Math.hypot(i,j)
       if (i%2 || j%2 || i*i+j*j < 10 || i*i+j*j > 36) continue
       const u = Math.floor((col+i+.5)*photo.width/cols), v = Math.floor((row+j+.5)*photo.height/rows)
-      const k = (v*photo.width+u)*4, g = rgb[k+1]
+      const k = (v*photo.width+u)*channels, g = rgb[k+1]
       if (g < 102 && g-rgb[k] > 9 && g-rgb[k+2] > 11) cover++
     }
     const stand = THREE.MathUtils.smoothstep(cover,9,18)
     const spread = Math.max(site.radius,Math.min((room-.6)*.92,site.radius*(1+.39*stand)))
     return { ...site, spread }
   })
+  return { trees, blocked, info: field.info }
 }
 
 // Two independent profiles per growth habit and two overhead crowns share one atlas.
@@ -192,8 +197,17 @@ export function groves(world: World, photo: ImageData, roots: number[][]): THREE
   let seed = 3517
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
   const positions: number[] = [], normals: number[] = [], colors: number[] = [], uv: number[] = [], indices: number[] = []
-  for (const { x, y, z, radius, warmth, shade, spread } of sites(world, photo, random)) {
-    roots.push([x,z,radius])
+  // Keep the entire legacy sequence for the local trees. Advance it even
+  // for replaced sites, so distant trees retain their shape and tint.
+  const local = groveSites(world, photo, random).trees
+  const shared = world.orchard?.trees.map(([x,z,radius,spread,warmth,shade]) => ({
+    x, z, radius, warmth, shade,
+    spread: Math.min(spread, .84 * (radius + 1.8) - .05),
+    y: world.field.at(x-world.field.info.x0,z-world.field.info.z0)
+  })) ?? []
+  for (const [i, tree] of [...local, ...shared].entries()) {
+    const { x, y, z, radius, warmth, shade, spread } = tree
+    if (i >= local.length) seed = ((Math.imul(x*2,73856093) ^ Math.imul(z*2,19349663)) & 0x7fffffff) || 1
     const phase = random() * Math.PI, profile = Math.floor(random() * 5)
     const height = (radius*.82+spread*.18) * ([2.08, 2.62, 1.7, 2.17, 1.88][profile] + .88 * random())
     // Preserve local differences in the photographed greens while allowing
@@ -201,6 +215,12 @@ export function groves(world: World, photo: ImageData, roots: number[][]): THREE
     const tint = new THREE.Color().setRGB(.65, .88, 1.09)
       .lerp(new THREE.Color().setRGB(1.32, 1.11, .65), THREE.MathUtils.smoothstep(warmth, 6, 40))
       .multiplyScalar(1.04 + random() * .33 - .47 * shade)
+    if (i < local.length && world.orchard) {
+      if (world.orchard.bounds.some(([a,b,c,d]) => x>=a && x<c && z>=b && z<d)) continue
+      // Shared trunks win conflicts immediately outside a shared strip.
+      if (shared.some(p => (x-p.x)**2+(z-p.z)**2 < (.85*(radius+p.radius))**2)) continue
+    }
+    roots.push([x,z,radius])
     // Two crossing profiles plus a tilted crown to close the top in aerial
     // views. Outward normals soften the seam where the two profiles meet.
     for (let i = 0; i < 3; i++) {
@@ -231,6 +251,7 @@ export function groves(world: World, photo: ImageData, roots: number[][]): THREE
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
   geo.setIndex(indices)
+  if (world.orchard) seed = 3517
   const mat = new THREE.MeshLambertMaterial({
     map: canopy(random), vertexColors: true, side: THREE.DoubleSide, alphaTest: .32, alphaToCoverage: true
   })

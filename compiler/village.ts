@@ -12,6 +12,8 @@ import { terrainSampler, type Shell, type SurveyRoad } from '../tools/survey/mun
 import pins from '../data/survey/sources.json'
 import { parseOsm } from './osm.ts'
 import { roadWidths, triangulate, type Ring } from './geometry.ts'
+import { groveSites } from '../src/groves.ts'
+import { stitchGroves } from './stitchGroves.ts'
 import { bakeSkylight } from './skylight.ts'
 
 // Only the central box is contiguous. Auxiliary boxes include approaches to
@@ -135,10 +137,12 @@ async function aerial(x0: number, z0: number, cols: number, rows: number) {
     filterType: 0
   })
   Bun.Image.backend = 'bun'
-  return new Bun.Image(png).webp({ quality: 76 }).bytes()
+  return { bytes: await new Bun.Image(png).webp({ quality: 76 }).bytes(), width, height, data }
 }
 
 const worlds = []
+const sheets = []
+const manifests = []
 for (const [id, name, west, north, east, south] of regions) {
   const cols = east - west,
     rows = south - north,
@@ -223,10 +227,15 @@ for (const [id, name, west, north, east, south] of regions) {
   }
   if (id === 'village') spawn = [22, -34, 252]
   if (!spawn || solids.blocked(spawn[0], spawn[1], (spawn[2] * Math.PI) / 180)) throw Error('No safe start ' + id)
+  const photo = await aerial(west, north, cols, rows)
+  const triangles = new Float32Array(roof)
+  let seed = 3517
+  sheets.push(groveSites({ field, triangles, roofFloats: triangles.length, roads }, photo,
+    () => (seed = seed * 16807 % 2147483647) / 2147483647, 3))
   const outputs: Record<string, Uint8Array | string> = {
     'terrain.bin': new Uint8Array(heights.buffer),
     'skylight.bin': bakeSkylight(field, new Float32Array(roof)),
-    'terrain.webp': await aerial(west, north, cols, rows),
+    'terrain.webp': photo.bytes,
     'buildings.bin': new Uint8Array(new Float32Array([...roof, ...wall]).buffer),
     'buildings.ids.bin': new Uint8Array(new Uint16Array([...rid, ...wid]).buffer),
     'buildings.json': JSON.stringify(list),
@@ -274,9 +283,19 @@ for (const [id, name, west, north, east, south] of regions) {
         .join('')
     )
   }
-  writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
+  manifests.push(manifest)
   worlds.push({ id, name, west, north, east, south, spawn })
-  console.log(id, list.length, roads.length, spawn, manifest.worldHash.slice(0, 12))
+}
+for (const [i, trees] of stitchGroves(sheets).entries()) {
+  const manifest = manifests[i], id = worlds[i].id, dir = join(out,id)
+  if (trees.bounds.length) {
+    const payload = JSON.stringify(trees)
+    writeFileSync(join(dir, 'groves.json'), payload)
+    manifest.files['groves.json'] = { sha256: hash(payload), bytes: payload.length }
+    manifest.worldHash = hash(Object.values(manifest.files).map(f => f.sha256).join(''))
+  }
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n')
+  console.log(id, trees.trees.length, 'shared trees', manifest.worldHash.slice(0,12))
 }
 if (covered.size !== all.size) throw Error('Missing buildings ' + [...all].filter((id) => !covered.has(id)).join())
 writeFileSync(join(out, 'village-index.json'), JSON.stringify({ worlds }, null, 2) + '\n')

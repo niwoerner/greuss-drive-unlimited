@@ -9,6 +9,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
+import { appearanceSeeds } from './appearanceSeeds.ts'
 import { churchGrounds } from './churchGrounds.ts'
 import { parking, vehicleDimensions } from './world/parking.ts'
 import { parkedCar } from './parked.ts'
@@ -33,7 +34,7 @@ export async function loadWorld(base: string) {
   const manifest = await (await get('manifest.json')).json()
   const loader = new THREE.TextureLoader()
   const [terrain, skylight, orthophoto, clouds, asphalt, asphaltNormal, pavers, paversNormal,
-    clay, clayNormal, stucco, stuccoNormal, buildings, ids, roads] = await Promise.all([
+    clay, clayNormal, stucco, stuccoNormal, buildings, ids, roads, orchard] = await Promise.all([
     get('terrain.bin').then((r) => r.arrayBuffer()),
     get('skylight.bin').then((r) => r.arrayBuffer()),
     loader.loadAsync(`${base}/terrain.webp`),
@@ -48,7 +49,8 @@ export async function loadWorld(base: string) {
     loader.loadAsync(`${base}/stucco-normal.webp`),
     get('buildings.bin').then((r) => r.arrayBuffer()),
     get('buildings.ids.bin').then((r) => r.arrayBuffer()),
-    get('roads.json').then((r) => r.json() as Promise<Road[]>)
+    get('roads.json').then((r) => r.json() as Promise<Road[]>),
+    manifest.files['groves.json'] ? get('groves.json').then(r => r.json() as Promise<{ bounds: number[][], trees: number[][] }>) : undefined
   ])
   const bytes = Object.values(manifest.files as Record<string, { bytes: number }>).reduce((s, f) => s + f.bytes, 0)
   const field = new Heightfield(manifest.terrain as HeightfieldInfo, new Float32Array(terrain))
@@ -69,7 +71,7 @@ export async function loadWorld(base: string) {
     triangles: new Float32Array(buildings),
     ids: new Uint16Array(ids),
     roofFloats: manifest.buildings.roofFloats as number,
-    roads,
+    roads, orchard,
     ripplePhase: new THREE.Uniform(0)
   }
 }
@@ -115,15 +117,16 @@ function buildingsObject(world: World, photo: ImageData, sunDirection: THREE.Vec
   const colors = new Float32Array(world.triangles.length)
   const roofs = [0x874733, 0x733c2a, 0x9c5437, 0x6e4a3a, 0x625d59], walls = [0xe9e2d0, 0xded3b8, 0xf1ecdf, 0xd9c7a3, 0xcfc8bb]
   const c = new THREE.Color()
+  const seeds = appearanceSeeds(world.manifest.buildings.count, world.manifest.buildings.ids)
   const roofTris = world.roofFloats / 9
   for (let t = 0; t < world.ids.length; t++) {
-    const id = world.ids[t]
+    const id = seeds[world.ids[t]]
     const palette = t < roofTris ? roofs : walls
     c.set(palette[Math.floor(hash(id + (t < roofTris ? 0 : 5000)) * palette.length)])
     for (let k = 0; k < 3; k++) colors.set([c.r, c.g, c.b], (t * 3 + k) * 3)
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  const { material, trim } = buildingMaterial(geo, world, photo, sunDirection)
+  const { material, trim } = buildingMaterial(geo, world, photo, sunDirection, seeds)
   const obj = new THREE.Mesh(geo, material)
   obj.add(trim)
   obj.castShadow = obj.receiveShadow = true

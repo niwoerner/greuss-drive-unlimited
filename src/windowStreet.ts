@@ -4,14 +4,14 @@ import * as THREE from 'three'
 // walls per building and compass quadrant. Each span uses its real plane,
 // width and gable height, with inferred window spacing in the reflection.
 export function windowStreet(geo: THREE.BufferGeometry, count: number,
-                             fronts: { i: number, left: number, base: number }[]) {
+                             fronts: { i: number, left: number, base: number }[], localIds?: Uint16Array) {
   const pos = geo.getAttribute('position'), normal = geo.getAttribute('normal')
   const face = geo.getAttribute('facade'), profile = geo.getAttribute('profile')
   const spans = fronts.map(({i,left,base}) => {
     const x = pos.getX(left), z = pos.getZ(left)
     const nx = normal.getX(i), nz = normal.getZ(i), width = face.getX(i)
     return { x, z, nx, nz, base, width, mx:x+nz*width*.5, mz:z-nx*width*.5,
-      height:face.getY(i), apex:profile.getX(i), rise:profile.getY(i), id:face.getW(i)-1 }
+      height:face.getY(i), apex:profile.getX(i), rise:profile.getY(i), id:localIds?.[i/3] ?? face.getW(i)-1 }
   }).filter(w => w.width > 2 && w.height > 1.8)
   const cells = new Map<number, typeof spans>()
   const key = (x: number, z: number) => Math.floor(x/34)*1024+Math.floor(z/34)

@@ -1,3 +1,4 @@
+import { appearanceSeeds } from './appearanceSeeds.ts'
 import { finishStyle, observedWalls, paintObserved } from './observedFinishes.ts'
 import { roofFrames } from './roofFrames.ts'
 import { roofTones } from './roofTones.ts'
@@ -11,7 +12,7 @@ import type { World } from './scene.ts'
 
 // Only the shell is surveyed. Derive metre coordinates on it without changing
 // positions, topology or shadow geometry. All joinery and finishes are inferred.
-export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo: ImageData, sunlight: THREE.Vector3) {
+export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo: ImageData, sunlight: THREE.Vector3, seeds = appearanceSeeds(world.manifest.buildings.count, world.manifest.buildings.ids)) {
   const p = geo.getAttribute('position'), normals = geo.getAttribute('normal')
   const local = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3)
   const profile = new THREE.BufferAttribute(new Float32Array(p.count * 4), 4)
@@ -46,7 +47,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo:
       for (let j=i; j<i+3; j++) colors.setXYZ(j,tile.r,tile.g,tile.b)
     }
     for (let j = i; j < i + 3; j++) {
-      face.setXYZ(j, high[id] - low[id] > 20 ? -1 : id, p.getY(j) - roofBase[id], n.z)
+      face.setXYZ(j, high[id] - low[id] > 20 ? -1 : seeds[id], p.getY(j) - roofBase[id], n.z)
       // Across the pitch and up the slope; nearly flat roofs get zinc instead.
       if (slope < 0.12) local.setXYZ(j, p.getX(j), p.getZ(j), -1)
       else local.setXYZ(j, (n.z * p.getX(j) - n.x * p.getZ(j)) / slope, p.getY(j) / slope, 1)
@@ -125,7 +126,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo:
       const x = local.getX(j) - start
       shade.setXY(j, leftShade, rightShade)
       local.setXYZ(j, x, p.getY(j) - base, (b - a) / (width || 1))
-      face.setXYZW(j, width, eave - base, ridge, id + 1)
+      face.setXYZW(j, width, eave - base, ridge, seeds[id] + 1)
       // Measured ridge height and location for the verge shadow. Preserve
       // shallow pitches too, even where an attic window would not fit.
       profile.setXYZW(j,gable ? apex : -1,gable ? rise : topRight-topLeft,0,radius)
@@ -136,9 +137,19 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo:
   geo.setAttribute('facade', face)
   // Preserve the existing curtain seeds, which depend on the opening row.
   nearby.sort((a, b) => Number(!!a.street) - Number(!!b.street))
-  const street = windowStreet(geo, low.length, fronts)
+  // A sparse seed must not force tiny maps to allocate the central
+  // reflection atlas. Reuse an idle byte only if no surveyed plinth
+  // needs RGB. Both flat and recessed windows copy this attribute.
+  const compact = seeds.length <= 256 && seeds.some((seed,i) => seed !== i)
+    && !Array.from(table.values()).some(rows => rows.some(row => row[7]))
+  const rows = compact ? seeds.length : seeds.reduce((n, seed) => Math.max(n, seed + 1), 0)
+  const street = windowStreet(geo, Math.max(1, rows), fronts, compact ? world.ids : undefined)
   const { trim, openings } = kirchplatzTrim(geo, world, nearby)
   paintObserved(geo, world, table, [...nearby, ...fronts])
+  if (compact) {
+    const data = geo.getAttribute('observed')
+    for (let j = walls; j < p.count; j++) data.setY(j, world.ids[Math.floor(j / 3)])
+  }
   // Filter the fine aggregate out at distance instead of sampling an aliased
   // hash in each fragment. Reuse the same noise at metre and centimetre scales.
   const samples = new Uint8Array(128 * 128)
@@ -159,6 +170,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World, photo:
     map.anisotropy = 4
   }
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide })
+  if (compact) material.defines = { ...material.defines, LOCAL_REFLECTION_ROWS: 1 }
   material.onBeforeCompile = (shader) => {
     shader.uniforms.windowWalls = { value: street }
     shader.uniforms.facadeSun = { value: sunlight }
@@ -223,7 +235,11 @@ vec3 streetReflection(vec3 ray, vec3 n, float id, float sky, float blur) {
   int sector = abs(n.x)>abs(n.z) ? (n.x>0. ? 0 : 1) : (n.z>0. ? 2 : 3);
   float limit = 42.;
   for (int k=0;k<6;k++) {
-    ivec2 at = ivec2(sector*12+2*k,int(id)-1);
+    #ifdef LOCAL_REFLECTION_ROWS
+      ivec2 at = ivec2(sector*12+2*k,int(vObserved.g));
+    #else
+      ivec2 at = ivec2(sector*12+2*k,int(id)-1);
+    #endif
     vec4 plane = texelFetch(windowWalls,at,0);
     if (dot(plane.zw,plane.zw)<.5) break;
     float incidence = dot(plane.zw,ray.xz);
