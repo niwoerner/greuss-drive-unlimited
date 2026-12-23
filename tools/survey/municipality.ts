@@ -20,13 +20,14 @@ export function municipality() {
   const byId = new Map(world.map(b => [b.id, b]))
   const buildings: House[] = []
   const walls = new Map<string, Vec3[][]>()
+  const roofs = new Map<string, Vec3[][]>()
   for (const file of gml) {
     const tile = basename(file).replace(/^lod2_/, '').replace('.gml', '')
     for (const chunk of readFileSync(file, 'utf8').split('<bldg:Building gml:id="').slice(1)) {
       if (chunk.match(/name="Gemeindeschluessel">\s*<gen:value>(\d+)</)?.[1] !== pins.municipality) continue
       const id = chunk.split('"', 1)[0]
       if (walls.has(id)) throw Error('Duplicate building ' + id)
-      const rings: Vec3[][] = []
+      const rings: Vec3[][] = [], planes: Vec3[][] = []
       let footprint: number[][] = [], ground = Infinity, roof = -Infinity
       for (const [, kind, positions] of chunk.matchAll(/<bldg:(Ground|Roof|Wall)Surface[\s\S]*?<gml:posList>([^<]+)</g)) {
         const coords = positions.trim().split(/\s+/).map(Number)
@@ -37,6 +38,7 @@ export function municipality() {
           roof = Math.max(roof, mm(y))
         }
         if (kind === 'Wall') rings.push(ring)
+        if (kind === 'Roof') planes.push(ring)
         if (kind === 'Ground') {
           if (footprint.length || ring[0].join() !== ring.at(-1)!.join()) throw Error('Unexpected ground ' + id)
           footprint = ring.slice(0, -1).map(([x, , z]) => [x, z])
@@ -51,10 +53,11 @@ export function municipality() {
       const addressStreet = address?.replace(/\s+\d.*$/, '') ?? null
       buildings.push({ ...shell, addressStreet, inWorld: !!compiled, tile })
       walls.set(id, rings)
+      roofs.set(id, planes)
     }
   }
   if (world.some(b => !walls.has(b.id))) throw Error('Missing world ID')
-  return { buildings: buildings.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0), walls }
+  return { buildings: buildings.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0), walls, roofs }
 }
 
 // Keep each original DGM grid in memory. Pixel indices are global to

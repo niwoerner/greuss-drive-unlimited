@@ -2,6 +2,8 @@ import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { extractArchitecture } from './architecture'
 import { sightlines } from './geo-visibility'
 import { surfaceSampler } from './surface'
+import { repairSurfaces, updatePlanes } from './repair'
+import { checkRoof } from './roof-check'
 import { modelling } from './model'
 import { frontages } from './frontages'
 import { extendedRoads, municipality, terrainSampler } from './municipality'
@@ -22,16 +24,21 @@ function save(name: string, value: unknown) {
 
 export async function buildSurvey() {
   verifySources()
-  const { buildings: shells, walls } = municipality()
+  const { buildings: shells, walls, roofs } = municipality()
   const sample = await terrainSampler()
   const roads = extendedRoads(sample, shells)
   const osmXml = readFileSync(osmPath, 'utf8')
-  const rows = frontages(shells, roads, walls, sample)
   const surface = await surfaceSampler(shells)
+  const repair = repairSurfaces(shells, roofs, walls, surface)
+  const rows = frontages(shells, roads, walls, sample)
   const measure = sightlines(shells, surface)
   const facades = rows.facades.map(f => ({ ...f, sightlines: measure(f) }))
   const details = await extractArchitecture(shells, gml, osmXml, dop.slice(2), facades)
-  const entries = rows.buildings.map(b => ({ ...b, architecture: details[b.id] }))
+  updatePlanes(details[repair.buildingId], roofs.get(repair.buildingId)!)
+  const entries = rows.buildings.map(b => ({
+    ...(b.id === repair.buildingId ? { surfaceRepair: repair } : {}),
+    ...b, architecture: details[b.id], roofCheck: checkRoof(b, roofs.get(b.id)!, surface)
+  }))
   const context = { sample, roads, osmXml, surface }
   const scores = scoreBuildings(entries, facades, context)
   const buildings = entries.map(b => ({ ...b, qa: scores[b.id] }))
