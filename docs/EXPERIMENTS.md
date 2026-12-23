@@ -2,6 +2,12 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: continuous streets and village paving (`street-frontages`)
+
+**Kept as a visual proposal.** Joining OSM strips before shading should remove grass slivers and let gutters turn around junctions. A half-metre distance grid paints asphalt, tracks and paths on the existing ground. Nearby LoD2 walls suggest 1.65–5 m of paving, fading out 12–14 m from walls. These are inferred edges, not surveyed kerbs. The first pass (`streets`) left broken paving at Kirchplatz and took 2,400 ms to load. Two distance sweeps replaced the wide wall search.
+
+Against `32ecadf`, all geography and driving results stayed identical. Draws 16 → 15, triangles 276,068 → 266,366, world 3,120,081 bytes unchanged. The grid uses 6.72 MB at runtime. SwiftShader load 455 → 811 ms, frame p50 185.9 → 245.5 ms and p95 207.5 → 355.1 ms. Check GPU cost before adopting. All seven captures changed (2.753–14.855%); Hauptstraße loses the grass cuts, Kirchplatz keeps an open verge behind the pavement, and the aerial retains dirt tracks. No budget changes.
+
 ## 2026-12-23: baseline for the Kirchplatz slice
 
 **Kept.** This is the first committed baseline (`evals/baseline`), rendered by the benchmark-only renderer. It covers a 700 × 600 m slice around Kirchplatz with 977 LoD2 buildings, 138 OSM road runs and DGM1 terrain.

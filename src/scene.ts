@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
 import { terrainMesh } from './world/terrainMesh.ts'
+import { paintStreets } from './streets.ts'
 
 export type World = Awaited<ReturnType<typeof loadWorld>>
 type Road = { id: number; highway: string; name?: string; width: number; points: number[][] }
@@ -56,35 +57,6 @@ function terrainObject(field: Heightfield) {
   const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }))
   obj.receiveShadow = true
   obj.name = 'terrain'
-  return obj
-}
-
-const roadColor: Record<string, number> = { track: 0x8d8063, path: 0x9b927a, footway: 0x8f8a80, steps: 0x8f8a80, cycleway: 0x8f8a80 }
-
-function roadsObject(roads: Road[], field: Heightfield) {
-  const pos: number[] = [], col: number[] = []
-  const c = new THREE.Color()
-  for (const r of roads) {
-    c.set(roadColor[r.highway] ?? 0x4a4a4d)
-    const p = r.points
-    for (let i = 0; i < p.length - 1; i++) {
-      const [ax, , az] = p[i], [bx, , bz] = p[i + 1]
-      const len = Math.hypot(bx - ax, bz - az) || 1
-      const nx = (-(bz - az) / len) * (r.width / 2), nz = ((bx - ax) / len) * (r.width / 2)
-      const v = (x: number, z: number) => [x, field.sample(x, z) + 0.06, z]
-      const a1 = v(ax + nx, az + nz), a2 = v(ax - nx, az - nz), b1 = v(bx + nx, bz + nz), b2 = v(bx - nx, bz - nz)
-      pos.push(...a1, ...b1, ...a2, ...a2, ...b1, ...b2)
-      for (let k = 0; k < 6; k++) col.push(c.r, c.g, c.b)
-    }
-  }
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-  geo.computeVertexNormals()
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
-  const obj = new THREE.Mesh(geo, mat)
-  obj.receiveShadow = true
-  obj.name = 'roads'
   return obj
 }
 
@@ -158,7 +130,9 @@ export function buildScene(world: World) {
   sun.shadow.bias = -0.0004
   sun.shadow.normalBias = 0.4
   scene.add(sun, sun.target)
-  scene.add(terrainObject(world.field), roadsObject(world.roads, world.field), buildingsObject(world))
+  const terrain = terrainObject(world.field)
+  paintStreets(world, terrain.material)
+  scene.add(terrain, buildingsObject(world))
   const car = carObject()
   scene.add(car)
   return { scene, sun, car }
