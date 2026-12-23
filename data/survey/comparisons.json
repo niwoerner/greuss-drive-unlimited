@@ -820,6 +820,1546 @@
       "attribute": "windowLayout",
       "game": "The four ground windows sit well below the calibrated row, with the shutters of the upper pair almost level with the estimated lower window heads.",
       "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428501-1",
+      "source": "mly-main-809787363306815",
+      "attribute": "roofFeatures",
+      "game": "The orange roof plane is tiled continuously without skylights.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428501-1",
+      "source": "mly-main-809787363306815",
+      "attribute": "garageDoors",
+      "game": "Five small windows occupy the full frontage. The two vehicle and pedestrian openings are missing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428501-1",
+      "source": "mly-main-809787363306815",
+      "attribute": "fences",
+      "game": "A paved strip and grass extend to the roadside without a raised fence.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428499-8",
+      "source": "mly-main-1954614114687209",
+      "attribute": "windowLayout",
+      "game": "Above the two shuttered windows the entire gable is blank.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434405-3",
+      "source": "res-map-1830346330465611",
+      "attribute": "doors",
+      "game": "Shuttered residential windows run along the ground floor without a timber sliding door or track.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434405-3",
+      "source": "res-map-1830346330465611",
+      "attribute": "windowLayout",
+      "game": "A regular window row occupies the upper wall. There is no small hatch.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434405-3",
+      "source": "res-map-813976605891441",
+      "attribute": "trim",
+      "game": "The visible corner is a continuous strip of pale plaster.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434405-11",
+      "source": "res-map-602817094454424",
+      "attribute": "facadeColour",
+      "game": "The exposed upper wall is pale yellow with reddish brown shutters.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433882-9",
+      "source": "res-map-221474966184564",
+      "attribute": "windowLayout",
+      "game": "Four upper windows sit over three windows and a door. The solid base lacks basement openings.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433882-9",
+      "source": "res-map-221474966184564",
+      "attribute": "gutters",
+      "game": "Neither visible corner carries a dark downpipe.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433882-6",
+      "source": "res-map-222549126064615",
+      "attribute": "doors",
+      "game": "The ground row has three windows facing an open lawn. The canopied entry and tall gates are missing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433882-6",
+      "source": "res-map-222549126064615",
+      "attribute": "shutters",
+      "game": "Brown hinged shutters flank the two main rows of windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434013-7",
+      "source": "res-map-222549126064615",
+      "attribute": "facadeColour",
+      "game": "The lower wall is plain green-grey below dark vertical boarding.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434013-7",
+      "source": "res-map-222549126064615",
+      "attribute": "windowLayout",
+      "game": "The ground floor has one window and a door. The plinth has no visible basement opening.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434012-2",
+      "source": "res-map-315756056658685",
+      "attribute": "fences",
+      "game": "The approach to the gable is open without timber gates.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434012-2",
+      "source": "res-map-315756056658685",
+      "attribute": "garden",
+      "game": "A bare patchy lawn lies in front of the windows. The tree and clipped hedges are absent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434012-2",
+      "source": "res-map-962910607796656",
+      "attribute": "windowLayout",
+      "game": "There is only one row of four windows below the attic opening, without a lower level or basement vent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434411-2",
+      "source": "res-map-321749639341460",
+      "attribute": "finish",
+      "game": "Smooth pink-grey plaster extends to the apex without exposed stone or timber.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434411-4",
+      "source": "res-map-315756056658685",
+      "attribute": "finish",
+      "game": "Four glazed windows with blue hinged shutters line a plastered wall without visible timber framing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434105-4",
+      "source": "res-map-321749639341460",
+      "attribute": "facadeColour",
+      "game": "The gable is grey with dark timber boarding above the upper windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434105-6",
+      "source": "res-map-321749639341460",
+      "attribute": "windowLayout",
+      "game": "The upper row contains two broad square windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434105-6",
+      "source": "res-map-321749639341460",
+      "attribute": "fences",
+      "game": "The narrow paved approach lacks a metal gate.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428500-2",
+      "source": "mly-main-3914430055339817",
+      "attribute": "garden",
+      "game": "The open lawn reaches the house without dense shrubs or a retaining wall.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428500-18",
+      "source": "mly-main-3914430055339817",
+      "attribute": "windowLayout",
+      "game": "The wall above the entrance and window extends blank to the eave.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428502-4",
+      "source": "mly-main-318270953238145",
+      "attribute": "finish",
+      "game": "The wall is smooth render without exposed masonry courses.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428502-4",
+      "source": "mly-main-318270953238145",
+      "attribute": "windowLayout",
+      "game": "Two rows of five evenly spaced windows replace the paired arrangement below the attic opening.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428502-4",
+      "source": "mly-main-318270953238145",
+      "attribute": "garden",
+      "game": "Bare paving reaches the solid plinth directly below the windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428502-10",
+      "source": "mly-main-809787363306815",
+      "attribute": "finish",
+      "game": "The wall visible behind the balcony is smooth render.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428503-2",
+      "source": "mly-main-340992344340835",
+      "attribute": "windowLayout",
+      "game": "Both rows contain four evenly spaced windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428503-2",
+      "source": "mly-main-340992344340835",
+      "attribute": "roofFeatures",
+      "game": "The roof slope is uninterrupted apart from the chimney. All three pitched dormers are absent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428503-2",
+      "source": "mly-main-340992344340835",
+      "attribute": "chimneys",
+      "game": "A brown stack rises near the right side of the roof.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434210-7",
+      "source": "mly-main-1399565423734999",
+      "attribute": "finish",
+      "game": "The selected gable has pale render, shuttered windows and timber boarding. Blockwork appears on the opposite side of the lane.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433924-0",
+      "source": "mly-main-130984092407252",
+      "attribute": "facadeColour",
+      "game": "The front is warm white below a timber-clad half hip.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433924-0",
+      "source": "mly-main-285453056544978",
+      "attribute": "windowLayout",
+      "game": "Four equally spaced upper windows sit above three windows and an entrance. The attic window is offset to the left.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433924-0",
+      "source": "mly-main-285453056544978",
+      "attribute": "shutters",
+      "game": "The lower rows have hinged shutters. The attic window is unshuttered.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433924-0",
+      "source": "mly-main-285453056544978",
+      "attribute": "gutters",
+      "game": "The right corner lacks the downpipe and offset.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433911-6",
+      "source": "mly-main-1570634936466498",
+      "attribute": "windowLayout",
+      "game": "Five evenly spaced windows and a door sit directly above a solid plinth without basement vents.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433911-6",
+      "source": "mly-main-1570634936466498",
+      "attribute": "roofFeatures",
+      "game": "The dark street-facing slope has a chimney but no broad dormer.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433911-6",
+      "source": "mly-main-1570634936466498",
+      "attribute": "garden",
+      "game": "Paving runs up to the window wall without a planted strip.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433974-7",
+      "source": "res-map-821611551791073",
+      "attribute": "facadeColour",
+      "game": "The broad wall is grey-white over a dark stepped base.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433974-7",
+      "source": "res-map-821611551791073",
+      "attribute": "windowLayout",
+      "game": "Three nearly square windows flank a door. The wide gridded opening and basement vents are missing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434058-3",
+      "source": "res-map-232482588216590",
+      "attribute": "facadeColour",
+      "game": "The wall is white above a stepped dark plinth.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434058-3",
+      "source": "res-map-232482588216590",
+      "attribute": "doors",
+      "game": "A door at pavement level sits beneath a flat hood. The stair and glazed stair enclosure are absent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434058-3",
+      "source": "res-map-232482588216590",
+      "attribute": "shutters",
+      "game": "Blue hinged shutters flank the right window.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434059-3",
+      "source": "res-map-232482588216590",
+      "attribute": "windowLayout",
+      "game": "Three columns of windows face the street. A door occupies the lower right bay.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434059-3",
+      "source": "res-map-232482588216590",
+      "attribute": "gutters",
+      "game": "The visible right corner has no pale downpipe.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434310-0",
+      "source": "res-map-232482588216590",
+      "attribute": "gable",
+      "game": "The gable carries a door and two windows. The diagonal pipe is absent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434310-0",
+      "source": "res-map-232482588216590",
+      "attribute": "gutters",
+      "game": "The left edge lacks a downpipe.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434310-2",
+      "source": "res-map-232482588216590",
+      "attribute": "roofMaterial",
+      "game": "The slope shows a reddish tiled pattern without corrugations.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434061-10",
+      "source": "res-map-171338158262051",
+      "attribute": "windowLayout",
+      "game": "Four upper windows of equal width replace the uneven pair and broad glazed bay.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434061-10",
+      "source": "res-map-171338158262051",
+      "attribute": "balconies",
+      "game": "The low left wing has a straight bare roof edge. The terrace railing and glazed cover are absent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434061-10",
+      "source": "res-map-171338158262051",
+      "attribute": "garden",
+      "game": "The paving runs directly to the base without a raised bed.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434055-5",
+      "source": "mapillary-329553185288650",
+      "attribute": "balconies",
+      "game": "There is no balcony between the three ground openings and the boarded attic.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434055-5",
+      "source": "mapillary-329553185288650",
+      "attribute": "windowLayout",
+      "game": "A blank expanse of wall fills the area where the recessed upper glazing should be.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434055-5",
+      "source": "mapillary-329553185288650",
+      "attribute": "garden",
+      "game": "The lawn is bare and lacks the tall conifer and low planting.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434053-8",
+      "source": "mapillary-1419156988449916",
+      "attribute": "roofFeatures",
+      "game": "A tree and embankment obscure part of this house. The visible roof appears uninterrupted.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434053-8",
+      "source": "mapillary-1419156988449916",
+      "attribute": "garden",
+      "game": "The driveway is flanked by grass and a cut slope without a clipped hedge.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434011-6",
+      "source": "mly-main-488337742275408",
+      "attribute": "facadeColour",
+      "game": "The broad wall behind the shutters and balcony has uniform cream render.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434011-6",
+      "source": "mly-main-488337742275408",
+      "attribute": "windowLayout",
+      "game": "Three storeys of similar windows replace the two main rows and small cellar openings.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434011-6",
+      "source": "res-map-602817094454424",
+      "attribute": "doors",
+      "game": "A shuttered window occupies the central ground bay. There are no arched cellar doors.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433978-12",
+      "source": "res-map-936245760261357",
+      "attribute": "doors",
+      "game": "A narrow dark entrance with a thin vertical pane lacks the broad glazed sidelight.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433978-12",
+      "source": "res-map-1240031873103712",
+      "attribute": "roofFeatures",
+      "game": "The broad tiled pitch has no visible roof windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433978-12",
+      "source": "res-map-936245760261357",
+      "attribute": "garden",
+      "game": "The strip by the foundation is bare paving and grass without flower beds.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434329-4",
+      "source": "res-map-3014196252148330",
+      "attribute": "finish",
+      "game": "The low wall appears light grey and smooth between residential windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434329-4",
+      "source": "res-map-3014196252148330",
+      "attribute": "doors",
+      "game": "The eave runs straight across the frontage. There is no raised hood or tall double door.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433993-8",
+      "source": "res-map-3818205754972449",
+      "attribute": "shutters",
+      "game": "Dark hinged shutters flank the lower windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433993-7",
+      "source": "res-map-390238182189942",
+      "attribute": "doors",
+      "game": "A dark framed window fills the corner face. There is no white entrance on the outlined wall.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433993-11",
+      "source": "res-map-330288175155364",
+      "attribute": "windowLayout",
+      "game": "Four windows span the full width of each floor, extending to both ends.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434361-8",
+      "source": "res-map-390238182189942",
+      "attribute": "facadeColour",
+      "game": "The visible main wall is blue-green.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434528-6",
+      "source": "res-map-222896902690351",
+      "attribute": "finish",
+      "game": "The plinth has regular grey tiles.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434528-6",
+      "source": "res-map-222896902690351",
+      "attribute": "windowLayout",
+      "game": "Two windows flank a central green door in this low wall.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433978-17",
+      "source": "res-map-172675858194171",
+      "attribute": "facadeColour",
+      "game": "The gable end is rendered beige.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433978-17",
+      "source": "res-map-172675858194171",
+      "attribute": "windowLayout",
+      "game": "A single narrow dark opening sits high on the end wall.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433981-6",
+      "source": "res-map-1534462973552387",
+      "attribute": "finish",
+      "game": "A solid base extends below a single window and up to an entrance, without basement vents.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433981-6",
+      "source": "res-map-1534462973552387",
+      "attribute": "windowLayout",
+      "game": "There is one street-level window and a door on the selected section.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433990-6",
+      "source": "res-map-281132023708449",
+      "attribute": "facadeColour",
+      "game": "The gable wall reads muted blue-green.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433990-6",
+      "source": "res-map-281132023708449",
+      "attribute": "windowLayout",
+      "game": "A central entrance and two shuttered windows form a single main row below the attic opening.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433990-8",
+      "source": "res-map-1534462973552387",
+      "attribute": "roofFeatures",
+      "game": "The visible courtyard pitch shows uninterrupted tiles.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433990-8",
+      "source": "res-map-1534462973552387",
+      "attribute": "garden",
+      "game": "A short freestanding hedge borders the approach without a tall rendered wall or flowering tree.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433989-4",
+      "source": "res-map-1132874370518383",
+      "attribute": "finish",
+      "game": "A dark boarded apex sits over a rendered garage frontage without exposed beams or white infill.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433989-4",
+      "source": "res-map-1132874370518383",
+      "attribute": "gable",
+      "game": "The upper window is surrounded by uninterrupted brown boarding. No row of white panels appears beneath.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433989-7",
+      "source": "res-map-1132874370518383",
+      "attribute": "finish",
+      "game": "The selected face shows flat blue-green render and a residential door without diagonal bracing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433984-7",
+      "source": "res-map-3165472383687346",
+      "attribute": "windowLayout",
+      "game": "Three evenly spaced upper windows sit above two windows and a door. The attic contains a single opening.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433984-6",
+      "source": "res-map-3165472383687346",
+      "attribute": "windowLayout",
+      "game": "Four small windows line the side wall without a glazed projection.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434355-6",
+      "source": "res-map-319445319782423",
+      "attribute": "finish",
+      "game": "The side wall has plain render without ribbed cladding.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434355-6",
+      "source": "res-map-319445319782423",
+      "attribute": "garageDoors",
+      "game": "A pedestrian door and shuttered windows occupy the visible wall. A broad sectional door is absent.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433987-8",
+      "source": "res-map-319445319782423",
+      "attribute": "gable",
+      "game": "The gable is plastered throughout, with a single square opening at the top.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433987-8",
+      "source": "res-map-319445319782423",
+      "attribute": "windowLayout",
+      "game": "Three windows form the upper row above two ground-level windows and an entrance.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433985-6",
+      "source": "res-map-319445319782423",
+      "attribute": "windowLayout",
+      "game": "Dark hinged shutters flank the windows. The plinth has no visible basement openings.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433985-8",
+      "source": "res-map-319445319782423",
+      "attribute": "shutters",
+      "game": "Green hinged leaves frame the lower windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433986-18",
+      "source": "res-map-573249767417717",
+      "attribute": "facadeColour",
+      "game": "The plaster is cool grey over a dark grey base.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433986-18",
+      "source": "res-map-573249767417717",
+      "attribute": "trim",
+      "game": "The plain wall lacks red-brown corner and floor bands.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433986-18",
+      "source": "res-map-573249767417717",
+      "attribute": "windowLayout",
+      "game": "The two rows of windows sit above an uninterrupted plinth without basement openings.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433986-18",
+      "source": "res-map-573249767417717",
+      "attribute": "garden",
+      "game": "Bare paving reaches the front wall without planters or trained vines.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434010-9",
+      "source": "res-map-386260869326215",
+      "attribute": "finish",
+      "game": "Plain pink plaster replaces brickwork and decorative bands.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434010-9",
+      "source": "res-map-386260869326215",
+      "attribute": "windowLayout",
+      "game": "Three rows of four windows span the visible wall without a central entrance.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434010-9",
+      "source": "res-map-386260869326215",
+      "attribute": "doors",
+      "game": "The ground row contains windows only.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434010-7",
+      "source": "res-map-386260869326215",
+      "attribute": "finish",
+      "game": "The wall is smooth pink plaster below brown vertical boarding. There is no patterned brickwork.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434010-7",
+      "source": "res-map-386260869326215",
+      "attribute": "gable",
+      "game": "A single small window appears in the boarded gable.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434352-5",
+      "source": "res-map-896860130877351",
+      "attribute": "garageDoors",
+      "game": "A narrow glazed entrance and a window occupy the wall. There is no tall roller door.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434410-5",
+      "source": "res-map-1373384323061323",
+      "attribute": "finish",
+      "game": "The front is pale rendered plaster without visible brick courses.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434410-3",
+      "source": "res-map-1373384323061323",
+      "attribute": "finish",
+      "game": "The courtyard face has continuous pale cream rendering.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434011-4",
+      "source": "res-map-1830346330465611",
+      "attribute": "finish",
+      "game": "Cream plaster and dark shutters replace red brick and the contrasting courses.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433980-3",
+      "source": "res-map-277118160762975",
+      "attribute": "windowLayout",
+      "game": "Two broad dark garage gates replace the three windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433980-3",
+      "source": "res-map-277118160762975",
+      "attribute": "gutters",
+      "game": "The wall between the two garage openings is bare, without a downpipe.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433980-0",
+      "source": "res-map-277118160762975",
+      "attribute": "shutters",
+      "game": "Red-brown hinged shutters flank the lower windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433980-0",
+      "source": "res-map-317706386549071",
+      "attribute": "windowLayout",
+      "game": "A single narrow window sits above the gable wall. The larger upper opening is absent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_108202199-0",
+      "source": "res-map-277118160762975",
+      "attribute": "fences",
+      "game": "The paved approach reaches the stepped plinth directly, without railings.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_108202199-0",
+      "source": "res-map-277118160762975",
+      "attribute": "garden",
+      "game": "The narrow strip in front of the house is paved without a raised flower border.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434066-12",
+      "source": "res-map-232952251500620",
+      "attribute": "trim",
+      "game": "The visible band between the two floors is pale grey.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434066-12",
+      "source": "res-map-458547218578245",
+      "attribute": "shutters",
+      "game": "Red-brown hinged shutters flank the visible windows.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434066-10",
+      "source": "res-map-1100626890425058",
+      "attribute": "balconies",
+      "game": "The selected section is a flat shuttered wall with no upper projection or balustrade.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434543-8",
+      "source": "res-map-295084385655735",
+      "attribute": "facadeColour",
+      "game": "The visible gable surface is pale pink.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434069-0",
+      "source": "res-map-1183906382070152",
+      "attribute": "finish",
+      "game": "A narrow dark plinth runs under the white side wall. The high irregular stone base is absent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434069-0",
+      "source": "res-map-1183906382070152",
+      "attribute": "gutters",
+      "game": "The plain right corner lacks the offset downpipe.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434339-9",
+      "source": "res-map-204828084810499",
+      "attribute": "doors",
+      "game": "Two shuttered windows and a narrow green door occupy the full frontage. The tall timber doors are missing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434546-3",
+      "source": "res-map-1183906382070152",
+      "attribute": "garageDoors",
+      "game": "The flat-roofed wall has a small window over a continuous plinth. There is no vehicle-sized opening.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434546-3",
+      "source": "res-map-313636247035526",
+      "attribute": "finish",
+      "game": "The base has a dark grey tiled finish.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434552-7",
+      "source": "res-map-1034135613789000",
+      "attribute": "facadeColour",
+      "game": "The selected wall is pale blue.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434552-7",
+      "source": "res-map-1034135613789000",
+      "attribute": "windowLayout",
+      "game": "A broad lower window sits below a blank wall, without an upper opening.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434070-8",
+      "source": "res-map-335073874758096",
+      "attribute": "facadeColour",
+      "game": "The wall between the brown shutters has a pale green tint.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434070-1",
+      "source": "res-map-335073874758096",
+      "attribute": "finish",
+      "game": "Rows of windows with hinged shutters line a plain greenish wall. The painted landscape and exposed stone are absent.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434341-3",
+      "source": "res-map-1034135613789000",
+      "attribute": "finish",
+      "game": "Large glazed sectional doors replace the weathered stone wall and grilles.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434341-3",
+      "source": "res-map-1034135613789000",
+      "attribute": "roofFeatures",
+      "game": "The visible tiled slope has no projecting roof openings.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434345-5",
+      "source": "res-map-304800371294104",
+      "attribute": "finish",
+      "game": "Two broad sectional doors interrupt the low wall beneath the roof.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434345-5",
+      "source": "res-map-304800371294104",
+      "attribute": "roofFeatures",
+      "game": "The visible dark tiled pitch lacks the small timber-fronted projections.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434345-4",
+      "source": "res-map-933344417234777",
+      "attribute": "windowLayout",
+      "game": "Three broad garage doors replace the small rectangular openings and recessed entrance.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434553-5",
+      "source": "res-map-1597883633755037",
+      "attribute": "garageDoors",
+      "game": "Two residential windows occupy the full ground row over a solid plinth.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434553-5",
+      "source": "res-map-1597883633755037",
+      "attribute": "facadeColour",
+      "game": "A dark boarded gable caps a pink rendered wall.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434071-2",
+      "source": "res-map-933344417234777",
+      "attribute": "facadeColour",
+      "game": "The projecting bay is light blue-white.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434071-2",
+      "source": "res-map-933344417234777",
+      "attribute": "gutters",
+      "game": "The projecting left corner is plain with no downpipe.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433979-17",
+      "source": "res-map-1240031873103712",
+      "attribute": "balconies",
+      "game": "The front is flat across both upper windows. There is no projecting balcony or metal railing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433979-17",
+      "source": "res-map-827138294559145",
+      "attribute": "garden",
+      "game": "The paved area meets the plinth without a retaining wall or shrubs.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434339-10",
+      "source": "res-map-616434846027510",
+      "attribute": "finish",
+      "game": "The broad gable has plain pink plaster.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434339-10",
+      "source": "res-map-616434846027510",
+      "attribute": "windowLayout",
+      "game": "A single glazed attic window replaces the narrow vents.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434068-12",
+      "source": "res-map-897935520768073",
+      "attribute": "finish",
+      "game": "The side wall has four regular windows on a plain surface. The painted panel is missing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434543-6",
+      "source": "res-map-311518277228944",
+      "attribute": "shutters",
+      "game": "Three lower windows sit beneath a bare upper section without the timber shutter.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434334-3",
+      "source": "res-map-318267579674800",
+      "attribute": "doors",
+      "game": "A small window and a narrow glazed entrance occupy the low wall without an overhead rail.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434332-2",
+      "source": "res-map-458547218578245",
+      "attribute": "shutters",
+      "game": "A small glazed window sits in the boarded gable above the entrance.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_433979-15",
+      "source": "res-map-1080487445771888",
+      "attribute": "doors",
+      "game": "The visible entrance has dark framing and a narrow glazed strip.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434062-4",
+      "source": "commons-2022-0043",
+      "attribute": "garden",
+      "game": "An open grassy slope runs up to the house without the planting bed or tree.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434064-7",
+      "source": "res-map-1100626890425058",
+      "attribute": "facadeColour",
+      "game": "The visible wall is pale green.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434064-7",
+      "source": "res-map-1100626890425058",
+      "attribute": "windowLayout",
+      "game": "Dark framed windows with green shutters fill both lower bays, without the glass block panel.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434323-5",
+      "source": "res-map-481516989841904",
+      "attribute": "gable",
+      "game": "A solid pale triangle rises directly from the grass and paving. The dark gable and covered recess are missing.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434064-17",
+      "source": "res-map-172675858194171",
+      "attribute": "facadeColour",
+      "game": "The gable has greenish render and dark timber boarding.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434064-17",
+      "source": "res-map-172675858194171",
+      "attribute": "shutters",
+      "game": "Dark green hinged shutters flank the exposed upper glazing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434065-13",
+      "source": "res-map-172675858194171",
+      "attribute": "finish",
+      "game": "The plastered facade has ordinary windows and a stepped plinth, without the timber frame or passage.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434062-3",
+      "source": "res-map-478672173386577",
+      "attribute": "garageDoors",
+      "game": "Five windows and a narrow entrance line the ground floor where the glazed folding doors should be.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434062-3",
+      "source": "res-map-478672173386577",
+      "attribute": "balconies",
+      "game": "The upper row of six windows faces the paved area without a balcony or glazing at rail height.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434062-2",
+      "source": "res-map-2140159749458219",
+      "attribute": "balconies",
+      "game": "The gable front is flat across both storeys, without an access platform.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434062-2",
+      "source": "res-map-2140159749458219",
+      "attribute": "windowLayout",
+      "game": "Four upper windows face the street above a matching row of four windows. The large entrance is missing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434062-2",
+      "source": "res-map-2140159749458219",
+      "attribute": "trim",
+      "game": "The boarded apex and rendered wall are plain, without lettering or a figure.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434323-6",
+      "source": "res-map-1420105698388059",
+      "attribute": "roofFeatures",
+      "game": "No roof windows appear in the visible slope above the low wall.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434314-7",
+      "source": "res-map-2140159749458219",
+      "attribute": "garageDoors",
+      "game": "A single grey sectional door with horizontal grooves faces the paved area.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434104-6",
+      "source": "res-map-330085898475214",
+      "attribute": "trim",
+      "game": "Dark blue hinged shutters flank tan surrounds. The visible sills have no short supporting brackets.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434104-8",
+      "source": "res-map-397364281262601",
+      "attribute": "windowLayout",
+      "game": "There are three rows of five evenly spaced windows. No closely spaced central pair appears.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434104-8",
+      "source": "res-map-397364281262601",
+      "attribute": "roofFeatures",
+      "game": "The red tiled front pitch has no reflective panel array.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434104-8",
+      "source": "res-map-397364281262601",
+      "attribute": "trim",
+      "game": "Blue shutters and tan surrounds line all three levels. No paired sill brackets are visible.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434620-3",
+      "source": "res-map-148369660642956",
+      "attribute": "shutters",
+      "game": "Blue hinged shutters flank glazed upper windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434620-4",
+      "source": "res-map-148369660642956",
+      "attribute": "finish",
+      "game": "Cream plaster and dark shutters replace the exposed stone and pink surrounds.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434620-4",
+      "source": "res-map-148369660642956",
+      "attribute": "windowLayout",
+      "game": "Two rows of three square shuttered windows occupy the visible wall.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434619-2",
+      "source": "res-map-506471847144896",
+      "attribute": "finish",
+      "game": "The visible wall has uniform pink render, without exposed masonry or a contrasting rectangular patch.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434619-5",
+      "source": "res-map-506471847144896",
+      "attribute": "gable",
+      "game": "The gable is pale pink under a dark roof edge, without the mint verge strip or screening tree.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428547-19",
+      "source": "res-map-148369660642956",
+      "attribute": "trim",
+      "game": "The visible portion is plain grey plaster without vertical timbers or diagonal braces.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428547-17",
+      "source": "res-map-506471847144896",
+      "attribute": "finish",
+      "game": "The plain rendered wall has a door under a flat canopy and no visible braces.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428546-12",
+      "source": "res-map-506471847144896",
+      "attribute": "garden",
+      "game": "The approach is open and the windows are unobstructed. The evergreen and screening wall are absent.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434618-1",
+      "source": "res-map-318705469648854",
+      "attribute": "finish",
+      "game": "The lower portion is smoothly rendered beneath a timber-clad gable.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434618-1",
+      "source": "res-map-318705469648854",
+      "attribute": "gable",
+      "game": "Two rows of windows and an attic light fill the gable.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434618-5",
+      "source": "res-map-517098523059283",
+      "attribute": "finish",
+      "game": "The long wall is covered in pale blue render.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434618-5",
+      "source": "res-map-517098523059283",
+      "attribute": "doors",
+      "game": "Two rows of residential windows and a small pedestrian door replace the large barn opening.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428544-8",
+      "source": "res-map-1998528083637426",
+      "attribute": "gable",
+      "game": "Only one small square window appears near the centre of the gable.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428544-8",
+      "source": "res-map-1998528083637426",
+      "attribute": "garden",
+      "game": "The paved area meets the plinth directly without a raised bed or hedge.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434106-2",
+      "source": "res-map-1872434549586052",
+      "attribute": "balconies",
+      "game": "The upper gable is flat without a projecting balcony or guard.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434106-2",
+      "source": "res-map-1872434549586052",
+      "attribute": "windowLayout",
+      "game": "One small square attic opening sits above a central door and two windows. There are no paired balcony openings.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434106-5",
+      "source": "res-map-1872434549586052",
+      "attribute": "windowLayout",
+      "game": "The visible side has three windows of similar width.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434106-5",
+      "source": "res-map-1872434549586052",
+      "attribute": "fences",
+      "game": "The lawn and paved area are open without a wire fence.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434107-9",
+      "source": "res-map-214364260309724",
+      "attribute": "windowLayout",
+      "game": "Three upper openings overlook a timber balcony. Downstairs there is a door and two windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434107-9",
+      "source": "res-map-214364260309724",
+      "attribute": "shutters",
+      "game": "Dark green hinged leaves frame the upper windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434107-9",
+      "source": "res-map-214364260309724",
+      "attribute": "garden",
+      "game": "Bare grass and paving reach the visible corner without a planted bed.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434107-12",
+      "source": "res-map-214364260309724",
+      "attribute": "fences",
+      "game": "The side opens onto grass without a wire panel fence.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428504-3",
+      "source": "res-map-947771112459091",
+      "attribute": "facadeColour",
+      "game": "The wall is pale pink with a bare grass strip in front of the windows.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_8143617-0",
+      "source": "res-map-346087720446833",
+      "attribute": "finish",
+      "game": "A solid timber-clad gable fills the end without the large open recess.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_8143617-0",
+      "source": "res-map-346087720446833",
+      "attribute": "garden",
+      "game": "Paving reaches the gable directly, without a hedge or retaining wall.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_107690637-0",
+      "source": "res-map-290256726129833",
+      "attribute": "facadeColour",
+      "game": "The main gable is pale pink with dark green hinged shutters.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_107690637-0",
+      "source": "res-map-290256726129833",
+      "attribute": "windowLayout",
+      "game": "Three broad upper windows occupy the full width.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_107690637-0",
+      "source": "res-map-290256726129833",
+      "attribute": "garden",
+      "game": "Paving borders the house without the narrow planted gravel strip.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_107690637-3",
+      "source": "res-map-290256726129833",
+      "attribute": "roofFeatures",
+      "game": "The visible roof pitch has uninterrupted tiles without a rooflight or dish.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428505-4",
+      "source": "res-map-290256726129833",
+      "attribute": "balconies",
+      "game": "A flat wall with three upper windows replaces the projecting balcony.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428505-6",
+      "source": "res-map-290256726129833",
+      "attribute": "fences",
+      "game": "The driveway approach is open without metal fencing or opaque screening panels.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428505-6",
+      "source": "res-map-290256726129833",
+      "attribute": "garden",
+      "game": "A single tree stands in front of a mostly exposed ground floor. The shrub screen is missing.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428536-6",
+      "source": "res-map-4080392258703274",
+      "attribute": "windowLayout",
+      "game": "Four upper windows run across the gable.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428536-6",
+      "source": "res-map-4080392258703274",
+      "attribute": "balconies",
+      "game": "A red-brown open timber rail fronts the balcony.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428536-6",
+      "source": "res-map-4080392258703274",
+      "attribute": "roofFeatures",
+      "game": "The boarded gable peak has no dish.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428536-6",
+      "source": "res-map-4080392258703274",
+      "attribute": "fences",
+      "game": "The paved approach is open without timber pickets or posts.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428536-6",
+      "source": "res-map-4080392258703274",
+      "attribute": "garden",
+      "game": "The front is exposed without a tree or shrubs.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434409-4",
+      "source": "res-map-330085898475214",
+      "attribute": "finish",
+      "game": "The long wall is uniformly white between the openings, without brick edging.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_434409-4",
+      "source": "res-map-330085898475214",
+      "attribute": "doors",
+      "game": "The visible wall contains ordinary rectangular windows without a sliding door or exposed rail.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428545-4",
+      "source": "res-map-318705469648854",
+      "attribute": "facadeColour",
+      "game": "The plaster between the shuttered windows appears pink.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428545-4",
+      "source": "res-map-318705469648854",
+      "attribute": "shutters",
+      "game": "Dark red-brown hinged shutters flank the windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428545-3",
+      "source": "res-map-517098523059283",
+      "attribute": "facadeColour",
+      "game": "The front behind the balcony is muted pink.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428545-3",
+      "source": "res-map-517098523059283",
+      "attribute": "windowLayout",
+      "game": "The ground row and upper windows have regular spacing without the glass block strip on the right.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428545-3",
+      "source": "res-map-517098523059283",
+      "attribute": "shutters",
+      "game": "The window beside the door has a pair of brown hinged shutters.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428545-3",
+      "source": "res-map-517098523059283",
+      "attribute": "garden",
+      "game": "Paving borders the entrance without trees or shrubs.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428535-4",
+      "source": "res-map-214364260309724",
+      "attribute": "roofFeatures",
+      "game": "The visible pitch above the two windows lacks the rooflight row.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428535-4",
+      "source": "res-map-214364260309724",
+      "attribute": "garden",
+      "game": "An open lawn extends to the building with no tall hedge.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428535-6",
+      "source": "res-map-214364260309724",
+      "attribute": "windowLayout",
+      "game": "Four windows span each storey in two staggered groups, without screening hedges.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428698-0",
+      "source": "res-map-346087720446833",
+      "attribute": "finish",
+      "game": "A pale pink-grey wall sits below a brown tile-pattern roof.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428698-0",
+      "source": "res-map-346087720446833",
+      "attribute": "fences",
+      "game": "The paved approach is open without a chain-link fence.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428506-2",
+      "source": "res-map-471634177403643",
+      "attribute": "finish",
+      "game": "A uniform pale rendered finish extends up the gable without directional boarding.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428506-2",
+      "source": "res-map-471634177403643",
+      "attribute": "windowLayout",
+      "game": "Three upper windows sit above two windows and a central entrance.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428506-2",
+      "source": "res-map-471634177403643",
+      "attribute": "shutters",
+      "game": "The windows have pale surrounds without suspended brown shutters or rails.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428506-4",
+      "source": "res-map-141978181313931",
+      "attribute": "roofFeatures",
+      "game": "The visible red tile pitch lacks flush roof windows.",
+      "confidence": "low"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428509-0",
+      "source": "res-map-527949708577974",
+      "attribute": "windowLayout",
+      "game": "Four broad upper windows occupy the row beneath the boarded gable.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428509-0",
+      "source": "res-map-527949708577974",
+      "attribute": "shutters",
+      "game": "Blue hinged shutters flank the visible windows.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428508-0",
+      "source": "res-map-4259051790799467",
+      "attribute": "windowLayout",
+      "game": "Three windows form the upper row below the boarded attic.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428508-10",
+      "source": "res-map-4259051790799467",
+      "attribute": "balconies",
+      "game": "A single red-brown timber balcony spans the upper storey.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428508-10",
+      "source": "res-map-4259051790799467",
+      "attribute": "garden",
+      "game": "Paving runs up to the house without the hedge or handrails.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428507-2",
+      "source": "res-map-508476716971434",
+      "attribute": "facadeColour",
+      "game": "The frontage is pale cream beneath the balcony.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428507-2",
+      "source": "res-map-508476716971434",
+      "attribute": "balconies",
+      "game": "Dark vertical timber rails enclose the cantilevered balcony.",
+      "confidence": "medium"
+    },
+    {
+      "facadeId": "DEBY_LOD2_428507-2",
+      "source": "res-map-508476716971434",
+      "attribute": "garden",
+      "game": "The frontage is paved without a grassy slope or pruned trees.",
+      "confidence": "medium"
     }
   ]
 }

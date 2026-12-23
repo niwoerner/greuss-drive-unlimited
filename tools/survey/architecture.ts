@@ -133,12 +133,16 @@ export async function extractArchitecture(
   return out
 }
 
+export function readEvidence() {
+  return readdirSync('data/survey').filter(name => /^evidence(?:-[a-z0-9-]+)?\.json$/.test(name)).sort()
+    .map(file => JSON.parse(readFileSync('data/survey/' + file, 'utf8')) as Evidence)
+}
+
 export function attachObservations(out: Record<string, Architecture>, buildings: Building[], facades: SurveyWall[]) {
   const bases = new Map(buildings.map(b => [b.id, b.ground]))
   const byId = new Map(facades.map(f => [f.id, f]))
   const sourceIds = new Set<string>()
-  for (const file of readdirSync('data/survey').filter(name => /^evidence(?:-[a-z0-9-]+)?\.json$/.test(name)).sort()) {
-    const evidence: Evidence = JSON.parse(readFileSync('data/survey/' + file, 'utf8'))
+  for (const evidence of readEvidence()) {
     for (const [id, source] of Object.entries(evidence.sources)) {
       if (!id || sourceIds.has(id)) throw Error('Missing or duplicate photo source ID ' + id)
       sourceIds.add(id)

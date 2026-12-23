@@ -1,4 +1,4 @@
-import type { Architecture } from './architecture'
+import { readEvidence, type Architecture } from './architecture'
 import { openingAttributes } from './architecture-photo'
 import { inSlice, priority, streetOrder } from './capture-view'
 import type { Facade, SurveyBuilding } from './geo'
@@ -12,6 +12,11 @@ const residential = (b: Entry) => b.architecture.lod2.value.functionClass === 'r
 // Never count a panorama link, synthetic game frame or OSM entrance as a photo.
 // Street-level rates use the official address, not the nearest road or camera.
 export function coverage(buildings: Entry[], facades: Facade[], review: Review) {
+  // Different reviewers may cite the same frame under separate local keys.
+  const keys = new Map(readEvidence().flatMap(e => Object.entries(e.sources).map(([id, s]) => {
+    const frame = s.url && s.kind === 'mapillary' ? new URL(s.url).searchParams.get('pKey') : null
+    return [id, frame ? 'mapillary/' + frame : s.url ? s.url + '@' + (s.frameSeconds ?? '') : id] as const
+  })))
   const fronts = new Map(facades.map(f => [f.id, f]))
   function group(rows: Entry[]) {
     const evidence = rows.flatMap(photos)
@@ -28,7 +33,7 @@ export function coverage(buildings: Entry[], facades: Facade[], review: Review) 
       facades: views.length,
       facadesWithPhotos: new Set(evidence.map(o => o.facadeId)).size,
       gameViews: views.filter(f => inWorld.has(f.buildingId) && inSlice(f.camera.x, f.camera.z)).length,
-      photos: new Set(evidence.map(o => o.source)).size,
+      photos: new Set(evidence.map(o => keys.get(o.source) ?? o.source)).size,
       observations: evidence.length,
       calibratedOpenings: evidence.filter(o => openingAttributes.includes(o.attribute)).length,
       differences: review.comparisons.filter(c => ids.has(c.facadeId)).length,

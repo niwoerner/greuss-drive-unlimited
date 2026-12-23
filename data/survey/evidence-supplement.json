@@ -1,0 +1,72 @@
+{
+  "sources": {
+    "mly-main-2835137873403555": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=2835137873403555",
+      "date": "2017-10-27"
+    },
+    "mly-main-776420043008865": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=776420043008865",
+      "date": "2017-10-27"
+    },
+    "mly-main-1021598732002656": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=1021598732002656",
+      "date": "2017-10-27"
+    },
+    "mly-main-467753391001043": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=467753391001043",
+      "date": "2017-10-27"
+    },
+    "mly-main-181302320522339": {
+      "kind": "mapillary",
+      "author": "bufonto",
+      "license": "CC BY-SA 4.0",
+      "url": "https://www.mapillary.com/app/?pKey=181302320522339",
+      "date": "2017-10-27"
+    }
+  },
+  "observations": [
+    {"source":"mly-main-2835137873403555","facadeId":"DEBY_LOD2_434131-3","attribute":"facadeColour","value":"Off-white above orange-brown base","confidence":"low"},
+    {"source":"mly-main-2835137873403555","facadeId":"DEBY_LOD2_434131-3","attribute":"finish","value":"Rough weathered render","confidence":"low"},
+    {"source":"mly-main-2835137873403555","facadeId":"DEBY_LOD2_434131-3","attribute":"windowLayout","value":"Visibly blocked rectangular apertures","confidence":"low"},
+    {"source":"mly-main-2835137873403555","facadeId":"DEBY_LOD2_434132-3","attribute":"facadeColour","value":"White over ochre tiled plinth","confidence":"low"},
+    {"source":"mly-main-2835137873403555","facadeId":"DEBY_LOD2_434132-3","attribute":"garageDoors","value":"Tall pale door with dark upper panel under flat parapet","confidence":"low"},
+    {"source":"mly-main-776420043008865","facadeId":"DEBY_LOD2_433890-3","attribute":"facadeColour","value":"Muted blue-grey","confidence":"medium"},
+    {"source":"mly-main-776420043008865","facadeId":"DEBY_LOD2_433890-3","attribute":"finish","value":"Unpainted stone plinth","confidence":"medium"},
+    {"source":"mly-main-776420043008865","facadeId":"DEBY_LOD2_433890-3","attribute":"windowLayout","value":"Two light-framed vertical windows over small plinth vents","confidence":"medium"},
+    {"source":"mly-main-776420043008865","facadeId":"DEBY_LOD2_433890-3","attribute":"gutters","value":"Vertical dark pipe at corner","confidence":"medium"},
+    {"source":"mly-main-776420043008865","facadeId":"DEBY_LOD2_433903-3","attribute":"facadeColour","value":"Pale green over light grey base","confidence":"medium"},
+    {"source":"mly-main-776420043008865","facadeId":"DEBY_LOD2_433903-3","attribute":"trim","value":"Dark window frames","confidence":"medium"},
+    {"source":"mly-main-776420043008865","facadeId":"DEBY_LOD2_433903-3","attribute":"windowLayout","value":"Two pairs of rectangular windows visible below eaves, smaller openings higher in gable","confidence":"medium"},
+    {"source":"mly-main-776420043008865","facadeId":"DEBY_LOD2_433903-3","attribute":"garden","value":"Deciduous trees and shrubs in front","confidence":"medium"},
+    {"source":"mly-main-1021598732002656","facadeId":"DEBY_LOD2_433903-3","attribute":"windowLayout","value":"Paired windows separated by narrow rendered band with shared sill","confidence":"medium"},
+    {"source":"mly-main-1021598732002656","facadeId":"DEBY_LOD2_434135-5","attribute":"facadeColour","value":"White above grey base","confidence":"low"},
+    {"source":"mly-main-1021598732002656","facadeId":"DEBY_LOD2_434135-5","attribute":"shutters","value":"Pale roller shutter on lower window","confidence":"low"},
+    {"source":"mly-main-1021598732002656","facadeId":"DEBY_LOD2_434135-5","attribute":"doors","value":"Large dark timber hatch above ground opening","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_434166-0","attribute":"gable","value":"Painted figure between narrow upper windows","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_434166-0","attribute":"shutters","value":"Pale exterior roller shutters partly down","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_434166-0","attribute":"gutters","value":"Dark pipe at corner","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_434166-0","attribute":"roofMaterial","value":"Orange-red tiles","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_433893-6","attribute":"facadeColour","value":"Off-white","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_433893-6","attribute":"windowLayout","value":"One pair of tall windows above attached low structure","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_433893-6","attribute":"roofMaterial","value":"Dark weathered tiles","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_433893-6","attribute":"roofFeatures","value":"Satellite dish and aerial","confidence":"low"},
+    {"source":"mly-main-467753391001043","facadeId":"DEBY_LOD2_433893-6","attribute":"chimneys","value":"Brick chimney near ridge","confidence":"low"},
+    {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_8141516-4","attribute":"facadeColour","value":"Pale green","confidence":"medium"},
+    {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_8141516-4","attribute":"garden","value":"Dense shrub and low masonry boundary in front","confidence":"medium"},
+    {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_433897-0","attribute":"gable","value":"Small opening near apex","confidence":"low"},
+    {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_433897-0","attribute":"fences","value":"Tall timber gate under red tiled coping adjoining the house","confidence":"low"},
+    {"source":"mly-main-181302320522339","facadeId":"DEBY_LOD2_433897-0","attribute":"chimneys","value":"Single visible light chimney above gate","confidence":"low"}
+  ]
+}

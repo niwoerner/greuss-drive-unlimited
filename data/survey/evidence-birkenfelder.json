@@ -76,6 +76,55 @@
       "license": "CC BY-SA 4.0",
       "date": "2021-05-09",
       "url": "https://www.mapillary.com/app/?pKey=415224953257903"
+    },
+    "mapillary-1723547694514042": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=1723547694514042"
+    },
+    "mapillary-468627664205987": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=468627664205987"
+    },
+    "mapillary-328228938901788": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=328228938901788"
+    },
+    "mapillary-968231523946755": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=968231523946755"
+    },
+    "mapillary-320396643125818": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=320396643125818"
+    },
+    "mapillary-3966318193436516": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=3966318193436516"
+    },
+    "mapillary-810337179607727": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=810337179607727"
     }
   },
   "observations": [
@@ -481,6 +530,265 @@
         ]
       ],
       "uncertaintyM": 0.65
+    },
+    {
+      "source": "mapillary-1723547694514042",
+      "facadeId": "DEBY_LOD2_433946-4",
+      "attribute": "facadeColour",
+      "value": "White above an ochre-brown tiled base stepping up with the street.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1723547694514042",
+      "facadeId": "DEBY_LOD2_433946-4",
+      "attribute": "windowLayout",
+      "value": "Three upper and three main openings along the street, broadest beside the downhill corner. Four smaller basement lights are visible.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1723547694514042",
+      "facadeId": "DEBY_LOD2_433946-4",
+      "attribute": "gutters",
+      "value": "Brown downpipe at the downhill corner.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1723547694514042",
+      "facadeId": "DEBY_LOD2_433946-4",
+      "attribute": "shutters",
+      "value": "Pale roller shutters partly lowered on the downhill windows.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1723547694514042",
+      "facadeId": "DEBY_LOD2_433946-4",
+      "attribute": "fences",
+      "value": "Tall pink-tan courtyard gate in metal frame on downhill side.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433946-2",
+      "attribute": "gable",
+      "value": "White triangular gable with an asymmetric glazed opening below the ridge.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433946-2",
+      "attribute": "windowLayout",
+      "value": "White two-light window below the attic opening.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433946-2",
+      "attribute": "chimneys",
+      "value": "Brown masonry chimney visible behind the ridge.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433948-12",
+      "attribute": "facadeColour",
+      "value": "Cream with stronger yellow vertical bands and a pink lower storey.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433948-12",
+      "attribute": "windowLayout",
+      "value": "Two upper rows of tall divided white windows grouped in pairs.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433948-12",
+      "attribute": "trim",
+      "value": "Red-brown projecting surrounds and continuous horizontal bands.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1723547694514042",
+      "facadeId": "DEBY_LOD2_433948-12",
+      "attribute": "doors",
+      "value": "Broad brown double timber doors with horizontal boards under a glazed shallow arch.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433948-13",
+      "attribute": "trim",
+      "value": "Rust-coloured surrounds including a framed blind recess on the first upper floor.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433948-13",
+      "attribute": "gutters",
+      "value": "Dark pipe descending the street corner.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-468627664205987",
+      "facadeId": "DEBY_LOD2_433948-13",
+      "attribute": "doors",
+      "value": "Tall brown entrance reached by steps with a metal handrail.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-328228938901788",
+      "facadeId": "DEBY_LOD2_433952-0",
+      "attribute": "facadeColour",
+      "value": "Very pale pink with a cream base.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-328228938901788",
+      "facadeId": "DEBY_LOD2_433952-0",
+      "attribute": "finish",
+      "value": "Rough render.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-328228938901788",
+      "facadeId": "DEBY_LOD2_433952-0",
+      "attribute": "windowLayout",
+      "value": "Two main columns of brown-framed windows. One small basement light uphill and two barred lights downhill.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-328228938901788",
+      "facadeId": "DEBY_LOD2_433952-0",
+      "attribute": "gutters",
+      "value": "Light downpipe with an offset above the grey gate.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-328228938901788",
+      "facadeId": "DEBY_LOD2_433952-0",
+      "attribute": "fences",
+      "value": "Tall light grey horizontally divided gate across downhill yard.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-968231523946755",
+      "facadeId": "DEBY_LOD2_433952-8",
+      "attribute": "balconies",
+      "value": "Projecting balcony at street corner with pale vertical bars and tan infill panels.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-968231523946755",
+      "facadeId": "DEBY_LOD2_433952-8",
+      "attribute": "roofMaterial",
+      "value": "Brown profiled tiles.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-968231523946755",
+      "facadeId": "DEBY_LOD2_433952-8",
+      "attribute": "windowLayout",
+      "value": "Wide dark-framed opening behind the balcony.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-328228938901788",
+      "facadeId": "DEBY_LOD2_434264-2",
+      "attribute": "finish",
+      "value": "Rough light render with weathered grey patches on the exposed gable.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-328228938901788",
+      "facadeId": "DEBY_LOD2_434264-2",
+      "attribute": "trim",
+      "value": "Dark grey base following the slope.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-320396643125818",
+      "facadeId": "DEBY_LOD2_433950-0",
+      "attribute": "facadeColour",
+      "value": "Weathered off-white.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-320396643125818",
+      "facadeId": "DEBY_LOD2_433950-0",
+      "attribute": "windowLayout",
+      "value": "Two rows of three tall rectangular recesses beneath the gable openings.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-320396643125818",
+      "facadeId": "DEBY_LOD2_433950-0",
+      "attribute": "trim",
+      "value": "Deep reddish stone-coloured rectangular surrounds with projecting sills.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-320396643125818",
+      "facadeId": "DEBY_LOD2_433950-0",
+      "attribute": "garden",
+      "value": "Low rough concrete boundary wall and planting strip below the windows.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-3966318193436516",
+      "facadeId": "DEBY_LOD2_433964-2",
+      "attribute": "gable",
+      "value": "Small projecting gabled bay over the recessed corner entrance.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-3966318193436516",
+      "facadeId": "DEBY_LOD2_433964-2",
+      "attribute": "windowLayout",
+      "value": "Two stacked pairs of white divided windows with red-brown surrounds.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-810337179607727",
+      "facadeId": "DEBY_LOD2_433964-2",
+      "attribute": "doors",
+      "value": "White framed glass door with central mullion and horizontal rails below the bay.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-810337179607727",
+      "facadeId": "DEBY_LOD2_433964-2",
+      "attribute": "trim",
+      "value": "Small figure on a pedestal in the corner recess.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-810337179607727",
+      "facadeId": "DEBY_LOD2_433964-5",
+      "attribute": "facadeColour",
+      "value": "Pale cream with rose-brown base.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-810337179607727",
+      "facadeId": "DEBY_LOD2_433964-5",
+      "attribute": "shutters",
+      "value": "White roller shutters partially closed near the entrance.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-810337179607727",
+      "facadeId": "DEBY_LOD2_433964-5",
+      "attribute": "doors",
+      "value": "Tall arched brown gateway uphill from the corner.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-810337179607727",
+      "facadeId": "DEBY_LOD2_433964-5",
+      "attribute": "gutters",
+      "value": "Dark brown downpipe beside the lowest window pair.",
+      "confidence": "medium"
     }
   ]
 }
