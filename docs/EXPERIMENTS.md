@@ -190,3 +190,7 @@ Hypothesis — repeated doors and bare rooflines make the side roads read as ide
 ## 2026-12-23 · garden-canopy
 
 Hypothesis — straight trunks, flat sprays and foliage passing through walls break the roadside silhouette. Built continuous branching trunks, folded leaf sprays and flower heads. Shorten growth facing walls and add climbing roses. No tested wood or foliage vertex from the detailed trees fell inside a building or intruded below 2.1 m into sampled residential, living and secondary roads. Three repeated close captures matched byte for byte. Inspected all views including 17.959% change on Kirchplatz and 9.665% in chase. Keep at 44 → 45 draws, 805,123 → 822,589 triangles.
+
+## 2026-12-23 · village-light
+
+Hypothesis — shaded streets lose texture and houses read as empty at dusk. Adjust sky fill and colour response, add a solar disc and angle-dependent glazing. Give each room a stable light threshold, with blinds and window bars masking the emission. Inspected 14 angles and times including 21:30 on Würzburger Straße, where lit rooms became visible without illuminating whole walls. The 15:00 comparison flagged 0.209% on that street. Keep. Draws 45 → 45 and triangles 822,589 → 822,589. The room lights are inferred and do not cast light on the pavement.

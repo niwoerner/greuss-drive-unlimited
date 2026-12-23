@@ -6,7 +6,7 @@ import type { World } from './scene.ts'
 
 // Only the shell is surveyed. Derive metre coordinates on it without changing
 // positions, topology or shadow geometry. All joinery and finishes are inferred.
-export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
+export function buildingMaterial(geo: THREE.BufferGeometry, world: World, sunlight: THREE.Vector3) {
   const p = geo.getAttribute('position'), normals = geo.getAttribute('normal')
   const local = new THREE.BufferAttribute(new Float32Array(p.count * 3), 3)
   const profile = new THREE.BufferAttribute(new Float32Array(p.count * 4), 4)
@@ -136,6 +136,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
   }
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, side: THREE.DoubleSide })
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.facadeSun = { value: sunlight }
     shader.uniforms.openings = { value: openings }
     shader.uniforms.plaster = { value: plaster }
     shader.uniforms.clay = { value: clay }
@@ -147,6 +148,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvProfile = profile; vGrid = layoutGrid; vSurface = surface; vFacade = facade;')
     shader.fragmentShader = varyings + finishes + shader.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += glazing;')
       .replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
         // Local u runs along the eave and v climbs the wall or roof pitch.
@@ -164,6 +166,8 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
 const finishes = /* glsl */ `
 uniform highp sampler2D openings;
 uniform sampler2D plaster, clay, clayNormal, stucco, stuccoNormal;
+uniform vec3 facadeSun;
+vec3 glazing = vec3(0.);
 vec2 relief = vec2(0.);
 float grain(vec2 p) {
   vec3 v = fract(vec3(p.xyx) * vec3(0.1031,0.11369,0.13787));
@@ -517,9 +521,11 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   float fold = cos((inset.x + .042*sin(inset.y*3.+light*6.))*68.)*fine;
   float curtain = smoothstep(.12,.34,abs(inset.x)+light*.17)*(.75+.25*fold);
   vec3 glass = vec3(.025,.027,.029) + vec3(.16,.145,.12)*curtain;
+  float transmission = 1.;
   // Vary the roller blind drop per opening, with no slat shimmer at distance.
   if (style >= .44 && light > .52) {
     float drop = inset.y - size.y*(1.-3.8*(light-.52));
+    transmission = 1.-smoothstep(-aa.y,aa.y,drop);
     vec3 blind = mix(vec3(.25,.22,.19),vec3(.49,.46,.41),period);
     glass = mix(glass,blind*(.84+.18*fine*sin(drop*125.)),smoothstep(-aa.y,aa.y,drop));
   }
@@ -542,6 +548,19 @@ vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   float seal = boxMask(inset,size-.047,aa) - pane;
   if (!attic && period > .17) pane *= bars.x;
   if (style < .46) pane *= bars.y;
+  // Use one stable occupancy decision per room. A partially lowered blind
+  // occludes interior light but still reflects the sky outside the glass.
+  float occupancy = .5+grain(vec2(id*5.3+col,row+id*1.1));
+  float evening = 1.-smoothstep(-.026,.155,facadeSun.y);
+  vec3 reflection = reflect(-eye,normalView);
+  vec3 sunView = mat3(viewMatrix)*facadeSun;
+  float glint = pow(max(0.,dot(reflection,sunView)),220.)*smoothstep(.02,.16,facadeSun.y);
+  vec3 reflected = vec3(.08,.13,.20)*sky*(.25+.75*pow(1.-facing,3.))*(1.-.86*evening);
+  reflected += vec3(.92,.70,.48)*glint;
+  vec3 lamp = mix(vec3(1.,.43,.135),vec3(1.,.71,.41),period);
+  float lit = smoothstep(occupancy-.06,occupancy+.06,evening*.46-.1);
+  float shadeLight = .74-.36*curtain+.15*fold+.15*inset.y;
+  glazing = pane*frame*(reflected + lamp * (attic ? 0. : lit)*shadeLight*transmission);
   vec3 sash = period < .28 ? wood : vec3(.62,.59,.53);
   wall = mix(wall,mix(sash*(1.-.68*seal),glass,pane)*shade,frame);
 

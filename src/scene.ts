@@ -86,7 +86,7 @@ function terrainObject(field: Heightfield, map: THREE.Texture) {
   return { terrain: obj, turf, mesh }
 }
 
-function buildingsObject(world: World) {
+function buildingsObject(world: World, sunDirection: THREE.Vector3) {
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.BufferAttribute(world.triangles, 3))
   geo.computeVertexNormals() // non-indexed: flat shading per triangle
@@ -101,7 +101,7 @@ function buildingsObject(world: World) {
     for (let k = 0; k < 3; k++) colors.set([c.r, c.g, c.b], (t * 3 + k) * 3)
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3))
-  const { material, trim } = buildingMaterial(geo, world)
+  const { material, trim } = buildingMaterial(geo, world, sunDirection)
   const obj = new THREE.Mesh(geo, material)
   obj.add(trim)
   obj.castShadow = obj.receiveShadow = true
@@ -264,6 +264,13 @@ export function buildScene(world: World) {
         daylight *= mix(vec3(1.),vec3(.67,.69,.78),lowSun);
         daylight = mix(daylight, vec3(1.45,.78,.42), sunset * (.42+.38*forwardGlow));
         daylight += vec3(2.,1.24,.58)*lowSun*forwardGlow*forwardGlow;
+        // Solar disc and forward scatter. Angular size is independent of FOV.
+        float angle = length(d-sunlight);
+        float edge = max(fwidth(angle),.0005);
+        float disc = 1.-smoothstep(.00465-edge,.00465+edge,angle);
+        vec3 radiance = mix(vec3(1.,.92,.75),vec3(1.,.50,.19),lowSun);
+        daylight += radiance * smoothstep(-.012,.025,sunlight.y)
+          * (16.*disc + 1.6*exp(-angle*24.) + .42*exp(-angle*5.));
         daylight *= .085 + .915*smoothstep(-.12,.10,sunlight.y);
         gl_FragColor = vec4(daylight, 1.);
         #include <tonemapping_fragment>
@@ -299,7 +306,7 @@ export function buildScene(world: World) {
   applySkylight(world, terrain.material, kerbs.material)
   scene.add(kerbs)
   scene.add(hauptstrasseDetails(world.field))
-  scene.add(terrain, buildingsObject(world), churchObject(), churchGrounds(world.field, terrain.geometry))
+  scene.add(terrain, buildingsObject(world, sun.userData.dir), churchObject(), churchGrounds(world.field, terrain.geometry))
   const backdrop = horizon(world)
   scene.add(backdrop, eaves(world), groves(world), drainage(world), vines(world))
   const car = carObject()

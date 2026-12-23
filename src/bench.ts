@@ -90,7 +90,7 @@ const finish = new FullScreenQuad(new THREE.ShaderMaterial({
       float toward = max(0.,dot(normalize(p),viewSun));
       rgb += vec3(.062,.049,.032) * pow(toward,6.) * (1. - exp(-length(p)/45.));
       float luminance = dot(rgb, vec3(.2126,.7152,.0722));
-      rgb = mix(rgb, vec3(luminance), .105);
+      rgb = mix(rgb, vec3(luminance), .055);
       vec2 offset = uv - .5;
       rgb *= 1. - .48*dot(offset,offset);
       gl_FragColor = vec4(rgb,1.);
@@ -138,10 +138,10 @@ function setTime(time: string) {
   const elevation = sun.userData.dir.y
   const warmth = 1 - THREE.MathUtils.smoothstep(elevation, .05, .63)
   const day = THREE.MathUtils.smoothstep(elevation, -.12, .10)
-  sun.color.setHex(0xfff2de).lerp(new THREE.Color(0xffaa60), warmth)
+  sun.color.setHex(0xfff2de).lerp(new THREE.Color(0xffb66c), warmth)
   sun.intensity = 3.15 * THREE.MathUtils.smoothstep(elevation, -.01, .20)
-  fill.intensity = (1.45 - .54 * warmth) * (.13 + .87 * day)
-  fill.color.setHex(0xd2e7ff).lerp(new THREE.Color(0xa6c3fd), warmth)
+  fill.intensity = (1.49 - .38 * warmth) * (.19 + .81 * day)
+  fill.color.setHex(0xc4e2ff).lerp(new THREE.Color(0xb7d2fc), warmth)
   scene.fog!.color.setHex(0xc9d9ee).lerp(new THREE.Color(0xffc9a0), warmth).multiplyScalar(.1 + .9 * day)
   sun.shadow.needsUpdate = true
   probe.position.x = Infinity
