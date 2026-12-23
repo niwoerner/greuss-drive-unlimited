@@ -3,15 +3,19 @@ import { advance, createCar, type Car } from './sim/car.ts'
 import type { World } from './scene.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, draw: (firstPerson: boolean) => void) {
+export function drive(car: Car, world: World, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number) => void) {
   const { field } = world
   const start = { ...car }
   const keys = new Set<string>()
-  const controls = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyR', 'KeyC']
+  const controls = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'Space', 'KeyR', 'KeyC', 'KeyT']
   const hud = document.createElement('div')
   hud.style.cssText = 'position:fixed;top:14px;left:14px;padding:8px 12px;border-radius:6px;color:white;background:#101820bd;font:13px system-ui'
+  const times = ['08:00', '15:00', '19:30', '20:45']
+  let time = new URLSearchParams(location.search).get('time') ?? '15:00'
+  const clock = document.createElement('span')
+  clock.textContent = time
   const speed = document.createElement('strong')
-  hud.append(speed, '  ·  WASD / ↑←↓→   ·   Space brake   ·   C camera   ·   R reset   ·   M map')
+  hud.append(speed, '  ·  WASD / ↑←↓→   ·   Space brake   ·   C camera   ·   R reset   ·   M map   ·   T ', clock)
   document.body.append(hud)
 
   let firstPerson = true
@@ -44,7 +48,11 @@ export function drive(car: Car, world: World, draw: (firstPerson: boolean) => vo
     dirty = true
     if (e.code === 'KeyR') reset()
     else if (e.code === 'KeyC') firstPerson = !firstPerson
-    else keys.add(e.code)
+    else if (e.code === 'KeyT') {
+      time = times[(times.indexOf(time) + 1) % times.length]
+      clock.textContent = time
+      setTime(time)
+    } else keys.add(e.code)
   })
   window.addEventListener('keyup', e => keys.delete(e.code))
   window.addEventListener('blur', () => {
@@ -60,12 +68,12 @@ export function drive(car: Car, world: World, draw: (firstPerson: boolean) => vo
     const reverse = keys.has('KeyS') || keys.has('ArrowDown')
     const steer = Number(keys.has('KeyD') || keys.has('ArrowRight')) - Number(keys.has('KeyA') || keys.has('ArrowLeft'))
     const braking = keys.has('Space') || (reverse && car.u > 0.1) || (forward && car.u < -0.1)
-    // Hold on slopes at rest. Keep reversing within the low-speed steering model.
+    // Hold on slopes at rest. Limit reverse to about 18 km/h.
     const accelerating = (forward || reverse) && !keys.has('Space')
     if (accelerating || Math.hypot(car.u, car.v) > 0.1) {
       dirty = true
-      const throttle = braking ? 0 : forward ? 1 : reverse && car.u > -1.4 ? -1 / 3 : 0
-      carry = advance(car, { steer, throttle, brake: Number(braking || car.u < -1.5) }, dt, carry, field)
+      const throttle = braking ? 0 : forward ? 1 : reverse && car.u > -4.9 ? -1 / 3 : 0
+      carry = advance(car, { steer, throttle, brake: Number(braking || car.u < -5) }, dt, carry, field)
     } else {
       if (car.u || car.v) dirty = true
       car.u = car.v = car.r = 0
@@ -74,7 +82,7 @@ export function drive(car: Car, world: World, draw: (firstPerson: boolean) => vo
     if (car.x < x0 || car.x >= x0 + cols || car.z < z0 || car.z >= z0 + rows) reset()
     if (dirty) {
       speed.textContent = Math.round(Math.hypot(car.u, car.v) * 3.6) + ' km/h'
-      draw(firstPerson)
+      draw(firstPerson, dt)
       dirty = false
     }
     requestAnimationFrame(tick)

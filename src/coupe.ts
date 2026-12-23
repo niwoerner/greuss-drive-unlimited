@@ -331,8 +331,13 @@ function details(paint: Part, trim: Part, metal: Part, lamp: Part) {
   }
 }
 
+export const wheelAxles = [
+  { z: FRONT, face: .872, width: .225, radius: WHEEL_Y },
+  { z: REAR, face: .925, width: .255, radius: WHEEL_Y }
+]
+
 function wheels(trim: Part, metal: Part) {
-  for (const [z, face, width] of [[FRONT, .872, .225], [REAR, .925, .255]]) {
+  for (const { z, face, width } of wheelAxles) {
     const centre: [number, number, number] = [face, WHEEL_Y, z]
     lathe(trim, [[-width, .25], [-width, .305], [-width + .025, .33], [-.03, .33], [-.006, .315], [0, .285], [-.012, .243]], centre, 'x', 24, 0x0c0c0d)
     lathe(metal, [[-.014, .247], [-.004, .240], [-.012, .226], [-.11, .215]], centre, 'x', 24, 0x858b91)
@@ -365,6 +370,9 @@ export function carObject() {
   shell(paint, trim)
   glazing(glass, trim, metal)
   details(paint, trim, metal, lamp)
+  // Wheels are appended to the existing material batches. The preview can
+  // animate just this suffix without splitting the meshes or adding draws.
+  const wheelStart = new Map([trim, metal].map(part => [part, part.position.length / 3]))
   wheels(trim, metal)
   const car = new THREE.Group()
   for (const [part, material] of [
@@ -379,6 +387,7 @@ export function carObject() {
     geometry.setAttribute('normal', new THREE.Float32BufferAttribute(part.normal, 3))
     if (material.vertexColors) geometry.setAttribute('color', new THREE.Float32BufferAttribute(part.color, 3))
     geometry.setIndex(part.index)
+    if (wheelStart.has(part)) geometry.userData.wheelStart = wheelStart.get(part)
     const mesh = new THREE.Mesh(geometry, material)
     mesh.name = material.name
     mesh.castShadow = mesh.receiveShadow = true

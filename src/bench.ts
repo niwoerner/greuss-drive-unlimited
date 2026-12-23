@@ -13,7 +13,7 @@ const params = new URLSearchParams(location.search)
 const deg = Math.PI / 180
 
 const world = await loadWorld(`${import.meta.env.BASE_URL}${params.get('world') ?? 'world'}`)
-const { scene, sun, car: carMesh, footprint, mesh } = buildScene(world)
+const { scene, sun, fill, backdrop, car: carMesh, footprint, mesh } = buildScene(world)
 // Resolve edges in linear light before mapping the scene to the display.
 const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' })
 renderer.setPixelRatio(1)
@@ -100,6 +100,7 @@ const finish = new FullScreenQuad(new THREE.ShaderMaterial({
 }))
 
 // Include the resolve pass in the same frame counters as the world and its shadows.
+let temporal: ReturnType<typeof import('./temporal.ts').temporalResolve> | undefined
 renderer.info.autoReset = false
 function render() {
   renderer.info.reset()
@@ -113,7 +114,9 @@ function render() {
       carMesh.visible = false
       sun.shadow.autoUpdate = false
       sun.shadow.needsUpdate = true
+      backdrop.visible = false
       probe.update(renderer, scene)
+      backdrop.visible = true
       sun.shadow.autoUpdate = true
       carMesh.visible = true
     }
@@ -122,6 +125,7 @@ function render() {
   renderer.setRenderTarget(frame)
   renderer.render(scene, camera)
   viewSun.copy(sun.userData.dir).transformDirection(camera.matrixWorldInverse)
+  if (temporal) return temporal.render(renderer)
   renderer.setRenderTarget(null)
   finish.render(renderer)
 }
@@ -130,6 +134,16 @@ let car = createCar(world.field, 22, -34, 252 * deg)
 
 function setTime(time: string) {
   sun.userData.dir.copy(sunDirection(time))
+  temporal?.reset()
+  const elevation = sun.userData.dir.y
+  const warmth = 1 - THREE.MathUtils.smoothstep(elevation, .05, .63)
+  const day = THREE.MathUtils.smoothstep(elevation, -.12, .10)
+  sun.color.setHex(0xfff2de).lerp(new THREE.Color(0xffaa60), warmth)
+  sun.intensity = 3.15 * THREE.MathUtils.smoothstep(elevation, -.01, .20)
+  fill.intensity = (1.45 - .54 * warmth) * (.13 + .87 * day)
+  fill.color.setHex(0xd2e7ff).lerp(new THREE.Color(0xa6c3fd), warmth)
+  scene.fog!.color.setHex(0xc9d9ee).lerp(new THREE.Color(0xffc9a0), warmth).multiplyScalar(.1 + .9 * day)
+  sun.shadow.needsUpdate = true
   probe.position.x = Infinity
   sun.position.copy(sun.target.position).addScaledVector(sun.userData.dir, 500)
 }
@@ -254,15 +268,35 @@ document.body.dataset.ready = '1'
 
 if (params.has('drive')) {
   const { drive } = await import('./drive.ts')
+  const { createRide } = await import('./ride.ts')
+  const ride = createRide()
+  const { createWheelMotion } = await import('./wheelMotion.ts')
+  const wheels = createWheelMotion(carMesh)
+  if (hdr && !params.has('noTemporal')) {
+    const { temporalResolve } = await import('./temporal.ts')
+    temporal = temporalResolve(camera, finish)
+  }
   setView('chase-kirchplatz')
-  drive(car, world, firstPerson => {
+  drive(car, world, setTime, (firstPerson, dt) => {
     placeCarMesh()
+    ride(car, carMesh, dt)
+    wheels(car, dt)
+    if (!car.ticks || carMesh.visible === firstPerson) temporal?.reset()
     carMesh.visible = !firstPerson
     if (firstPerson) {
-      camera.position.set(car.x, car.y + 1.55, car.z)
-      camera.rotation.set(carMesh.rotation.x, -car.heading, 0, 'YXZ')
-      placeSun(camera.position)
-    } else chase()
+      camera.position.set(car.x, carMesh.position.y + 1.55, car.z)
+      camera.rotation.set(carMesh.rotation.x, -car.heading, carMesh.rotation.z * .5, 'YXZ')
+      // With the car hidden all shadow casters are static. Keep the shadow
+      // projection fixed while moving locally to avoid both redraw and shimmer.
+      if (sun.shadow.autoUpdate || sun.target.position.distanceToSquared(camera.position) > 24 ** 2) {
+        sun.shadow.autoUpdate = false
+        sun.shadow.needsUpdate = true
+        placeSun(camera.position)
+      }
+    } else {
+      sun.shadow.autoUpdate = true
+      chase()
+    }
     render()
   })
 }

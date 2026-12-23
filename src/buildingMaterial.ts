@@ -132,7 +132,7 @@ export function buildingMaterial(geo: THREE.BufferGeometry, world: World) {
     shader.vertexShader = varyings + 'attribute vec3 surface; attribute vec4 facade;\n' + shader.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurface = surface; vFacade = facade;')
     shader.fragmentShader = varyings + finishes + shader.fragmentShader.replace('#include <color_fragment>',
-      '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb);')
+      '#include <color_fragment>\ndiffuseColor.rgb = finishSurface(diffuseColor.rgb, normalize(vViewPosition), normalize(vNormal));')
       .replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
         // Local u runs along the eave and v climbs the wall or roof pitch.
@@ -160,7 +160,7 @@ float boxMask(vec2 p, vec2 size, vec2 aa) {
   return edge.x * edge.y;
 }
 
-vec3 finishSurface(vec3 paint) {
+vec3 finishSurface(vec3 paint, vec3 eye, vec3 normalView) {
   vec2 uv = vSurface.xy;
   vec2 aa = max(fwidth(uv) * 0.65, vec2(0.002));
   if (vFacade.w == 0.0) {
@@ -217,7 +217,7 @@ vec3 finishSurface(vec3 paint) {
     return ivory * lime * (.72 + .28*smoothstep(.0,1.5,splash));
   }
   float width = vFacade.x, eave = vFacade.y;
-  float style = vFacade.w < -1.5 ? vFacade.z : fract(vFacade.w * 0.618034);
+  float style = vFacade.w < -1.5 ? vFacade.z : fract(round(vFacade.w) * 0.618034);
   float grade = uv.y - vSurface.z * (uv.x - width * 0.5);
   float plinth = 0.42 + style * 0.24;
   vec3 stone = mix(vec3(0.31,0.24,0.18), vec3(0.42,0.38,0.34), style);
@@ -258,8 +258,41 @@ vec3 finishSurface(vec3 paint) {
     if (grid.w > 0.0) roof += grid.w * min(uv.x/grid.z,(width-uv.x)/(width-grid.z));
     return wall * (0.47 + 0.53*smoothstep(0.0,0.65,roof-uv.y));
   }
-  if (vFacade.z < 0.0) wall *= 0.6 + 0.4 * smoothstep(0.0, 0.38, abs(eave-uv.y));
-  if (width < 2.1 || eave < 2.35) return wall;
+  // The detailed trim, church and roofs have already returned. Keep the
+  // remaining styles stable across all faces of a building, even at grazing angles.
+  float id = round(vFacade.w);
+  float period = fract(id * .75487767);
+  float fine = 1. - smoothstep(.015,.085,max(aa.x,aa.y));
+  if (vFacade.z < 0.) {
+    // Folded gutter and round zinc downpipe, modelled in the wall finish.
+    float fall = eave - uv.y;
+    wall *= .5 + .5*smoothstep(.04,.52,abs(fall));
+    float trough = boxMask(vec2(0.,fall-.095),vec2(1.,.075),aa);
+    wall = mix(wall,vec3(.135,.125,.11)*(.78+.46*fine*cos(30.*(fall-.06))),trough);
+    if (width > 3. && eave > 2.4 && fall > .15) {
+      float pipe = uv.x - .155;
+      float ring = 1.-smoothstep(.013,.013+aa.y,abs(fract((uv.y-.57)/1.9+.5)-.5)*1.9);
+      wall *= .58 + .42*smoothstep(.03,.13,abs(pipe-.038));
+      vec3 zinc = vec3(.19,.18,.16) * (.84+.56*fine*cos(52.*(pipe+.014))-.27*ring);
+      wall = mix(wall,zinc,1.-smoothstep(.053-aa.x,.053+aa.x,abs(pipe)));
+    }
+  }
+  if (width < 2.1 || eave < 2.15) return wall;
+
+  // Low outbuildings get sectional doors that meet the local grade.
+  if (eave < 3.25 && width > 3.1 && abs(vSurface.z) < .12 && period < .69 && uv.y < eave) {
+    float span = width / max(1.,floor(width/3.6));
+    float u = mod(uv.x,span) - span*.5;
+    float slope = vSurface.z * (uv.x-u-width*.5);
+    float h = min(slope+2.36,eave-.21) - uv.y;
+    float side = abs(u) - min(1.46,span*.5-.27);
+    float edge = max(side,-h);
+    float groove = (1.-smoothstep(.005,.005+aa.y,abs(fract(h/.36+.5)-.5)*.36))*fine;
+    vec3 gate = mix(wood*.58,vec3(.33,.31,.275),smoothstep(.32,.44,style));
+    gate *= (.9+.19*wash-.42*groove)*(.32+.68*smoothstep(0.,.21,-edge));
+    wall *= .35+.65*smoothstep(.03,.16,edge);
+    return mix(wall,gate,1.-smoothstep(-max(aa.x,aa.y),max(aa.x,aa.y),edge));
+  }
 
   float floors = clamp(floor((eave + 0.48) / 2.8), 1.0, 3.0);
   float storey = min(3.4, eave / floors);
@@ -275,32 +308,67 @@ vec3 finishSurface(vec3 paint) {
   float threshold = vSurface.z * ((col + 0.5) * bay - width * 0.5);
   bool door = !attic && row == 0.0 && col == floor(style * bays) && bays >= 2.0
     && abs(threshold) < 0.48 && threshold + 2.34 < storey;
-  vec2 size = attic ? vec2(0.34,0.46) : vec2(0.51,0.65);
+  vec2 size = attic ? vec2(.34,.46) : vec2(min(.46+.22*period, bay*.32), .54+.19*style);
   q.y -= attic ? 0.96 : min(1.61, storey * 0.54);
   if (door) { size = vec2(0.59,1.25); q.y = uv.y - threshold - 0.93; }
 
-  // Painted louvred shutters, sandstone reveals, a dark recess and a projecting sill.
-  if (!door && !attic && style < 0.54 && bay > 2.45) {
-    float shutter = boxMask(vec2(abs(q.x)-0.9,q.y), vec2(0.235,0.71), aa);
-    float slat = sin(q.y * 90.0) * (1.0-smoothstep(0.012,0.04,aa.y));
-    wall = mix(wall, wood * (1.0 + 0.16 * slat), shutter);
+  // Paired louvres with perimeter rails and a central crosspiece.
+  if (!door && !attic && style < .44 && bay > 4.*size.x+.4) {
+    vec2 leaf = vec2(abs(q.x)-1.5*size.x-.14,q.y);
+    vec2 extent = vec2(.5*size.x,size.y+.08);
+    float shutter = boxMask(leaf,extent,aa);
+    float slats = boxMask(leaf,extent-.054,aa)*smoothstep(.024,.024+aa.y,abs(q.y));
+    wall *= 1.-.33*boxMask(leaf+vec2(.04,.05),extent+.018,aa);
+    wall = mix(wall,wood*(1.+.23*runoff+slats*(.24*fine*sin(q.y*90.)-.28)),shutter);
   }
-  wall = mix(wall, mix(stone,paint,0.38)*lime, boxMask(q, size + 0.12, aa));
-  wall = mix(wall, stone * (0.65 - 0.28*q.y), boxMask(q, size + 0.045, aa));
+
+  // Project the back of a shallow recess into the opening. Clip at the
+  // front lip so the near jamb hides more of the sash as we drive past.
+  vec3 up = viewMatrix[1].xyz;
+  float facing = abs(dot(eye,normalView));
+  vec2 sight = vec2(dot(eye,cross(up,normalView)),dot(eye,up));
+  vec2 inset = q - sight * (.105 / max(.2,facing));
+  float opening = boxMask(q,size,aa);
+  vec2 margin = size - abs(q);
+  float shade = .47+.53*smoothstep(.0,.24,min(margin.x,margin.y));
+  vec3 surround = mix(stone,paint,period*.76)*lime;
+  wall = mix(wall,surround,boxMask(q,size+.118,aa));
+  wall = mix(wall,stone*(.44-.22*q.y),boxMask(q,size+.028,aa));
+  relief *= 1.-opening;
+  float frame = opening * boxMask(inset,size,aa);
   if (door) {
-    wall = mix(wall, wood * (0.82 + 0.12*cos(q.x*46.0)), boxMask(q,size,aa));
-    wall = mix(wall, vec3(0.045,0.068,0.08), boxMask(q-vec2(0,0.77),vec2(0.39,0.27),aa));
-    wall = mix(wall, vec3(0.68,0.49,0.22), boxMask(q-vec2(0.4,0.07),vec2(0.085,0.023),aa));
-    return wall;
+    vec3 oak = wood*(.84+.28*runoff+.11*fine*cos(inset.x*74.));
+    // Recessed lower panels, glazed transom and brass lever.
+    vec2 panel = vec2(abs(inset.x)-.227,inset.y+.26);
+    oak *= 1.-.44*boxMask(panel,vec2(.192,.61),aa)+.31*boxMask(panel,vec2(.16,.57),aa);
+    oak = mix(oak,vec3(.068,.088,.10),boxMask(inset-vec2(0,.77),vec2(.39,.27),aa));
+    oak = mix(oak,vec3(.68,.49,.22),boxMask(inset-vec2(.4,.07),vec2(.085,.023),aa));
+    return mix(wall,oak*shade,frame);
   }
-  float light = fract(style * 7.0 + col * 0.37 + row * 0.71);
-  float fold = cos(q.x*68.0)*(1.0-smoothstep(.01,.04,aa.x));
-  float curtain = smoothstep(0.18,0.38,abs(q.x)+light*0.17) * (0.75+0.25*fold);
-  vec3 glass = mix(vec3(0.029,0.034,0.035),vec3(0.19,0.25,0.29),0.21+0.24*q.y+0.43*light);
-  glass += vec3(0.095,0.081,0.062)*curtain;
-  vec2 bars = smoothstep(-aa, aa, abs(q-vec2(0.0,size.y*0.32))-0.032);
-  float pane = boxMask(q, size - 0.066, aa) * bars.x * bars.y;
-  wall = mix(wall, mix(vec3(0.55,0.51,0.43),glass,pane),boxMask(q,size,aa));
-  return mix(wall, stone * 1.85, boxMask(q+vec2(0,size.y+0.09),vec2(size.x+0.19,0.05),aa));
+
+  float light = .5+grain(vec2(id+(attic ? 0. : col),11.*(attic ? 4. : row)+id));
+  float fold = cos(inset.x*68.)*fine;
+  float curtain = smoothstep(.12,.34,abs(inset.x)+light*.17)*(.75+.25*fold);
+  vec3 glass = vec3(.025,.027,.029) + vec3(.16,.145,.12)*curtain;
+  // Vary the roller blind drop per opening, with no slat shimmer at distance.
+  if (style >= .44 && light > .52) {
+    float drop = inset.y - size.y*(1.-3.8*(light-.52));
+    vec3 blind = mix(vec3(.25,.22,.19),vec3(.49,.46,.41),period);
+    glass = mix(glass,blind*(.84+.18*fine*sin(drop*125.)),smoothstep(-aa.y,aa.y,drop));
+  }
+  float sky = smoothstep(-.18,.54,-sight.y);
+  glass = mix(glass,vec3(.31,.41,.53),(.09+.4*sky)*(.68+.7*(1.-facing)));
+  vec2 bars = smoothstep(-aa,aa,abs(inset-vec2(0.,size.y*.32))-.032);
+  float pane = boxMask(inset,size-.066,aa);
+  if (!attic && period > .17) pane *= bars.x;
+  if (style < .46) pane *= bars.y;
+  vec3 sash = period < .28 ? wood : vec3(.62,.59,.53);
+  wall = mix(wall,mix(sash,glass,pane)*shade,frame);
+
+  float below = -q.y-size.y;
+  float drip = exp(-12.*abs(abs(q.x)-size.x-.09+.025*cloud)-2.5*max(0.,below));
+  wall *= 1.-.31*damp*drip*smoothstep(.09,.2,below);
+  wall *= 1.-.41*boxMask(q+vec2(.04,size.y+.17),vec2(size.x+.18,.06),aa+.037);
+  return mix(wall,stone*1.72,boxMask(q+vec2(0,size.y+.09),vec2(size.x+.19,.05),aa));
 }
 `

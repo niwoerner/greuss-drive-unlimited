@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
 import { churchGrounds } from './churchGrounds.ts'
+import { horizon } from './horizon.ts'
 import { applySkylight } from './skylight.ts'
 import { carObject } from './coupe.ts'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
@@ -73,7 +74,7 @@ function terrainObject(field: Heightfield, map: THREE.Texture) {
   const obj = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map, roughness: 0.95 }))
   obj.receiveShadow = true
   obj.name = 'terrain'
-  const { group, turf } = vegetation(field, mesh)
+  const { group, turf } = vegetation(field, mesh, obj.material)
   obj.add(group)
   return { terrain: obj, turf, mesh }
 }
@@ -216,7 +217,8 @@ function hauptstrasseDetails(field: Heightfield) {
 export function buildScene(world: World) {
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2(0xc9d9ee, 0.00072)
-  scene.add(new THREE.HemisphereLight(0xd2e7ff, 0xb8a28f, 1.45))
+  const fill = new THREE.HemisphereLight(0xd2e7ff, 0xb8a28f, 1.45)
+  scene.add(fill)
   const sun = new THREE.DirectionalLight(0xfff2de, 3.15)
   sun.userData.dir = new THREE.Vector3()
   world.clouds.colorSpace = THREE.SRGBColorSpace
@@ -247,6 +249,15 @@ export function buildScene(world: World) {
         vec3 sky = textureGrad(clouds, uv, dx, dy).rgb;
         float overcast = dot(sky,vec3(.21,.72,.07));
         vec3 daylight = mix(vec3(.81,.94,1.18), mix(sky, vec3(overcast), .46)*1.48 + .1, smoothstep(.0,.24,sourceH));
+        // Warm the lower sky at grazing sun angles. The panorama is already
+        // rotated to the same azimuth as the directional light.
+        float lowSun = 1. - smoothstep(.05,.63,sunlight.y);
+        float forwardGlow = pow(max(0.,dot(d,sunlight)), 12.);
+        float sunset = lowSun * (1. - smoothstep(.0,.72,h));
+        daylight *= mix(vec3(1.),vec3(.67,.69,.78),lowSun);
+        daylight = mix(daylight, vec3(1.45,.78,.42), sunset * (.42+.38*forwardGlow));
+        daylight += vec3(2.,1.24,.58)*lowSun*forwardGlow*forwardGlow;
+        daylight *= .085 + .915*smoothstep(-.12,.10,sunlight.y);
         gl_FragColor = vec4(daylight, 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -268,7 +279,9 @@ export function buildScene(world: World) {
   scene.add(kerbs)
   scene.add(hauptstrasseDetails(world.field))
   scene.add(terrain, buildingsObject(world), churchObject(), churchGrounds(world.field, terrain.geometry))
+  const backdrop = horizon(world)
+  scene.add(backdrop)
   const car = carObject()
   scene.add(car)
-  return { scene, sun, car, footprint, mesh }
+  return { scene, sun, fill, backdrop, car, footprint, mesh }
 }

@@ -2,6 +2,16 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: village depth and handling (`village-depth`)
+
+**Kept.** Generic elevations looked identical and the land stopped abruptly. The façade shader now recesses openings by view angle, varies shutters and blinds and shades gutters and doors. Added 15 garden beds and three courtyard trees. In the intermediate `facades` run, Würzburger Straße changed 15.720%, Birkenfelder descent 5.684%, and triangles rose 721,477 → 730,937. Then packed plant contact shading in the existing turf texture and added a continuous, estimated landscape outside the survey. The new background is scenery only.
+
+Final versus 2ec6293: Würzburger Straße 15.817%, aerial 18.873%, draws 35 → 36, triangles 721,477 → 738,905, 5,096,313 bytes unchanged. The new gardens break up the bare paving and the aerial view no longer ends in sky. Concurrent SwiftShader run p50 656.9 → 598.0 ms, load 27.40 → 32.12 s. No gated regressions. Unchanged limits.
+
+Driving now reuses static first-person shadows for 24 m, filters moving views using depth-checked previous frames and varies daylight with elevation. This follows the ideas in Fuji Drift's temporal, daylight and landscape shadow modules. The preview adds damped suspension and steered, rotating wheels. Chrome verified the map, the 20:45 light preset and forward/brake/reverse/reset (0 → 6 → 0 → 8 → 0 km/h). These preview-only features are outside the fixed frame benchmark.
+
+Reverse lateral forces now oppose slip in both directions. From −6 m/s with quarter right lock for 1 s then release for 2 s, lateral speed after release fell from 30.372 to <0.001 m/s. All 44 reverse test assertions pass and all forward driving metrics match. Reverse in the preview is limited to about 18 km/h.
+
 ## 2026-12-23: sky visibility and street detail (`village-light`)
 
 **Kept.** Nearby roofs should reduce the diffuse light reaching the ground. Integrated 32 horizon directions over LoD2 roofs and DGM1 at compile time. The 1 m mask on terrain and kerbs models visibility with an estimated warm fill, without simulating light bounces. Two compiles gave identical manifests and masks. In isolation (`daylight`) the largest change was 0.069% at Kirchplatz. The effect is subtle.

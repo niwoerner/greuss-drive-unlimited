@@ -73,9 +73,10 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const fxR = clamp(driveR, -p.mu * loadR, p.mu * loadR) - brakeR
 
   // Lateral tire forces inside each axle's friction circle.
-  const u = Math.abs(car.u) < 1 ? Math.sign(car.u || 1) : car.u
-  const slipF = car.delta - Math.atan2(car.v + p.cgToFront * car.r, Math.abs(u)) * Math.sign(u)
-  const slipR = -Math.atan2(car.v - p.cgToRear * car.r, Math.abs(u)) * Math.sign(u)
+  // Reversing flips the steering contribution. Both axles still oppose sideways motion.
+  const speedU = Math.max(1, Math.abs(car.u))
+  const slipF = (car.u < 0 ? -car.delta : car.delta) - Math.atan2(car.v + p.cgToFront * car.r, speedU)
+  const slipR = -Math.atan2(car.v - p.cgToRear * car.r, speedU)
   const capF = Math.sqrt(Math.max(0, (p.mu * loadF) ** 2 - fxF * fxF))
   const capR = Math.sqrt(Math.max(0, (p.mu * loadR) ** 2 - fxR * fxR))
   const fyF = capF * Math.tanh(p.stiffnessFront * slipF)
@@ -83,12 +84,16 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
 
   const cos = Math.cos(car.delta), sin = Math.sin(car.delta)
   const resist = 0.5 * 1.2 * p.dragArea * car.u * Math.abs(car.u) + (dir * p.rolling * p.mass * g)
-  const accelU = (fxF * cos - fyF * sin + fxR - resist) / p.mass + slopeF
+  const dynamic = clamp((Math.abs(car.u) - 1.5) / 2.5, 0, 1)
+  // Near rest the slip denominator is clamped. Its artificial steering drag can
+  // overpower reverse gear, so blend it in with the dynamic model when backing up.
+  const backing = car.u < 0 || (car.u === 0 && throttle < 0)
+  const steerDrag = fyF * sin * (backing ? dynamic : 1)
+  const accelU = (fxF * cos - steerDrag + fxR - resist) / p.mass + slopeF
   const accelV = (fxF * sin + fyF * cos + fyR) / p.mass + slopeR
   const accelR = (p.cgToFront * (fyF * cos + fxF * sin) - p.cgToRear * fyR) / p.yawInertia
 
   // Dynamic model at speed, kinematic rolling near rest where slip angles are ill-defined.
-  const dynamic = clamp((Math.abs(car.u) - 1.5) / 2.5, 0, 1)
   let uNext = car.u + (accelU + car.v * car.r) * step
   if (dir !== 0 && Math.sign(uNext) !== dir && (brake > 0 || throttle === 0)) uNext = 0 // brakes and drag stop, never reverse
   const rKin = (uNext * Math.tan(car.delta)) / L

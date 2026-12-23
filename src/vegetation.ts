@@ -22,7 +22,7 @@ const trees = [
   [-49.8, 48, 7.2, 3, 0x7f9b43], [66.5, 29.4, 7, 3.4, 0x6f873c]
 ]
 
-export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMesh>) {
+export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMesh>, terrain: THREE.MeshStandardMaterial) {
   let seed = 947
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
   // A leafy shoot with a stem at bottom centre. Cut out the gaps in both
@@ -117,8 +117,10 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     cards.push(start, start + 1, start + 2, start + 2, start + 1, start + 3)
   }
 
-  for (const [x, z, height, radius, tint] of trees) {
+  const roots: [number, number, number][] = []
+  function tree([x, z, height, radius, tint]: number[], branches = 12, sprays = 7) {
     const root = new Vector3(x, meshHeight(mesh, field, x, z), z)
+    roots.push([x, z, radius])
     const width = height * 0.017
     const green = new THREE.Color(tint).lerp(new THREE.Color(0x668366), 0.24)
     const collar = root.clone().addScaledVector(up, 0.35)
@@ -130,8 +132,8 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     const crown = fork.clone().lerp(axis, 0.56)
     limb(fork, axis, width * 0.76, 0.025, 7, 2)
     const phase = random() * Math.PI * 2
-    for (let i = 0; i < 12; i++) {
-      const angle = phase + i * 2.4 + random() * 0.5, level = i / 12
+    for (let i = 0; i < branches; i++) {
+      const angle = phase + i * 2.4 + random() * 0.5, level = i / branches
       const dir = new Vector3(Math.cos(angle), 0, Math.sin(angle))
       const joint = fork.clone().lerp(axis, level * 0.83)
       const reach = radius * (0.4 + random() * 0.39) * Math.sqrt(1 - (level - 0.1) ** 2)
@@ -142,7 +144,7 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
         const tip = elbow.clone().addScaledVector(twig, reach * 0.55).addScaledVector(up, rise * (random() * 0.21 - 0.04))
         limb(elbow, tip, width * 0.18, 0.005, 3, 2)
         // Each spray starts on the wood. Mix upright, lateral and hanging tips.
-        for (let k = 0; k < 7; k++) {
+        for (let k = 0; k < sprays; k++) {
           const base = elbow.clone().lerp(tip, 0.25 + random() * 0.75)
           const direction = twig.clone().applyAxisAngle(up, k * 2.4).setY(random() * 2.3 - 0.7).normalize()
           const size = radius * (0.31 + random() * 0.21)
@@ -155,6 +157,8 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       }
     }
   }
+  for (const site of trees) tree(site)
+
   // Low planting at the tree pits and along the edges of the church gardens.
   for (const [x, z, length, depth, height] of [
     [11.6, -35.1, 0.9, 0.9, 0.34], [-7.7, -26.1, 0.65, 0.65, 0.25],
@@ -174,22 +178,39 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   const group = new THREE.Group()
   group.name = 'Village planting'
 
-  // Hauptstraße frontages, fitted to the gaps between the LoD2 walls and
+  // Frontages fitted to the gaps between the LoD2 walls and
   // the road. The first edge faces the street; depth runs to its right.
-  // Start/end x,z, bed depth, masonry height, shrub height, foliage colour.
+  // Start/end x,z, bed depth, masonry height, shrub height, foliage colour, optional bloom colour (0 = evergreen).
   const gardens = [
     [-43.4, 87.72, -39, 88.22, 0.76, 0.46, 1.55, 0x43602d],
     [-30.5, 87.85, -27.8, 87.45, 1.2, 0.56, 0.9, 0x54772e],
     [-17.3, 83.64, -17.85, 82.34, 1.4, 0.15, 1.73, 0x354d29],
     [-10.25, 77.52, -4.5, 73.2, 0.94, 1.35, 1.05, 0x66782c],
-    [-11.4, 66.9, -20.16, 73.75, 1.13, 0.51, 1.82, 0x365521]
+    [-11.4, 66.9, -20.16, 73.75, 1.13, 0.51, 1.82, 0x365521],
+    // Hauptstraße side gardens. The setbacks leave the gates and passageways clear.
+    [-31.3, 78.23, -32.88, 78.9, 0.72, 0.28, 0.75, 0x46602d, 0xe15d59],
+    [-48.63, 78.31, -50.46, 78.16, 1.78, 0.4, 1.28, 0x335438, 0xe6e1ca],
+    [-60.77, 85.88, -58.73, 86.38, 1.13, 0.51, 1.21, 0x69762e, 0xc379a0],
+    [-72.14, 74.67, -75.34, 73.8, 1.29, 0.62, 1.63, 0x304f30, 0],
+    // Würzburger Straße, from the bend at the church to the eastern courtyards.
+    [55.64, 57.42, 54.91, 54.03, 1.52, 0.56, 1.54, 0x426135, 0xf0d4c7],
+    [48.35, 72.6, 49.14, 75.69, 1.8, 0.48, 1.33, 0x4c6031, 0],
+    [62.22, 85.84, 61.56, 83.1, 1.28, 0.52, 1.27, 0x305530, 0xecd596],
+    [68.94, 96.56, 66.31, 97.14, 0.83, 0.32, 0.67, 0x556535, 0xe96159],
+    [73.9, 95.49, 71.8, 95.94, 0.84, 0.42, 1.24, 0x314d32, 0xf1d3d9],
+    [78.17, 105.09, 80.4, 104.42, 1.4, 0.48, 1.37, 0x43532b, 0],
+    [87.9, 92.4, 84.9, 93.07, 0.81, 0.36, 0.79, 0x495c36, 0xa57dc1],
+    [93.1, 101.66, 94.53, 101.26, 1.04, 0.38, 1.65, 0x324824, 0xf3e7d4],
+    [99.66, 89.88, 95.47, 90.67, 0.86, 0.56, 0.91, 0x486736, 0xe6b4c8],
+    [104.42, 97.58, 107.75, 96.71, 1.35, 0.33, 1.33, 0x486526, 0xcc6581],
+    [117.81, 95.25, 120.3, 94.71, 1.07, 0.51, 1.45, 0x405e39, 0]
   ]
   const wall = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshLambertMaterial(), gardens.length * 5)
   const block = new THREE.Object3D()
   const oldSeed = seed
   seed = 43101
   let index = 0
-  for (const [ax, az, bx, bz, depth, height, crown, tint] of gardens) {
+  for (const [ax, az, bx, bz, depth, height, crown, tint, bloom] of gardens) {
     const length = Math.hypot(bx - ax, bz - az)
     const along = new Vector3(bx - ax, 0, bz - az).normalize()
     const inward = new Vector3(-along.z, 0, along.x)
@@ -217,8 +238,9 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       const span = Math.min(length - s, 0.68 + random() * 0.95)
       const peak = crown * (0.52 + random() * 0.49)
       const green = new THREE.Color(tint).lerp(new THREE.Color(0x96a856), 0.22 + random() * 0.35)
-      const flowering = random() < 0.58
-      for (let i = 0; i < span * 26; i++) {
+      const flowering = bloom === undefined ? random() < 0.58 : bloom !== 0
+      const density = bloom === undefined ? 26 : 16
+      for (let i = 0; i < span * density; i++) {
         const u = random() * 2 - 1, v = random() * 2 - 1
         const fringe = i % 4 === 0
         const t = (s + span * (0.5 + u * (fringe ? 0.48 : 0.32))) / length
@@ -235,15 +257,21 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
           base.addScaledVector(dir, size * 0.65)
           const tip = outward.setY(0.18 + random() * 0.72).normalize()
           spray(base, tip, size * 0.48, color, normal)
-          if (flowering && random() < 0.32) {
+          if (flowering && random() < (bloom ? 0.7 : 0.32)) {
             base.addScaledVector(tip, size * 0.31)
-            spray(base, dir, 0.1 + random() * 0.1, new THREE.Color(0xd76e89), normal)
+            spray(base, dir, 0.1 + random() * 0.1, new THREE.Color(bloom ?? 0xd76e89), normal)
           }
         }
       }
       s += span
     }
   }
+  // Small yard trees in the deeper beds, with fewer forks than the square's
+  // mature trees. Keep their random sequence separate from the turf and bark.
+  seed = 6205
+  tree([-49.46, 76.96, 4.5, 1.4, 0x79a248], 6, 5)
+  tree([47.46, 74.4, 5.7, 2.2, 0x779544], 6, 5)
+  tree([106.1, 98.42, 4.8, 1.75, 0x91a043], 6, 5)
   seed = oldSeed
   wall.castShadow = wall.receiveShadow = true
   group.add(wall)
@@ -324,9 +352,59 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     grass.lineTo(x + random() * 8 - 4, y + random() * 8 - 4)
     grass.stroke()
   }
+  // The street and stone shaders read only the red grain. Store diffuse
+  // occlusion in green for the square and blue for the two garden strips.
+  // Each strip occupies half the texture so narrow beds still span 2–3 texels.
+  const pixels = grass.getImageData(0, 0, 256, 256)
+  const data = pixels.data
+  for (let i = 0; i < data.length; i += 4) data[i + 1] = data[i + 2] = 0
+  function shade(x: number, z: number, radius: number, strength: number) {
+    const garden = z >= 50, east = x >= 24
+    const sx = garden ? 96 / 256 : 0.5, sz = garden ? 60 / 128 : 0.5
+    const u = (x - (garden ? east ? 32 : -78 : -48)) / sx - 0.5
+    const v = (z - (garden ? 50 : -72)) / sz - 0.5 + (garden && east ? 128 : 0)
+    for (let j = Math.ceil(v - radius / sz); j <= v + radius / sz; j++) {
+      for (let i = Math.ceil(u - radius / sx); i <= u + radius / sx; i++) {
+        const distance = Math.hypot((u - i) * sx, (v - j) * sz)
+        const k = ((255 - j) * 256 + i) * 4 + (garden ? 2 : 1)
+        data[k] = Math.max(data[k], strength * 255 * (1 - THREE.MathUtils.smoothstep(distance, 0, radius)))
+      }
+    }
+  }
+  for (const [x, z, radius] of roots) {
+    shade(x, z, radius * 1.15, 0.19)
+    shade(x, z, 0.85, 0.65)
+  }
+  // Sample the bed footprint including both returns, following the same
+  // axes as the stonework. Take the darkest contribution at overlaps.
+  for (const [ax, az, bx, bz, depth, height] of gardens) {
+    const length = Math.hypot(bx - ax, bz - az)
+    const dx = (bx - ax) / length, dz = (bz - az) / length
+    for (let s = 0; s <= length + 0.1; s += 0.2) {
+      for (let d = 0; d <= depth + 0.1; d += 0.2) {
+        shade(ax + dx * s - dz * d, az + dz * s + dx * d, 0.55 + height * 0.5, 0.52)
+      }
+    }
+  }
+  grass.putImageData(pixels, 0, 0)
   const turf = new THREE.CanvasTexture(mat)
   turf.wrapS = turf.wrapT = THREE.RepeatWrapping
   turf.anisotropy = 4
+  // paintStreets supplies turf and streetXZ. Bound the sample to each tile
+  // because the same texture must wrap when used as repeating grass grain.
+  terrain.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <aomap_fragment>', `
+      #include <aomap_fragment>
+      bool garden = streetXZ.y >= 50.;
+      bool east = streetXZ.x >= 24.;
+      vec2 uvPlant = garden ? (streetXZ - vec2(east ? 32. : -78.,50.)) / vec2(96.,60.)
+                            : (streetXZ + vec2(48.,72.)) / 128.;
+      if (all(lessThan(abs(uvPlant - .5), vec2(.5)))) {
+        if (garden) uvPlant.y = .5 * uvPlant.y + (east ? .5 : 0.);
+        vec2 shade = textureLod(turf,uvPlant,0.).gb;
+        reflectedLight.indirectDiffuse *= 1. - (garden ? shade.y : shade.x);
+      }`)
+  }
 
   // Split each metre of limestone at a different point, sharing the turf's grain.
   wall.material.onBeforeCompile = (shader) => {
