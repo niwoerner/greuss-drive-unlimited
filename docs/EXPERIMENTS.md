@@ -228,3 +228,9 @@ Hypothesis — roadside reference points make intersections legible at speed. Pl
 Hypothesis — empty setbacks beyond Kirchplatz need garden boundaries. Add 249 interrupted runs of hedge, grass and flowers using colour, slope, roof occupancy, path and access constraints. 140,112 sampled points clear buildings by at least 1.18 m, asphalt 1.51 m, footpaths 0.54 m. Twelve outer views repeated byte-identically. The fixed views see little of this work, with 0.071% aerial change. Keep at 49 → 51 draws and 742,102 → 753,046 triangles after reviewing outer roads.
 
 Use the same root positions, shelter dimensions and bench transforms for obstacles. Narrow trunks and low seats leave the chase arm alone. The 33 m/s head-on trunk test stops at −2.66 m, camera arm stays at 7 m. 16 tests pass.
+
+## 2026-12-23 · coupe-orbit
+
+Hypothesis — empty wheel wells, isolated mirrors and flat lenses are particularly visible at close range. Detailed the original coupé, wheel arches, tyre tread, brake discs, cabin silhouette, mirrors, projector lenses and plates. Checked seven stills, a dusk run and 180 wheel poses. 51 draws, 753,046 → 762,862 triangles. Chase changes 0.275%. Keep.
+
+The chase camera can now orbit and zoom. At walls the look target moves in with the shortened arm. Checked parked rear, side, front, close and elevated angles in Chrome. Double-click produced a byte-identical return image.

@@ -9,6 +9,7 @@ Start Vite, then open the [driving preview](http://127.0.0.1:5173/?drive), [even
 | WASD or arrows | Accelerate, steer, brake and reverse |
 | Space | Brake |
 | C | Toggle driver height and chase view |
+| Drag in chase view | Orbit the car. Scroll to zoom, double-click to centre. Driving away recentres automatically. |
 | T | Cycle 08:00, 15:00, 19:30, 20:45, 21:30 and 22:00 |
 | M | Pause and choose a road. Shift-click to start facing the other way. M or Esc resumes. |
 | R | Reset to the selected starting point |

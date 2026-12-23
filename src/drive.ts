@@ -6,10 +6,11 @@ import { impactMotion, type Motion } from './impact.ts'
 import type { RoadSurface } from './sim/roadSurface.ts'
 import { instruments, previewSound } from './motor.ts'
 import './drive.css'
+import { orbitCamera, type Orbit } from './orbit.ts'
 import { driveHud } from './driveHud.ts'
 import { driveMap } from './driveMap.ts'
 
-export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion) => void) {
+export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSurface, setTime: (time: string) => void, draw: (firstPerson: boolean, dt: number, braking: boolean, motion: Motion, view: Orbit) => void) {
   const { field } = world
   const engine = instruments()
   const sound = previewSound()
@@ -25,7 +26,10 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
   let carry = 0
   let previous = 0
   let dirty = true
+  const orbit = orbitCamera(document.querySelector<HTMLCanvasElement>('body > canvas')!,
+    () => !firstPerson && map.panel.hidden, () => { dirty = true })
   function reset() {
+    orbit.reset()
     Object.assign(car, start)
     carry = 0
     keys.clear()
@@ -60,7 +64,10 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
     if (e.code === 'KeyG') audio.textContent = sound.toggle() ? 'G sound on' : 'G sound off'
     else if (e.code === 'KeyH') hud.hidden = !hud.hidden
     else if (e.code === 'KeyR') reset()
-    else if (e.code === 'KeyC') firstPerson = !firstPerson
+    else if (e.code === 'KeyC') {
+      firstPerson = !firstPerson
+      orbit.reset()
+    }
     else if (e.code === 'KeyT') {
       time = times[(times.indexOf(time) + 1) % times.length]
       clock.textContent = time
@@ -116,7 +123,7 @@ export function drive(car: Car, world: World, solids: Obstacles, surface: RoadSu
       const readout = engine(car, accelerating && !braking, dt)
       sound.update(car, readout, firstPerson)
       update(car,readout)
-      draw(firstPerson, dt, braking, impact)
+      draw(firstPerson, dt, braking, impact, orbit.update(Math.abs(car.u),dt))
       dirty = impact.active
     }
     requestAnimationFrame(tick)

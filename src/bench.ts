@@ -172,12 +172,12 @@ function placeCarMesh() {
 }
 
 const chaseTarget = new THREE.Vector3()
-function chase(distance = 7, heading = car.heading, lift = 0) {
+function chase(distance = 7, heading = car.heading, lift = 0, look = 4, zoom = 0) {
   const back = new THREE.Vector3(-Math.sin(heading) * distance, 0, Math.cos(heading) * distance)
   const want = new THREE.Vector3(car.x, 0, car.z).add(back)
-  want.y = Math.max(world.field.sample(want.x, want.z) + 1.5, car.y + 2.6 + lift + .28 * (7 - distance))
+  want.y = Math.max(world.field.sample(want.x, want.z) + 1.5 - zoom, car.y + 2.6 + lift + .28 * (7 - distance))
   camera.position.copy(want)
-  chaseTarget.set(car.x + Math.sin(car.heading) * 4, car.y + 1.1, car.z - Math.cos(car.heading) * 4)
+  chaseTarget.set(car.x + Math.sin(car.heading) * look, car.y + 1.1 - zoom*.55, car.z - Math.cos(car.heading) * look)
   camera.lookAt(chaseTarget)
   placeSun(chaseTarget)
 }
@@ -295,9 +295,9 @@ if (!params.has('drive')) {
   let trailing = car.heading, arm = 7
   Object.assign(api, {
     driveState: () => ({ ...car, pitch: carMesh.rotation.x, roll: carMesh.rotation.z,
-      cameraY: camera.position.y, arm, visible: carMesh.visible })
+      cameraY: camera.position.y, cameraX: camera.position.x, cameraZ: camera.position.z, arm, visible: carMesh.visible })
   })
-  spawn = drive(car, world, solids, surface, setTime, (firstPerson, dt, braking, motion) => {
+  spawn = drive(car, world, solids, surface, setTime, (firstPerson, dt, braking, motion, view) => {
     placeCarMesh()
     const suspension = ride(car, carMesh, dt, motion)
     wheels(car, dt, suspension)
@@ -325,9 +325,14 @@ if (!params.has('drive')) {
       const reset = !car.ticks || !dt
       trailing = reset ? car.heading : car.heading + THREE.MathUtils.clamp(
         (trailing - car.heading) * Math.exp(-7*dt), -.23, .23)
-      const clearance = solids.chaseDistance(car, trailing)
+      const heading = trailing + view.yaw
+      const clearance = solids.chaseDistance(car, heading)
       arm = reset ? clearance : Math.min(clearance, arm + (7-arm)*(1-Math.exp(-4*dt)))
-      chase(Math.min(clearance, arm - motion.cameraTravel), trailing, motion.cameraLift)
+      const distance = Math.min(arm, view.distance)
+      const reach = THREE.MathUtils.smoothstep(distance,1.4,6.6)
+      const offset = motion.cameraLift + view.lift - .28*(7-view.distance)
+      chase(Math.min(clearance, distance - motion.cameraTravel), heading, offset,
+        4 * (1-view.weight) * reach, .7*view.weight)
     }
     camera.rotateX(motion.cameraPitch)
     camera.rotateZ(motion.cameraRoll)
