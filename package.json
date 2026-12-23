@@ -9,7 +9,7 @@
     "survey:aerial": "bun tools/survey/aerial.ts",
     "survey:dev": "vite --host 127.0.0.1 --port 5176 --strictPort",
     "survey:capture": "bun tools/survey/capture.ts",
-    "survey:smoke": "bun tools/survey/dashboard-smoke.ts && bun tools/survey/annotate-smoke.ts",
+    "survey:smoke": "bun tools/survey/dashboard-smoke.ts && bun tools/survey/annotate-smoke.ts && bun tools/survey/shell-smoke.ts",
     "survey:test": "SURVEY_INTEGRATION=1 bun test tools/survey",
     "fetch": "bun tools/fetch.ts",
     "compile": "bun compiler/compile.ts",

@@ -82,7 +82,7 @@ export function scoreBuildings(buildings: Entry[], facades: Front[], { sample, r
     let support = 0
     for (const f of views) {
       const weights = new Map<string, number>()
-      for (const o of observations) if (o.facadeId === f.id) {
+      for (const o of observations) if (o.facadeId === f.id && o.source !== b.architecture.osm?.source) {
         const weight = { low: 0.25, medium: 0.6, high: 1 }[o.confidence]
         weights.set(o.attribute, Math.max(weight, weights.get(o.attribute) ?? 0))
       }

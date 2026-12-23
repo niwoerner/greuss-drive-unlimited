@@ -34,6 +34,48 @@
       "license": "CC BY-SA 4.0",
       "date": "2021-05-09",
       "url": "https://www.mapillary.com/app/?pKey=244112184176561"
+    },
+    "mapillary-786906075552110": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=786906075552110"
+    },
+    "mapillary-329553185288650": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=329553185288650"
+    },
+    "mapillary-1419156988449916": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=1419156988449916"
+    },
+    "mapillary-514521593014915": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=514521593014915"
+    },
+    "mapillary-247516843832973": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=247516843832973"
+    },
+    "mapillary-415224953257903": {
+      "kind": "mapillary",
+      "author": "zoegglmeyr1",
+      "license": "CC BY-SA 4.0",
+      "date": "2021-05-09",
+      "url": "https://www.mapillary.com/app/?pKey=415224953257903"
     }
   },
   "observations": [
@@ -197,6 +239,248 @@
       "attribute": "chimneys",
       "value": "Light-coloured rectangular stack projecting above the roof.",
       "confidence": "medium"
+    },
+    {
+      "source": "mapillary-786906075552110",
+      "facadeId": "DEBY_LOD2_434056-3",
+      "attribute": "windowLayout",
+      "value": "Three upper windows visible along the eaves; lower openings have very light roller shutters.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-786906075552110",
+      "facadeId": "DEBY_LOD2_434056-3",
+      "attribute": "roofMaterial",
+      "value": "Pitched roof with brown interlocking tiles.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-786906075552110",
+      "facadeId": "DEBY_LOD2_434056-3",
+      "attribute": "chimneys",
+      "value": "Two rectangular stacks visible at different positions along the roof.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-329553185288650",
+      "facadeId": "DEBY_LOD2_434055-5",
+      "attribute": "facadeColour",
+      "value": "White walls below dark projecting eaves.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-329553185288650",
+      "facadeId": "DEBY_LOD2_434055-5",
+      "attribute": "balconies",
+      "value": "Broad upper balcony with dark panel railing divided by pale vertical posts.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-329553185288650",
+      "facadeId": "DEBY_LOD2_434055-5",
+      "attribute": "windowLayout",
+      "value": "Large recessed glazed opening behind the gable balcony.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-329553185288650",
+      "facadeId": "DEBY_LOD2_434055-5",
+      "attribute": "garden",
+      "value": "Tall conifer to the left of the gable, pavement-side lawn and low spreading shrubs.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1419156988449916",
+      "facadeId": "DEBY_LOD2_434053-8",
+      "attribute": "roofMaterial",
+      "value": "Brown tile covering on the south roof slope.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1419156988449916",
+      "facadeId": "DEBY_LOD2_434053-8",
+      "attribute": "roofFeatures",
+      "value": "Two squat dormers interrupt the south slope.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1419156988449916",
+      "facadeId": "DEBY_LOD2_434053-8",
+      "attribute": "chimneys",
+      "value": "Short dark rectangular stack between the dormers.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-1419156988449916",
+      "facadeId": "DEBY_LOD2_434053-8",
+      "attribute": "garden",
+      "value": "Clipped tall hedge by the driveway.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-514521593014915",
+      "facadeId": "DEBY_LOD2_434053-10",
+      "attribute": "facadeColour",
+      "value": "Light grey-white gable.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-514521593014915",
+      "facadeId": "DEBY_LOD2_434053-10",
+      "attribute": "windowLayout",
+      "value": "A single small window high in the gable, with another larger opening partly hidden by a hedge.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-514521593014915",
+      "facadeId": "DEBY_LOD2_434053-10",
+      "attribute": "shutters",
+      "value": "Pale roller shutter partly lowered on the lower opening.",
+      "confidence": "medium"
+    },
+    {
+      "source": "mapillary-247516843832973",
+      "facadeId": "DEBY_LOD2_434054-4",
+      "attribute": "roofFeatures",
+      "value": "Gabled dormer with white multi-pane glazing. A dark rectangular panel is visible on the left of the red-brown roof.",
+      "confidence": "low"
+    },
+    {
+      "source": "mapillary-247516843832973",
+      "facadeId": "DEBY_LOD2_434054-4",
+      "attribute": "chimneys",
+      "value": "Short dark chimney towards the west of the ridge.",
+      "confidence": "low"
+    },
+    {
+      "source": "mapillary-247516843832973",
+      "facadeId": "DEBY_LOD2_434054-4",
+      "attribute": "roofMaterial",
+      "value": "Red-brown pitched tile roof.",
+      "confidence": "low"
+    },
+    {
+      "source": "mapillary-415224953257903",
+      "facadeId": "DEBY_LOD2_434054-6",
+      "attribute": "facadeColour",
+      "value": "Light cream walls under deep eaves.",
+      "confidence": "low"
+    },
+    {
+      "source": "mapillary-415224953257903",
+      "facadeId": "DEBY_LOD2_434054-6",
+      "attribute": "garden",
+      "value": "A large deciduous tree obscures much of the roadside gable. A clipped hedge follows the inclined pavement.",
+      "confidence": "low"
+    },
+    {
+      "source": "mapillary-415224953257903",
+      "facadeId": "DEBY_LOD2_434054-6",
+      "attribute": "gutters",
+      "value": "Dark pipe below the south-west eaves with angled offset near the roof.",
+      "confidence": "low"
+    },
+    {
+      "source": "mapillary-786906075552110",
+      "facadeId": "DEBY_LOD2_434056-5",
+      "confidence": "low",
+      "attribute": "window",
+      "controls": [
+        [
+          969,
+          64,
+          3.286,
+          8.42
+        ],
+        [
+          1104,
+          126,
+          0,
+          5.959
+        ],
+        [
+          1127,
+          378,
+          0,
+          -0.182
+        ],
+        [
+          1004,
+          352,
+          3.286,
+          0.455
+        ]
+      ],
+      "corners": [
+        [
+          1029,
+          160
+        ],
+        [
+          1062,
+          156
+        ],
+        [
+          1070,
+          203
+        ],
+        [
+          1035,
+          209
+        ]
+      ],
+      "uncertaintyM": 0.65
+    },
+    {
+      "source": "mapillary-786906075552110",
+      "facadeId": "DEBY_LOD2_434056-5",
+      "confidence": "low",
+      "attribute": "window",
+      "controls": [
+        [
+          969,
+          64,
+          3.286,
+          8.42
+        ],
+        [
+          1104,
+          126,
+          0,
+          5.959
+        ],
+        [
+          1127,
+          378,
+          0,
+          -0.182
+        ],
+        [
+          1004,
+          352,
+          3.286,
+          0.455
+        ]
+      ],
+      "corners": [
+        [
+          1015,
+          278
+        ],
+        [
+          1104,
+          274
+        ],
+        [
+          1108,
+          347
+        ],
+        [
+          1020,
+          350
+        ]
+      ],
+      "uncertaintyM": 0.65
     }
   ]
 }

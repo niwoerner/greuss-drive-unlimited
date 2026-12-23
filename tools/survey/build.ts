@@ -1,10 +1,10 @@
-import { readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { extractArchitecture } from './architecture'
 import { sightlines } from './geo-visibility'
 import { surfaceSampler } from './surface'
 import { repairSurfaces, updatePlanes } from './repair'
 import { checkRoof } from './roof-check'
-import { modelling } from './model'
+import { modelling, type Review } from './model'
 import { frontages } from './frontages'
 import { extendedRoads, municipality, terrainSampler } from './municipality'
 import { scoreBuildings, qaReport } from './qa'
@@ -43,11 +43,22 @@ export async function buildSurvey() {
   const scores = scoreBuildings(entries, facades, context)
   const buildings = entries.map(b => ({ ...b, qa: scores[b.id] }))
   const report = qaReport(buildings, facades, context)
+  const review: Review = JSON.parse(readFileSync('data/survey/comparisons.json', 'utf8'))
+  if (review.worldHash !== report.worldHash) throw Error('Review comparisons against the current world')
+  const instructions = modelling(buildings, facades, review)
+  // The viewer cache holds full geodata and is deliberately never committed.
+  mkdirSync('.cache/survey/shells', { recursive: true })
+  for (const { id } of shells) {
+    if (!/^DEBY_LOD2_\d+$/.test(id)) throw Error('Unexpected survey ID ' + id)
+    writeFileSync('.cache/survey/shells/' + id + '.json', JSON.stringify({
+      worldHash: report.worldHash, id, walls: walls.get(id), roofs: roofs.get(id)
+    }))
+  }
   save('buildings', buildings)
   save('facades', facades)
   save('roads', roads)
   save('qa', report)
-  save('modelling', modelling(buildings))
+  save('modelling', instructions)
   console.log(report.counts, report.alignment, report.flags)
 }
 

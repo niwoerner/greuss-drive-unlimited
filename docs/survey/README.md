@@ -22,6 +22,14 @@ bun run survey:capture --all
 
 The standard game and the survey share one local server. Generated aerial tiles, game captures, source data and recordings belong under `.cache/survey/`. Never stage them. The municipal extension has its own checksum manifest and does not expand the game world. Run the fetch once for roughly 1.4 GB of supplemental data. The build rechecks hashes offline.
 
+## Inspect a 3D shell
+
+The [Kirchplatz example](http://127.0.0.1:5176/tools/survey/shell.html?facade=DEBY_LOD2_433995-12) shows the wall and measured openings. Choose **3D shell** in the dashboard to inspect a different object, including one outside the renderer. Run the survey build to populate the local geometry cache. Drag to rotate and use the roof button for a plan view.
+
+The survey viewer uses the actual LoD2 rings, neutral wall shading and optional sampled aerial roof colour. It draws teal rectangles only for calibrated openings. Select a measurement to highlight it and see the relevant wall. A rectangle measures the extent of an opening and may include a non-rectangular arch. It is not a mesh cut. The base grid is horizontal and the orange outline shows the terrain. See [architecture and evidence](architecture.md).
+
+The `preview-opening` action supplies a game-space centre and unit outward normal for a Three.js plane with local +Z forward. Use sizeM for width and height in metres. The reviewGround flag indicates potential burial beyond the stated uncertainty. `review-discrepancy` links the renderer revision and a visible game difference to the corresponding observation. Avoid applying duplicate observations blindly. Each is a separate estimate.
+
 ## Photo measurements
 
 See [geographic matching](geography.md) and [comparison checks](qa.md). For an owner recording or photograph, open the exact façade in the dashboard and select **Annotate**. Media stays in the browser. The editor exports only the public credit, licence, date, optional frame time, observations and calibration coordinates. Never enter private notes. Keep the original media separate from this public repository.

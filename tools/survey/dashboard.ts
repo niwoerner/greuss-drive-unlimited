@@ -1,3 +1,4 @@
+import { openingAttributes, type Observation } from './architecture-photo'
 import type { Evidence } from './architecture-photo.ts'
 import type { RoofCheck } from './roof-check'
 import type { Architecture } from './architecture.ts'
@@ -5,10 +6,12 @@ import type { SurveyBuilding } from './geo.ts'
 import type { SurveyQA, qaReport } from './qa.ts'
 import { mountMap } from './map.ts'
 import { cachePath, frameKey, frameFile, inSlice, matches, priority, type CaptureIndex } from './capture-view.ts'
-import { aerial, elevation, loadGame, outline, render, type Front, type Missing } from './dashboard-visuals.ts'
+import { aerial, elevation, loadGame, outline, openingOverlay, render, type Opening, type Front, type Missing } from './dashboard-visuals.ts'
 
 type Building = SurveyBuilding & { architecture: Architecture, qa: SurveyQA, roofCheck?: RoofCheck }
 type Report = ReturnType<typeof qaReport>
+type Review = { facadeId: string, source: string, attribute: string, game: string, confidence: 'medium' | 'low' }
+type Comparisons = { rendererRevision: string, worldHash: string, comparisons: Review[] }
 const sources = Object.assign({}, ...Object.values(
   import.meta.glob<Evidence>('/data/survey/evidence*.json', {eager: true, import: 'default'})
 ).map(group => group.sources)) as Evidence['sources']
@@ -44,7 +47,25 @@ const descriptions: Record<string, string> = {
   'height-disagreement': 'OSM height differs from LoD2 by over 2 m.'
 }
 
-function showRecords(b: Building, f: Front, missing: Missing[]) {
+function isOpening(o: Observation): o is Observation & {value: Opening} {
+  return openingAttributes.includes(o.attribute)
+}
+
+function credit(id: string) {
+  const source = sources[id]
+  if (!source) return node('small', id)
+  const el = node('small', source.author + ' · ' + source.date + ' · ' + source.license + ' ')
+  if (source.url) {
+    const link = node('a', source.kind + ' ↗')
+    link.href = source.url
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    el.append(link)
+  }
+  return el
+}
+
+function showRecords(b: Building, f: Front, missing: Missing[], reviews: Review[], revision: string) {
   const { lod2, roofColour, observations, osm } = b.architecture
   const { quality, importance, groundGapM, roadInsideM, osmCoverage, flags } = b.qa
   const { functionClass, roofShape, eavesY, planes } = lod2.value
@@ -68,23 +89,28 @@ function showRecords(b: Building, f: Front, missing: Missing[]) {
   $('evidence').replaceChildren(node('p', lod2.source + ' · ' + lod2.confidence + ' confidence'))
   if (!evidence.length) $('evidence').append(node('p', 'No verified architectural observations for this wall.'))
   for (const o of evidence) {
-    const value = typeof o.value === 'string' ? o.value : JSON.stringify(o.value)
+    const value = isOpening(o)
+      ? metres(o.value.widthM) + ' × ' + metres(o.value.heightM) + ' · centre ' + metres(o.value.centerM)
+        + ' along wall, ' + metres(o.value.heightAboveGroundM) + ' above base · ±' + metres(o.value.uncertaintyM)
+      : typeof o.value === 'string' ? o.value : JSON.stringify(o.value)
     const p = node('p')
-    p.append(node('b', o.attribute + ' · ' + o.confidence), node('br'), value)
+    p.append(node('b', o.attribute + ' · ' + o.confidence), node('br'), value, node('br'), credit(o.source))
     $('evidence').append(p)
   }
-  for (const id of new Set(evidence.map(o => o.source))) {
-    const source = sources[id]
-    if (!source) continue
-    const credit = node('p', source.author + ' · ' + source.date + ' · ' + source.license + ' ')
-    if (source.url) {
-      const link = node('a', source.kind + ' ↗')
-      link.href = source.url
-      link.target = '_blank'
-      link.rel = 'noopener noreferrer'
-      credit.append(link)
-    }
-    $('evidence').append(credit)
+  const panel = $('discrepancies')
+  panel.hidden = !reviews.length
+  panel.replaceChildren(node('h3', 'Game discrepancies'), node('small', 'Renderer ' + revision.slice(0, 10) + ' · ' + f.id))
+  for (const review of reviews) {
+    const record = evidence.find(o => o.attribute === review.attribute && o.source === review.source)
+    const article = node('article')
+    const split = node('div')
+    split.className = 'split'
+    const game = node('p'), ref = node('p')
+    game.append(node('b', 'In game'), review.game)
+    ref.append(node('b', 'Photo observation'), String(record?.value ?? 'Rebuild the survey to attach this observation.'))
+    split.append(game, ref)
+    article.append(node('strong', review.attribute + ' · ' + review.confidence + ' confidence'), split, credit(review.source))
+    panel.append(article)
   }
   data('checks', [
     ['Visual importance', importance + ' / 100'], ['Evidence quality', quality + ' / 100'],
@@ -112,18 +138,28 @@ function showRecords(b: Building, f: Front, missing: Missing[]) {
     $('flags').append(p)
   }
   if (!flags.length && !missing.length) $('flags').textContent = 'No automated flags.'
-  $('source').textContent = JSON.stringify({building: b, facade: f, nearbyCandidates: missing}, null, 2)
+  $('source').textContent = JSON.stringify({building: b, facade: f, nearbyCandidates: missing, rendererRevision: revision, reviews}, null, 2)
 }
 
 async function start() {
-  const [buildings, facades, report, cache] = await Promise.all([
+  const [buildings, facades, report, comparisons, cache] = await Promise.all([
     json<Building[]>('data/survey/buildings.json'), json<Front[]>('data/survey/facades.json'),
-    json<Report>('data/survey/qa.json'), json<CaptureIndex>(cachePath + '/index.json').catch(() => undefined)
+    json<Report>('data/survey/qa.json'), json<Comparisons>('data/survey/comparisons.json'),
+    json<CaptureIndex>(cachePath + '/index.json').catch(() => undefined)
   ])
   const fronts = new Map(facades.map(f => [f.id, f]))
   const byId = new Map(buildings.map(b => [b.id, b]))
   const captured = new Set(facades.filter(f => cache && matches(cache, report.worldHash) && cache.frames[f.id] === frameKey(f)).map(f => f.id))
   const capturedIds = new Set(facades.filter(f => captured.has(f.id)).map(f => f.buildingId))
+  const photos = new Set<string>(), measured = new Set<string>()
+  for (const b of buildings) for (const o of b.architecture.observations) {
+    if (Object.hasOwn(sources, o.source)) photos.add(o.facadeId)
+    if (isOpening(o)) measured.add(o.facadeId)
+  }
+  const findings = new Map<string, Review[]>()
+  if (comparisons.worldHash === report.worldHash) {
+    for (const r of comparisons.comparisons) findings.set(r.facadeId, [...(findings.get(r.facadeId) ?? []), r])
+  }
   const missing = new Map<string, Missing[]>()
   for (const m of report.missing) missing.set(m.nearestId, [...(missing.get(m.nearestId) ?? []), m])
   const summaries = [
@@ -151,6 +187,7 @@ async function start() {
   let index = 0, page = 0
   const pageSize = 25
   const overlay = $<HTMLInputElement>('overlay'), photo = $<HTMLInputElement>('photo')
+  const openings = $<HTMLInputElement>('openings')
   let imageUrl = '', diagram = false
   const searchText = new Map(buildings.map(b => [b.id, normalize([b.id, ...b.architecture.lod2.value.addresses,
     mainStreet(b), ...b.facadeIds.flatMap(id => [id, fronts.get(id)!.street])].join(' '))]))
@@ -200,8 +237,10 @@ async function start() {
       case 'outside': return !b.inWorld
       case 'cached': return capturedIds.has(b.id)
       case 'pending': return b.inWorld && b.facadeIds.some(id => !captured.has(id))
-      case 'photo': return !!b.architecture.observations.length
-      case 'unverified': return !b.architecture.observations.length
+      case 'photo': return b.facadeIds.some(id => photos.has(id))
+      case 'unverified': return !b.facadeIds.some(id => photos.has(id))
+      case 'openings': return b.facadeIds.some(id => measured.has(id))
+      case 'comparison': return b.facadeIds.some(id => findings.has(id))
       case 'conflict': return b.qa.flags.some(f => f.endsWith('-disagreement'))
       case 'missing': return missing.has(b.id)
       default: return b.qa.flags.includes(status.value)
@@ -240,7 +279,20 @@ async function start() {
   function showGame(f: Front) {
     const host = $('game')
     host.replaceChildren()
-    const active = byId.get(f.buildingId)!.inWorld && inSlice(f.camera.x, f.camera.z)
+    const building = byId.get(f.buildingId)!
+    const boxes = building.architecture.observations.filter(o => o.facadeId === f.id).filter(isOpening).map(o => o.value)
+    openings.parentElement!.hidden = true
+    function addBoxes(flat?: ReturnType<typeof elevation>) {
+      if (!boxes.length) return
+      openings.parentElement!.hidden = false
+      $('openingCount').textContent = boxes.length + (boxes.length === 1 ? ' opening' : ' openings')
+      const canvas = node('canvas')
+      canvas.id = 'measured'
+      canvas.hidden = !openings.checked
+      openingOverlay(canvas, f, building.ground, boxes, flat)
+      host.append(canvas)
+    }
+    const active = building.inWorld && inSlice(f.camera.x, f.camera.z)
     button('mode').hidden = !active
     button('mode').textContent = diagram ? 'Game view' : 'Elevation'
     overlay.parentElement!.hidden = !active || diagram
@@ -248,7 +300,7 @@ async function start() {
       $('leftTitle').textContent = 'LoD2 elevation'
       const canvas = node('canvas')
       host.append(canvas)
-      elevation(canvas, f)
+      addBoxes(elevation(canvas, f))
       $('gameNote').textContent = active ? 'Wall profile and DGM1 terrain' : 'Outside the compiled game area'
       return
     }
@@ -262,6 +314,7 @@ async function start() {
       canvas.hidden = !overlay.checked
       outline(canvas, f)
       host.replaceChildren(img, canvas)
+      addBoxes()
       $('gameNote').textContent = note
     }
     function offerCapture() {
@@ -312,6 +365,10 @@ async function start() {
     button('photoPick').textContent = 'Show aerial'
   }
   button('mode').onclick = () => { diagram = !diagram; showGame(current) }
+  openings.onchange = () => {
+    const canvas = document.getElementById('measured')
+    if (canvas) canvas.hidden = !openings.checked
+  }
   overlay.onchange = () => {
     const canvas = $('game').querySelector('canvas')
     if (canvas) canvas.hidden = !overlay.checked
@@ -322,7 +379,17 @@ async function start() {
     if (index < 0) return
     const b = queue[index]
     const views = b.facadeIds.map(id => fronts.get(id)!)
-    const f = views.find(f => f.id === facadeId) ?? views.find(f => f.street === street.value) ?? views[0]
+    const preferred = views.filter(v => {
+      switch (status.value) {
+        case 'photo': return photos.has(v.id)
+        case 'comparison': return findings.has(v.id)
+        case 'openings': return measured.has(v.id)
+        case 'cached': return captured.has(v.id)
+        case 'pending': return !captured.has(v.id)
+        default: return true
+      }
+    })
+    const f = views.find(f => f.id === facadeId) ?? preferred.find(f => f.street === street.value) ?? preferred[0] ?? views[0]
     current = f
     page = Math.floor(index / pageSize)
     history.replaceState(null, '', '#' + f.id)
@@ -332,10 +399,13 @@ async function start() {
     button('prev').disabled = index === 0
     button('next').disabled = index === queue.length - 1
     field('facade').replaceChildren(...views.map((v, i) => new Option(
-      'Wall ' + (i + 1) + ' of ' + views.length + ' · ' + v.street + ' · ' + v.status, v.id)))
+      'Wall ' + (i + 1) + ' of ' + views.length + ' · ' + v.street + ' · ' + v.status
+      + (findings.has(v.id) ? ' · Compared' : photos.has(v.id) ? ' · Photo' : '')
+      + (measured.has(v.id) ? ' · Measured' : ''), v.id)))
     field('facade').value = f.id
     $<HTMLAnchorElement>('streetView').href = f.streetViewUrl
     $<HTMLAnchorElement>('annotate').href = './annotate.html?facade=' + encodeURIComponent(f.id)
+    $<HTMLAnchorElement>('shell').href = './shell.html?facade=' + encodeURIComponent(f.id)
     const { heading, pitch, fov } = f.camera
     $('pose').replaceChildren(...[
       ['Wall width', metres(f.widthM)], ['Distance', metres(f.distanceM)], ['Grid heading', heading.toFixed(1) + '°'],
@@ -356,7 +426,7 @@ async function start() {
     showPage()
     showGame(f)
     showAerial(f)
-    showRecords(b, f, missing.get(id) ?? [])
+    showRecords(b, f, missing.get(id) ?? [], findings.get(f.id) ?? [], comparisons.rendererRevision)
   }
 
   function refresh(hash = '') {

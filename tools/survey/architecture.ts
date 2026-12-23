@@ -29,7 +29,23 @@ const functions: Record<string, string> = {
   '31001_1000': 'residential', '31001_2000': 'business-or-outbuilding', '31001_2463': 'garage',
   '31001_2523': 'transformer', '31001_3000': 'public', '31001_3012': 'town-hall',
   '31001_3041': 'church', '31001_3043': 'chapel', '31001_3052': 'care-facility',
-  '31001_3065': 'daycare', '31001_3072': 'fire-station', '51009_1610': 'canopy',
+  '31001_3065': 'daycare', '31001_3072': 'fire-station', '51009_1610': 'canopy', '53001_1800': 'bridge',
+}
+
+// LDBV LoD2 Kundeninformation tables 7.1–3 and 7.6. Only decode methods
+// present in the pinned release. Unknown codes stay visible for review.
+export function shellProvenance(location: string, ground: string, roof: string, method: string) {
+  const decode = (table: Record<string, string>, code: string) => table[code] ?? code
+  const survey = {
+    location: decode({'1000': 'cadastre', '2000': 'photogrammetry'}, location),
+    ground: decode({'1100': 'DGM1'}, ground),
+    roof: decode({'1000': 'laser', '5000': 'automatic-photogrammetry', '6000': 'manual'}, roof),
+    method: decode({'1000': 'automatic', '2000': 'semi-automatic', '3100': 'minimum-size-rule'}, method),
+  }
+  const confidence = method.startsWith('3') || roof === '3000' ? 'low' as const
+    : location === '1000' && ground === '1100' && roof === '1000' && ['1000', '2000'].includes(method)
+      ? 'high' as const : 'medium' as const
+  return {survey, confidence}
 }
 
 // Use actual planes. The raw Dachneigung and Dachorientierung attributes use
@@ -71,11 +87,12 @@ function readBuilding(chunk: string, source: string) {
     return roofPlane(ring)
   })
   if (!planes.length || !Number.isFinite(eavesY)) throw Error('Missing LoD2 roof geometry')
+  const {survey, confidence} = shellProvenance(prop('DatenquelleLage'), prop('DatenquelleBodenhoehe'),
+    prop('DatenquelleDachhoehe'), prop('Methode'))
   return {
-    source,
-    confidence: 'high' as const,
+    source, confidence,
     value: {
-      addresses, functionCode, functionClass: functions[functionCode], footprintDate: prop('Grundrissaktualitaet'),
+      survey, addresses, functionCode, functionClass: functions[functionCode], footprintDate: prop('Grundrissaktualitaet'),
       roofType, roofShape: roofShapes[roofType], eavesY, planes,
     },
   }
@@ -108,6 +125,7 @@ export async function extractArchitecture(
     const entry = out[b.id]
     const match = matches.get(b.id)
     if (match) entry.osm = {source: osmXml ? 'osm-village' : 'osm-greussenheim', confidence: 'medium', value: match}
+    if (entry.lod2.value.functionClass === 'bridge') continue
     const colour = sampleRoof(tiles, b.footprint)
     if (colour) entry.roofColour = colour
   }

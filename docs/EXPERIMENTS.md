@@ -322,3 +322,7 @@ Hypothesis — overlaying wall controls on game frames and registered imagery ma
 ## 2026-12-23 · survey roof alignment
 
 Hypothesis — comparing LoD2 planes against native DOM20 should reveal gross shape errors. Across 1,688 evaluable structures, the median building-level absolute residual was 0.210 m. A 2 m east or west shift of the sampling points increased it to 0.598 or 0.565 m before correction. On DEBY_LOD2_434083 reclassifying original rings lowered the median absolute error over 1,952 samples from 6.630 m to 0.101 m. Missing wall tops fell from one to zero across 47,566 stations. Keep this explicit correction with its source checks. 99 roofs retain discrepancies of at least 1 m and 56 have insufficient samples. Regenerated one affected game frame and verified all 2,568. 26 tests passed. Evidence coverage increased from 135 to 244 observations across 72 walls.
+
+## 2026-12-23 · survey opening preview
+
+Hypothesis — a surveyed opening should be measurable in the same frame used by Three.js. Added outward normals, metre centres and extents to the placement instructions and an isolated 3D inspector using cached source polygons. Verified in-world and outside-slice views, including the seven calibrated bays at Kirchplatz 3. Calibrated openings increased from 8 to 39. There are now 598 observations on 156 façades, 100 linked game discrepancies and 1,604 aerial colours after excluding two bridges. Checked 2,568 game frames and all 1,744 action lists. 29 tests passed. Keep the explicit previews and uncertainty, with no change to rendering or simulation.
