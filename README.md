@@ -19,7 +19,7 @@ The main 2,048 × 1,536 m area includes all 526 addressed buildings. Press **M**
 | C | Toggle driver height and chase view |
 | Drag in chase view | Orbit the car. Scroll to zoom, double-click to centre. Driving away recentres automatically. |
 | T | Cycle 08:00, 15:00, 19:30, 20:45, 21:30 and 22:00 |
-| M | Pause and choose a road. Shift-click to start facing the other way. M or Esc resumes. |
+| M | Open the map. Scroll or pinch to zoom, drag to pan, or use arrows and Enter to choose a road. Hold Shift to reverse the start direction. Home fits the map. M or Esc resumes. |
 | R | Reset to the selected starting point |
 | G | Toggle generated engine, tyre and impact sounds (off at launch) |
 | H | Hide or restore the driving controls, minimap and instruments |
