@@ -292,7 +292,7 @@ export function buildScene(world: World) {
   // heights on the visible mesh and share the same contact shading as the coupé.
   const cars = [footprint]
   for (const [x, z, degrees, paint] of parking) {
-    const parked = parkedCar(world.clouds, paint)
+    const parked = parkedCar(world.clouds, paint, world, [x, z])
     const heading = degrees * Math.PI / 180
     const c = Math.cos(heading), s = Math.sin(heading)
     const [fl, fr, rl, rr] = [[-.778,-1.3],[.778,-1.3],[-.778,1.3],[.778,1.3]].map(([u,v]) =>

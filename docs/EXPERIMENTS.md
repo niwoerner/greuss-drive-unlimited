@@ -208,3 +208,7 @@ Hypothesis — empty hillsides and edge-on tree planes expose the end of the sur
 ## 2026-12-23 · church-stone
 
 Hypothesis — blurry mortar and flat opaque windows lose depth at driver height. Added leaded glazing, bevelled oak portals, masonry courses, contact shading and drainage detail without moving surveyed controls. Reviewed nine extra views and all benchmark views. Church approach changes 1.251%, Kirchplatz 0.65%. Keep at 46 → 47 draws and 718,519 → 726,434 triangles. Fine finishes are inferred.
+
+## 2026-12-23 · parked-reflections
+
+Hypothesis — black window slabs and flat tyres stand out at driver height. Reshape the hatchbacks, fit tread to the mesh and generate a local azimuthal wall reflection per parking space. Checked 14 extra angles, fit inside both existing collision boxes, and reviewed the eight captures. Hauptstraße changes 3.804%, Würzburger Straße 0.242%. Keep at 47 draws, 726,434 → 730,322 triangles in chase. Reflections approximate roof and glazing.
