@@ -1,3 +1,4 @@
+import { crossesBrook } from './brookAccess.ts'
 import { lawnFrame, lawnFinish } from './meadowShader/lawn.ts'
 import { dorfplatz } from './meadowShader/dorfplatz.ts'
 import { wallContact } from './wallContact.ts'
@@ -164,6 +165,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         if (data[k] <= 80) { reach = t; break }
       }
       if (reach < 1.75 || Math.abs(world.field.sample(x,z)-world.field.sample(x+nx*reach,z+nz*reach)) > reach*.28) continue
+      if (crossesBrook(x,z,x+nx*reach,z+nz*reach)) continue
       const half = Math.min(length*.47, 2.5), radius = Math.ceil(2*(reach+half+1))
       const cx = Math.round((x-x0)*2), cz = Math.round((z-z0)*2)
       for (let row = Math.max(0,cz-radius); row <= Math.min(height-1,cz+radius); row++) {

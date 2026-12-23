@@ -574,3 +574,11 @@ Keep. Missed indications fell from 4,590 to zero in 7,950 delayed-frame trials. 
 A clipped S or Down tap could disappear on an assisted 100–200 ms frame. Recover it as braking only above the existing 0.1 m/s forward threshold, preserving the delay before reverse. Fuji Drift informed the distinction between braking and reverse. The first prototype grouped both pedals together, weakening six of 384 transitions. Keep separate alias groups. No weaker cases in the corrected sweep.
 
 In the 50 km/h fixture, a 60 ms S tap in a 200 ms hitch followed by sustained Space stopped in 6.816 m versus 7.528 m, matching Space alone under the same input timings. Normal braking force stays unchanged. All 10,000 stopped or reverse cases retained their original physics. Chrome checks confirmed the one-frame brake light and key handoff. Fully clipped interleaved commands can still be lost. Keep after 161 tests, build, ten area launches, drive smoke and eight unchanged captures. Gated metrics unchanged.
+
+## 2026-12-23 · brook-access
+
+Two inferred driveways appeared to cross open water west of Raiffeisenstraße. DOP20 shows no crossing there. Reject access lines intersecting the verified open reach of OSM way 579886555 before painting paving or assigning grip.
+
+On both maps, 913 of 1,701 channel samples at driveway intensity ≥128 fell to zero. 189 bank grid nodes lost paving grip. Interpolation reaches the footway about 0.82 m beyond the mapped road edge. All 125,708 carriageway samples matched per map. Paired driving checks found no in-lane changes, with up to 4.5 cm divergence on longer turns that left the road from legal starts.
+
+Keep. The 38 paired daylight and dusk views show grassy banks replacing the false ramps. Rounded water ends remain. Full evaluation passed with aerial difference 0.003, 53 calls and 763,229 triangles unchanged. Software frame p50 rose from 1075.4 to 1177.8 ms and p95 from 2048.1 to 2136.5 ms. The check runs during street generation. No hardware frame time claim. Typecheck, build, 163 tests, drive preview and all ten expanded area checks passed.
