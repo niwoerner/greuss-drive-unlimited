@@ -35,7 +35,7 @@ function borders(world: World, ground: ReturnType<typeof terrainMesh>, distances
       }
     }
   }
-  function test(x: number, z: number) {
+  function test(x: number, z: number, lawn = false) {
     const u = x-x0, v = z-z0
     if (u < 2 || v < 2 || u >= cols-3 || v >= rows-3) return 0
     if (roof[Math.round(v)*cols+Math.round(u)]) return 0
@@ -51,6 +51,7 @@ function borders(world: World, ground: ReturnType<typeof terrainMesh>, distances
     if (edge < 112 || distances[k+1] < 21 || distances[k+2] < 94 ||
         distances[k+3] < 94 || frontage[k/2 + 1] > 44) return 0
     const p = 4*(Math.floor((v+.5)*photo.height/rows)*photo.width + Math.floor((u+.5)*photo.width/cols))
+    if (lawn) return rgb[p+1] - rgb[p] > 2 && rgb[p+1] - rgb[p+2] > 6 ? 2 : 1
     const green = rgb[p+1] - rgb[p] > 4 && rgb[p+1] - rgb[p+2] > 8
     // Keep higher hedges to the photographed green in residential
     // gardens. Open grassy areas further from walls get low blades only.
@@ -95,7 +96,27 @@ function borders(world: World, ground: ReturnType<typeof terrainMesh>, distances
       split()
     }
   }
-  return runs
+  // The garden between 433974 and 433975 is excluded from the general
+  // hedge runs. Require green DOP samples at each tuft and
+  // clear the full paved apron before adding any blades.
+  const lawns: number[][] = []
+  function clear(x: number, z: number, center = false) {
+    if (test(x,z,true) < (center ? 2 : 1)) return false
+    const k = 4*(Math.round((z-z0)*2)*cols*2+Math.round((x-x0)*2))
+    const apron = THREE.MathUtils.clamp(7.5-.7*distances[k+1]/16,1.65,5)
+    return distances[k] > 80+20*apron
+  }
+  let state = 6127
+  const scatter = () => (state = state*16807%2147483647)/2147483647
+  if (x0 < 5 && z0 < -56 && x0+cols > -14 && z0+rows > -70) {
+    for (let b=-70; b < -56; b+=.47) for (let a=-14; a<5; a+=.47) {
+      const x=a+.44*scatter(), z=b+.44*scatter()
+      if (z+.31*x < -68.42 || z+.31*x > -59 || !clear(x,z,true)) continue
+      if (!clear(x-.37,z) || !clear(x+.37,z) || !clear(x,z-.37) || !clear(x,z+.37)) continue
+      lawns.push([x,z])
+    }
+  }
+  return {runs,lawns}
 }
 
 // Two verge profiles and a clipped hedge side share one repeating atlas.
@@ -246,7 +267,7 @@ function leaves(rand: () => number) {
 }
 
 export function verges(world: World, ground: ReturnType<typeof terrainMesh>, distances: Uint8Array, frontage: Uint8Array, contact: Uint8Array) {
-  const runs = borders(world, ground, distances, frontage)
+  const {runs,lawns} = borders(world, ground, distances, frontage)
   let seed = 937
   const rand = () => (seed = seed*16807%2147483647)/2147483647
   const pos: number[] = [], uv: number[] = [], normal: number[] = [], color: number[] = [], index: number[] = []
@@ -514,6 +535,25 @@ export function verges(world: World, ground: ReturnType<typeof terrainMesh>, dis
     if (beds.some(([a,b])=>Math.hypot(x-a,z-b)<4)) continue
     perennial(x,z,.32+.1*rand(),4)
     beds.push([x,z])
+  }
+  // Reuse the two cutout rows in the existing atlas. Independent
+  // cross-sections break up the silhouette at low viewing angles.
+  seed = 89411
+  for (const [x,z] of lawns) {
+    const angle = rand()*Math.PI, height = .19+.24*rand()
+    tint.setRGB(.78+.36*rand(),.84+.24*rand(),.79+.29*rand())
+    for (let i=0; i<2; i++) {
+      const t=angle+1.47*i, u=rand(), radius=.28+.13*rand()
+      const row = !i && rand()<.14 ? 224 : 0
+      for (const sign of [-1,1]) {
+        const dx=sign*Math.cos(t), dz=sign*Math.sin(t)
+        const a=x+dx*radius, b=z+dz*radius
+        const base=meshHeight(ground,world.field,a,b)
+        vertex(a,base-.047,b,dx,.9,dz,u+sign*.21,205+row,.42)
+        vertex(a,base+height*(.73+.39*rand()),b,dx,1.4,dz,u+sign*.21,14+row,1.15)
+      }
+      quad()
+    }
   }
   seed = saved
   const geo = new THREE.BufferGeometry()

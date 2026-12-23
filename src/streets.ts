@@ -395,6 +395,16 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       float platform = min(max(court, -island), bay);
       verge = max(verge, 1.-smoothstep(-aa,aa,platform));
       if (court < .5) verge *= smoothstep(-aa,aa,island);
+      // Aerial detail between DEBY_LOD2_433974 and 433975. The rose
+      // paved court ends on the diagonal at the small garden. Across
+      // the road the shaded setback joins the side street at 433965.
+      vec2 parcel = vec2(p.x-.31*(p.y+68.),p.y+.31*p.x);
+      float rose = max(abs(parcel.x+3.1)-10.5,abs(parcel.y+73.2)-4.3);
+      float corner = max(abs(p.x-15.)-8.,abs(parcel.y+74.1)-5.9);
+      float setback = min(rose,corner);
+      float joinWidth = clamp(.24*footprint,.018,.23);
+      float hardscape = 1.-smoothstep(-joinWidth,joinWidth,setback);
+      verge = max(verge,hardscape);
       float polish = 0.;
       if (road + verge > 0.) {
         float chip = textureGrad(aggregate,p/5.1,dx/5.1,dy/5.1).r - .5;
@@ -639,6 +649,11 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
         vec3 cover = mix(iron, vec3(.195,.182,.156)*(.9+wear), smoothstep(.32,.335,r));
         float outside = smoothstep(.37-filterWidth,.37+filterWidth,r);
         relief *= outside;
+        if (hardscape > 0.) {
+          vec3 tone = rose < corner ? vec3(1.11,.81,.74) : vec3(.79,.85,.87);
+          stone *= mix(vec3(1.),tone,hardscape*smoothstep(1.38,1.52,d.r));
+          stone *= 1.-.4*hardscape*smoothstep(1.38,1.52,d.r)*(1.-smoothstep(.04,.11+joinWidth,abs(setback)));
+        }
         ground = mix(ground, stone, verge);
         ground = mix(ground, mix(cover, asphalt, outside), road);
       }

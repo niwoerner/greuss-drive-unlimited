@@ -63,7 +63,23 @@ function sites(world: World, photo: ImageData, random: () => number) {
     chosen.push(site)
     if (chosen.length === 890) break
   }
-  return chosen
+  // Distinguish an isolated orchard tree from a stand with a continuous
+  // canopy. Preserve the selected trunk positions and collision radii.
+  // Broad crowns can overlap their neighbours, never the existing masks.
+  return chosen.map(site => {
+    const col = site.x-x0, row = site.z-z0
+    let cover = 0, room = Math.min(7,col,row,cols-1-col,rows-1-row)
+    for (let j=-7; j<=7; j++) for (let i=-7; i<=7; i++) {
+      if (i*i+j*j < room*room && blocked[(row+j)*cols+col+i]) room = Math.hypot(i,j)
+      if (i%2 || j%2 || i*i+j*j < 10 || i*i+j*j > 36) continue
+      const u = Math.floor((col+i+.5)*photo.width/cols), v = Math.floor((row+j+.5)*photo.height/rows)
+      const k = (v*photo.width+u)*4, g = rgb[k+1]
+      if (g < 102 && g-rgb[k] > 9 && g-rgb[k+2] > 11) cover++
+    }
+    const stand = THREE.MathUtils.smoothstep(cover,9,18)
+    const spread = Math.max(site.radius,Math.min((room-.6)*.92,site.radius*(1+.39*stand)))
+    return { ...site, spread }
+  })
 }
 
 // Two independent profiles per growth habit and two overhead crowns share one atlas.
@@ -74,16 +90,20 @@ function canopy(random: () => number) {
   canvas.height = 768
   // Batch on the CPU, then upload one finished texture to WebGL.
   const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  ctx.scale(1.5, 1.5)
-  for (let tile = 0; tile < 8; tile++) {
+  // Six columns of upright 256 × 384 profiles in the original texture budget.
+  ctx.scale(1, 1.5)
+  for (let tile = 0; tile < 12; tile++) {
     ctx.save()
-    ctx.translate(tile % 4 * 256, Math.floor(tile / 4) * 256)
+    ctx.translate(tile % 6 * 256, Math.floor(tile / 6) * 256)
     ctx.beginPath()
     ctx.rect(5, 5, 246, 246)
     ctx.clip()
-    const cap = tile >= 6, habit = tile%3
+    const cap = tile >= 10, habit = tile%5
     const sprays = []
-    const width = habit === 1 ? 76 : 94
+    // Spreading, columnar, low, vase-shaped and arching broadleaf forms.
+    const width = [100,73,97,98,101][habit]
+    const skirt = [153,177,192,139,166][habit]
+    const ash = [0,-7,4,-4,8][habit]
     const drift = (random()-.5)*31
     // Open the gaps between boughs. Each fork carries several smaller
     // offshoots instead of an even scatter across the crown's outline.
@@ -91,14 +111,17 @@ function canopy(random: () => number) {
     for (let i=0; i<count; i++) {
       const t = i/(count-1), side = i%2 ? 1 : -1
       const angle = i*2.4
-      const spread = Math.sqrt(1 - ((t-.38)*1.51)**2)
+      const outline = Math.sqrt(Math.max(.03, 1-((t-.38)*1.51)**2))
+      const spread = habit === 3 ? outline*(.53+.88*t)
+        : habit === 4 ? outline*(side === 1 ? .75 : 1.05) : outline
       const reach = width*spread*(.43+.56*random())
       const x = 128 + (cap ? Math.cos(angle)*86 : side*reach+t*drift)
-      const y = cap ? 128+Math.sin(angle)*86 : (habit===2 ? 183 : 155)*(1-t) + 43*t + random()*16-8
-      const fork = 197-122*t+random()*11
-      const bend = 128+.43*(x-128)
+      const droop = habit === 4 ? 25*(reach/width)**2 : 0
+      const y = cap ? 128+Math.sin(angle)*86 : skirt*(1-t) + 49*t + droop + random()*20-10
+      const fork = Math.max(188,skirt+12)-109*t+random()*12
+      const bend = 128+.45*(x-128)
       if (!cap) {
-        ctx.strokeStyle = '#584838'
+        ctx.strokeStyle = '#5f5244'
         ctx.lineWidth = 3.2-1.6*t
         ctx.beginPath()
         ctx.moveTo(128,fork)
@@ -120,7 +143,7 @@ function canopy(random: () => number) {
           ctx.stroke()
         }
         const depth = Math.hypot((px-128)/width,(py-109)/115)
-        sprays.push({x:px,y:py,depth,light,size:9+random()*15})
+        sprays.push({x:px,y:py,depth,light,size:9+random()*16})
       }
     }
     if (!cap) {
@@ -142,19 +165,19 @@ function canopy(random: () => number) {
       ctx.fill()
     }
     for (const {x,y,depth,size,light} of sprays.sort((a,b)=>b.depth-a.depth)) {
-      const sun = light*(1.17-.15*depth-.0016*y)
+      const sun = light*(1.10-.13*depth-.0011*y)
       // Lobed leaf groups with loose tips. Small gaps let light show
       // between sprays even when two crossing profiles overlap.
       const offset = random()*6.28
-      for (let j=0;j<109;j++) {
+      for (let j=0;j<74;j++) {
         const angle = random()*Math.PI*2
         const r = Math.sqrt(random())*(.91+.18*Math.sin(3*angle+offset)+.13*Math.cos(5*angle))
         const dx = Math.cos(angle)*r, dy = Math.sin(angle)*r
-        const shade = sun*(.75+random()*.58-.31*dy)
+        const shade = sun*(.81+random()*.48-.26*dy)
         const tip = .5-.5*dy
-        ctx.fillStyle = `rgb(${(70+32*tip)*shade},${(104+15*tip)*shade},${(82-29*tip)*shade})`
+        ctx.fillStyle = `rgb(${(65+34*tip+ash)*shade},${(102+21*tip+.24*ash)*shade},${(75-22*tip-.7*ash)*shade})`
         ctx.beginPath()
-        ctx.ellipse(x+size*dx,y+size*dy*.87,2.4-.54*r,1.95-.68*r,angle,0,Math.PI*2)
+        ctx.ellipse(x+size*dx,y+size*dy*.87,2.69-.47*r,2.18-.64*r,angle,0,Math.PI*2)
         ctx.fill()
       }
     }
@@ -169,15 +192,15 @@ export function groves(world: World, photo: ImageData, roots: number[][]): THREE
   let seed = 3517
   const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
   const positions: number[] = [], normals: number[] = [], colors: number[] = [], uv: number[] = [], indices: number[] = []
-  for (const { x, y, z, radius, warmth, shade } of sites(world, photo, random)) {
+  for (const { x, y, z, radius, warmth, shade, spread } of sites(world, photo, random)) {
     roots.push([x,z,radius])
-    const phase = random() * Math.PI, profile = Math.floor(random() * 3)
-    const height = radius * ([2.1, 2.6, 1.75][profile] + .91 * random())
+    const phase = random() * Math.PI, profile = Math.floor(random() * 5)
+    const height = (radius*.82+spread*.18) * ([2.08, 2.62, 1.7, 2.17, 1.88][profile] + .88 * random())
     // Preserve local differences in the photographed greens while allowing
     // the Three.js lights to supply the time-dependent highlights and shade.
     const tint = new THREE.Color().setRGB(.65, .88, 1.09)
       .lerp(new THREE.Color().setRGB(1.32, 1.11, .65), THREE.MathUtils.smoothstep(warmth, 6, 40))
-      .multiplyScalar(1.07 + random() * .3 - .68 * shade)
+      .multiplyScalar(1.04 + random() * .33 - .47 * shade)
     // Two crossing profiles plus a tilted crown to close the top in aerial
     // views. Outward normals soften the seam where the two profiles meet.
     for (let i = 0; i < 3; i++) {
@@ -187,16 +210,17 @@ export function groves(world: World, photo: ImageData, roots: number[][]): THREE
       // Turn the two unequal faces independently, keeping the trunk base
       // and the planted radius fixed. Derive variation from the site.
       const flip = Math.sin(x*.71+z*1.49+i*1.3)>0
-      const tile = cap ? (flip ? 6 : 7) : profile + ((phase>1.57) !== (i===1) ? 3 : 0)
-      const aspect = .89+.11*Math.cos(.41*x+.63*z+i*1.9)
+      const tile = cap ? (flip ? 10 : 11) : profile + ((phase>1.57) !== (i===1) ? 5 : 0)
+      const reach = cap ? radius : spread
+      const aspect = .94+.06*Math.cos(.41*x+.63*z+i*1.9)
       for (const v of [-1, 1]) for (const u of [-1, 1]) {
         const across = cap ? v * (profile === 1 ? .47 : .61) : (v+1)*.067
         const span = cap ? u * (profile === 1 ? .65 : .86) : u*(v<0 ? 1 : aspect)
-        const rise = cap ? height * (.68 + .025 * v) : v < 0 ? -.38 : height * (1 - i*(.03+.09*Math.abs(Math.sin(z))))
-        positions.push(x + radius * (span*dx - across*dz), y + rise, z + radius * (span*dz + across*dx))
-        new THREE.Vector3(u*dx - across*dz, cap ? 2 : v + .57, u*dz + across*dx).normalize().toArray(normals, normals.length)
-        tint.clone().multiplyScalar(v < 0 ? (cap ? .73 : .44) : 1.07).toArray(colors, colors.length)
-        uv.push((tile%4 + ((flip ? -u : u)+1)*.5)*.25, (1-Math.floor(tile/4)+(v+1)*.5)*.5)
+        const rise = cap ? height * (.58 + .056 * v) : v < 0 ? -.38 : height * (1 - i*(.03+.09*Math.abs(Math.sin(z))))
+        positions.push(x + reach * (span*dx - across*dz), y + rise, z + reach * (span*dz + across*dx))
+        new THREE.Vector3(u*dx - across*dz, cap ? 2 : v + .72, u*dz + across*dx).normalize().toArray(normals, normals.length)
+        tint.clone().multiplyScalar(v < 0 ? (cap ? .76 : .57) : 1.07).toArray(colors, colors.length)
+        uv.push((tile%6 + ((flip ? -u : u)+1)*.5)/6, (1-Math.floor(tile/6)+(v+1)*.5)*.5)
       }
       indices.push(start, start+1, start+2, start+2, start+1, start+3)
     }
@@ -218,9 +242,9 @@ export function groves(world: World, photo: ImageData, roots: number[][]): THREE
       .replace('#include <normal_fragment_begin>', `
         #include <normal_fragment_begin>
         normal *= faceDirection;
-        vec2 q = (fract(vec2(4.,2.)*vMapUv)-vec2(.5,.57))*vec2(2.35,2.55);
+        vec2 q = (fract(vec2(6.,2.)*vMapUv)-vec2(.5,.57))*vec2(2.35,2.55);
         float bulge = sqrt(max(0.,1.-dot(q,q)));
-        if (vMapUv.x < .5 || vMapUv.y > .5)
+        if (vMapUv.x < 2./3. || vMapUv.y > .5)
           normal = normalize(normal + axis*bulge*.96);
       `)
       .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
@@ -234,7 +258,7 @@ export function groves(world: World, photo: ImageData, roots: number[][]): THREE
         vec3 axis = normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
         float facing = dot(normalize(vViewPosition),axis);
         // Keep the top cap visible only from above, even on steep slopes.
-        if (vMapUv.x > .5 && vMapUv.y < .5 && gl_FrontFacing) diffuseColor.a = 0.;
+        if (vMapUv.x > 2./3. && vMapUv.y < .5 && gl_FrontFacing) diffuseColor.a = 0.;
         // Leaf luminance breaks up the transition without screen noise.
         diffuseColor.a *= smoothstep(.21,.76,abs(facing) + min(.17,diffuseColor.g));
         #include <alphatest_fragment>

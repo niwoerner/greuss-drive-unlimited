@@ -7,7 +7,7 @@ import viewpoints from '../evals/viewpoints.json'
 import { terrainVisibility } from './visibility.ts'
 import { followSun } from './shadowGrid.ts'
 import { buildScene, loadWorld, sunDirection } from './scene.ts'
-import { advance, createCar } from './sim/car.ts'
+import { advance, createCar, step } from './sim/car.ts'
 import { lonLatToUtm, utmToGame } from './world/coords.ts'
 import { meshHeight } from './world/terrainMesh.ts'
 
@@ -350,6 +350,8 @@ if (!params.has('drive')) {
       temporal?.reset()
     }
     const driver = ride(car, carMesh, dt, motion)
+    // Bounded phase from fixed steps. Pause, reset and replay follow the car.
+    world.ripplePhase.value = (car.ticks * step % 24) * (Math.PI / 12)
     wheels(car, dt)
     lights(sun.userData.dir.y)
     lamps(car, braking, sun.userData.dir.y)

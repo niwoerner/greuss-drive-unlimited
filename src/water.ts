@@ -8,7 +8,7 @@ import courses from './water.json'
 // Derived from osm-greussenheim, © OpenStreetMap contributors (ODbL).
 // Only open Ziegelbach reaches and the two ponds visible in DOP20. Exclude
 // buried channels, ditches, dry or filled-in basins. Widths are estimates.
-export function water({ field, roads, clouds, manifest }: World): THREE.Object3D {
+export function water({ field, roads, clouds, manifest, ripplePhase }: World): THREE.Object3D {
   const { cols, rows, x0, z0 } = field.info
   const positions: number[] = [],
     channel: number[] = []
@@ -122,11 +122,12 @@ export function water({ field, roads, clouds, manifest }: World): THREE.Object3D
   geometry.computeVertexNormals()
   const material = new THREE.MeshStandardMaterial({ color: 0x435648, roughness: 0.23 })
   material.onBeforeCompile = (shader) => {
+    shader.uniforms.ripplePhase = ripplePhase
     shader.vertexShader =
       'attribute vec3 channel; varying vec3 course; varying vec2 waterXZ;\n' +
       shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ncourse=channel; waterXZ=position.xz;')
     shader.fragmentShader =
-      'varying vec3 course; varying vec2 waterXZ;\n' +
+      'uniform float ripplePhase; varying vec3 course; varying vec2 waterXZ;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -137,8 +138,11 @@ export function water({ field, roads, clouds, manifest }: World): THREE.Object3D
           edge=length(vec2(course.x-clamp(course.x,0.,course.z),course.y))/width;
           if(edge>1.) discard;
         }
-        float ripple=sin(dot(waterXZ,vec2(4.,15.))+sin(waterXZ.x*6.))
-          +.55*sin(dot(waterXZ,vec2(9.,-24.)));
+        // Whole cycles close the loop. Shared world coordinates keep adjacent
+        // stream reaches continuous, with quicker cross-ripples than the ponds.
+        vec3 drift=ripplePhase*(course.z>0.?vec3(-3.,4.,14.):vec3(-5.,1.,7.));
+        float ripple=sin(dot(waterXZ,vec2(4.,15.))+sin(waterXZ.x*6.+drift.y)+drift.x)
+          +.55*sin(dot(waterXZ,vec2(9.,-24.))+drift.z);
         float detail=1.-smoothstep(.06,.32,length(fwidth(waterXZ)));
         diffuseColor.rgb*=1.+detail*.08*ripple-.52*smoothstep(.45,1.,edge);
       `

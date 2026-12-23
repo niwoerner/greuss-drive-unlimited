@@ -63,7 +63,8 @@ export async function loadWorld(base: string) {
     triangles: new Float32Array(buildings),
     ids: new Uint16Array(ids),
     roofFloats: manifest.buildings.roofFloats as number,
-    roads
+    roads,
+    ripplePhase: new THREE.Uniform(0)
   }
 }
 

@@ -467,3 +467,11 @@ Test whether individual street façades read more clearly with surveyed finish b
 For the car reflection, test culling terrain separately for each cube face and cut spans at row ends. Paired Metal captures with this optimization alone matched across 20 frames. The combined village chase refresh submitted 14,727,563 → 5,169,513 triangles. This gain applies to a full refresh. Staged pairs showed smaller savings in isolation. No FPS inference. Fuji Drift informed the approach to surface continuity and horizon lighting. No assets or code copied.
 
 Keep after 130 tests, drive, village checks, 42 expanded comparisons and eight benchmark views. Würzburger Straße changed 9.83%, with the dusty pink wall and trim in shade retaining window depth. Three other flagged views show local changes to walls and shutters. No terrain gaps. Benchmark 53 draws unchanged, 782,795 → 760,273 triangles. Historical survey masks remain pinned to their original renderer.
+
+## 2026-12-23 · village-gardens
+
+Test whether replacing broad green smears with the actual division between garden and paving improves the Birkenfelder approach. DOP20 supports the rose forecourt and diagonal garden edge. Neutral paving on the shadowed corner is inferred. Added 365 grass clumps in the benchmark and 358 in the expanded centre. Paired close views showed clear doors and garden edges, though a narrow green blend remains by the pavement. Keep after inspecting all eight views including the descent (0.692% change) and aerial (1.671%).
+
+For greener stands, vary crown profiles and spread by neighbouring aerial cover. The western eye-level green pixel proxy rose from 43.3% to 54.7%. All 7,841 expanded roots and collision radii stayed fixed. Close-up card seams remain and overdraw may rise. For water, drive ticks animate two ripple patterns over 24 seconds. Pond and brook stills remained identical in isolated checks, with 39.71% and 2.64% of drive image pixels changing at one second and exact return after 24 seconds. Motion pauses with the preview.
+
+Combined evaluation passed, 53 draws unchanged and 760,273 → 763,193 triangles. Concurrent SwiftShader median 667.3 → 760.8 ms. No hardware frame-rate conclusion. 130 tests, village checks, build and drive smoke passed. Metal launches, braking and resets passed in all ten regions.
