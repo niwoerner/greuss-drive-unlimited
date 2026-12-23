@@ -1,13 +1,13 @@
 {
   "env": {
-    "worldHash": "fca36b9ed65059a8cd060e36d27238c52c1a690d59a3457fd90e5179db9c9ed1",
-    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
-    "chrome": "159.0.8154.112",
+    "worldHash": "dac424a7718bae606fca489ed894e590d34cafe36cfc82a4214e332ba9093df5",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "chrome": "159.0.8154.113",
     "viewport": {
       "width": 960,
       "height": 540
     },
-    "commit": "ecb4ab3",
+    "commit": "0440459",
     "dirty": true
   },
   "metrics": {
@@ -239,14 +239,14 @@
       }
     },
     "perf.triangles": {
-      "value": 721497,
+      "value": 721477,
       "unit": "tris",
       "better": "lower",
       "tolerance": 20000,
       "note": "chase view, includes shadow pass"
     },
     "perf.world_bytes": {
-      "value": 4676313,
+      "value": 5096313,
       "unit": "bytes",
       "better": "lower",
       "tolerance": 500000,
@@ -255,7 +255,7 @@
       }
     },
     "perf.frame_ms_p50": {
-      "value": 2350.9,
+      "value": 656.9,
       "unit": "ms",
       "better": "lower",
       "tolerance": 10,
@@ -263,7 +263,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p95": {
-      "value": 2758.6,
+      "value": 1021.5,
       "unit": "ms",
       "better": "lower",
       "tolerance": 15,
@@ -271,7 +271,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p99": {
-      "value": 2962.6,
+      "value": 1191.5,
       "unit": "ms",
       "better": "lower",
       "tolerance": 20,
@@ -279,7 +279,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.load_ms": {
-      "value": 11365.583,
+      "value": 27398.351,
       "unit": "ms",
       "better": "lower",
       "tolerance": 2000,

@@ -42,16 +42,22 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
     ctx.stroke()
     for (let j = 0; j < 32; j++) {
       const t = 0.28 + random() ** 0.65 * 0.72, angle = (j % 2 ? 1 : -1) * (0.3 + random() * 1.9)
-      const shade = Math.floor(50 + 60 * t + random() * 164)
-      ctx.fillStyle = `rgb(${shade},${shade},${shade + 8})`
+      const shade = Math.floor(75 + 60 * t + random() * 114)
       ctx.save()
       ctx.translate(sx + (x - sx) * t, sy + (y - sy) * t)
       ctx.rotate(angle)
-      const length = 6 + random() * 9
+      // Fold the blade along its midrib. New leaves at the ends catch warmer light.
+      const length = 7 + random() * 10
+      ctx.fillStyle = `rgb(${shade + 14 * t},${shade},${shade + 18 - 24 * t})`
       ctx.beginPath()
       ctx.moveTo(0, 0)
-      ctx.quadraticCurveTo(7, -length * 0.45, 0, -length)
-      ctx.quadraticCurveTo(-7, -length * 0.55, 0, 0)
+      ctx.quadraticCurveTo(8, -length * 0.45, 0, -length)
+      ctx.quadraticCurveTo(-8, -length * 0.55, 0, 0)
+      ctx.fill()
+      ctx.fillStyle = 'rgba(27,42,37,0.2)'
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.quadraticCurveTo(-8, -length * 0.55, 0, -length)
       ctx.fill()
       ctx.restore()
     }
@@ -114,20 +120,21 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
   for (const [x, z, height, radius, tint] of trees) {
     const root = new Vector3(x, meshHeight(mesh, field, x, z), z)
     const width = height * 0.017
-    const green = new THREE.Color(tint).lerp(new THREE.Color(0x888966), 0.21)
+    const green = new THREE.Color(tint).lerp(new THREE.Color(0x668366), 0.24)
     const collar = root.clone().addScaledVector(up, 0.35)
     const fork = root.clone().add(new Vector3(random() * 0.32 - 0.16, 1.85 + random() * 0.6, random() * 0.32 - 0.16))
     limb(root.clone().addScaledVector(up, -0.24), collar, width * 2, width, 10, 3)
     limb(collar, fork, width, width * 0.76, 10, 3)
     const rise = height - fork.y + root.y
     const axis = fork.clone().add(new Vector3(random() - 0.5, rise * 0.81, random() - 0.5))
+    const crown = fork.clone().lerp(axis, 0.56)
     limb(fork, axis, width * 0.76, 0.025, 7, 2)
     const phase = random() * Math.PI * 2
     for (let i = 0; i < 12; i++) {
       const angle = phase + i * 2.4 + random() * 0.5, level = i / 12
       const dir = new Vector3(Math.cos(angle), 0, Math.sin(angle))
       const joint = fork.clone().lerp(axis, level * 0.83)
-      const reach = radius * (0.46 + random() * 0.33) * Math.sqrt(1 - level ** 2)
+      const reach = radius * (0.4 + random() * 0.39) * Math.sqrt(1 - (level - 0.1) ** 2)
       const elbow = joint.clone().addScaledVector(dir, reach * 0.55).addScaledVector(up, rise * (0.08 + random() * 0.13))
       limb(joint, elbow, width * 0.39, width * 0.19, 5, 3)
       for (let j = -1; j <= 1; j++) {
@@ -139,8 +146,11 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
           const base = elbow.clone().lerp(tip, 0.25 + random() * 0.75)
           const direction = twig.clone().applyAxisAngle(up, k * 2.4).setY(random() * 2.3 - 0.7).normalize()
           const size = radius * (0.31 + random() * 0.21)
-          const c = green.clone().multiplyScalar((0.78 + level * 0.52) * (0.6 + random() * 0.82))
-          spray(base, direction, size, c)
+          // Interior shoots see less sky. Keep their colour cooler than the outer tips.
+          const exposure = Math.min(1, base.distanceTo(crown) / radius * 0.72 + level * 0.5)
+          const c = green.clone().lerp(new THREE.Color(0x405e4a), (1 - exposure) * 0.55)
+          c.multiplyScalar((0.76 + exposure * 0.65) * (0.76 + random() * 0.58))
+          spray(base, direction, size, c, base.clone().sub(crown).normalize())
         }
       }
     }
@@ -247,7 +257,8 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
       geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
       geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
       material.map = map
-      material.alphaTest = 0.44
+      material.alphaTest = 0.36
+      material.alphaToCoverage = true
       material.onBeforeCompile = (shader) => {
         // Light the whole shoot from both sides. Undo dark fringes where the
         // mip filter averaged leaf colour with transparent black.
@@ -256,10 +267,20 @@ export function vegetation(field: Heightfield, mesh: ReturnType<typeof terrainMe
           .replace('#include <map_fragment>', `
             vec3 flatNormal = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
             float facing = abs(dot(flatNormal, normalize(vViewPosition)));
-            diffuseColor *= texture2D(map, vMapUv, -0.85);
+            diffuseColor *= texture2D(map, vMapUv, -0.45);
             diffuseColor.rgb /= max(diffuseColor.a, 0.45);
             diffuseColor.a *= smoothstep(0.08, 0.42, facing);`)
-          .replace('#include <color_fragment>', '#include <color_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.18;')
+          .replace('#include <lights_fragment_end>', `
+            #include <lights_fragment_end>
+            reflectedLight.indirectDiffuse *= 1.24;`)
+          // Transmitted sunlight through the back of a leaf is warm, strongest
+          // towards the sun, and attenuated by the same shadows as direct light.
+          .replace('#include <lights_lambert_pars_fragment>', THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
+            'vec3 irradiance = dotNL * directLight.color;', `
+            float back = max(0., -dot(geometryNormal, directLight.direction));
+            float through = pow(max(0., -dot(geometryViewDir, directLight.direction)), 4.);
+            vec3 tint = vec3(1., .86, .42) * back * (.19 + .56 * through);
+            vec3 irradiance = (dotNL + tint) * directLight.color;`))
       }
     } else {
       geometry.computeVertexNormals()

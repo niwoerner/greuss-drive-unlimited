@@ -2,7 +2,9 @@
 
 The foundation for an original browser racing game in a 1:1 Greußenheim, built from Bavarian open geodata (DGM1 terrain, DOP20 aerial imagery, LoD2 buildings) and OpenStreetMap roads.
 
-There is no playable game yet. This repository holds the tooling to build one measurably: pinned, checksum-verified data and references, a deterministic map compiler for a 700 × 600 m slice around Kirchplatz, a benchmark-only Three.js renderer, a deterministic driving-simulation fixture, headless geography and driving evals, bit-exact software-rendered captures, and baseline comparison with repeat and negative controls.
+For a keyboard driving preview, open [/?drive](http://127.0.0.1:5173/?drive) after starting Vite. Use WASD or arrows to drive, Space to brake, C to switch between eye level and chase, and R to reset. Press M for the [aerial map](http://127.0.0.1:5173/?drive&map) and click a highlighted street to change your starting point. M or Esc resumes without moving. Buildings have no collisions. Leaving the slice resets the car. The default URL remains the benchmark.
+
+This repository holds the tooling to build one measurably: pinned, checksum-verified data and references, a deterministic map compiler for a 700 × 600 m slice around Kirchplatz, a Three.js renderer with an optional driving preview, a deterministic driving-simulation fixture, headless geography and driving evals, bit-exact software-rendered captures, and baseline comparison with repeat and negative controls.
 
 ```sh
 .agents/setup          # Bun, deps, data (~170 MB), references, compile

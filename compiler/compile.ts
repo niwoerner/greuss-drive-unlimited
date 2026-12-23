@@ -10,6 +10,7 @@ import sources from '../data/sources.json'
 import { lonLatToUtm, slice, utmToGame } from '../src/world/coords.ts'
 import { Heightfield } from '../src/world/heightfield.ts'
 import { parseOsm } from './osm.ts'
+import { bakeSkylight } from './skylight.ts'
 
 const root = join(import.meta.dir, '..')
 const dataDir = join(root, '.cache/data')
@@ -191,6 +192,7 @@ const clouds = PNG.sync.write(panorama, { deflateLevel: 0, filterType: 0 })
 const outputs: Record<string, Uint8Array | string> = {
   'clouds.webp': await new Bun.Image(clouds).webp({ quality: 89 }).bytes(),
   'terrain.bin': new Uint8Array(field.heights.buffer),
+  'skylight.bin': bakeSkylight(field, b.roofs),
   'terrain.webp': await orthophoto(),
   'buildings.bin': new Uint8Array(new Float32Array([...b.roofs, ...b.walls]).buffer),
   'buildings.ids.bin': new Uint8Array(b.ids.buffer), // building index per triangle, roofs then walls

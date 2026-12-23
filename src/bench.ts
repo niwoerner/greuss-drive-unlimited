@@ -1,4 +1,4 @@
-// Benchmark renderer: no player input, game UI or loop. Renders fixed viewpoints on request and exposes
+// Benchmark renderer with an opt-in ?drive preview. Renders fixed viewpoints on request and exposes
 // the dev API (window.greuss) used by tools/capture.ts.
 // URL params: ?world=world (folder under public/), ?view=<viewpoint id> (shown on load), ?time=15:00
 import * as THREE from 'three'
@@ -251,3 +251,18 @@ Object.assign(window, { greuss: api })
 setView(params.get('view') ?? 'chase-kirchplatz')
 render()
 document.body.dataset.ready = '1'
+
+if (params.has('drive')) {
+  const { drive } = await import('./drive.ts')
+  setView('chase-kirchplatz')
+  drive(car, world, firstPerson => {
+    placeCarMesh()
+    carMesh.visible = !firstPerson
+    if (firstPerson) {
+      camera.position.set(car.x, car.y + 1.55, car.z)
+      camera.rotation.set(carMesh.rotation.x, -car.heading, 0, 'YXZ')
+      placeSun(camera.position)
+    } else chase()
+    render()
+  })
+}

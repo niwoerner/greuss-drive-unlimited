@@ -2,6 +2,20 @@
 
 Newest first. One entry per kept or reverted change: hypothesis, change, numbers before and after (from `evals/runs/<name>/compare.md`), decision. Frame times in an orb are SwiftShader numbers, not hardware results.
 
+## 2026-12-23: sky visibility and street detail (`village-light`)
+
+**Kept.** Nearby roofs should reduce the diffuse light reaching the ground. Integrated 32 horizon directions over LoD2 roofs and DGM1 at compile time. The 1 m mask on terrain and kerbs models visibility with an estimated warm fill, without simulating light bounces. Two compiles gave identical manifests and masks. In isolation (`daylight`) the largest change was 0.069% at Kirchplatz. The effect is subtle.
+
+Road wear on the previous 3269724 baseline changed Würzburger Straße by 0.036%. Adding crown shading and leaf transmission changed Kirchplatz by 11.159% versus that baseline. Dropped a prototype hatchback in favour of the incoming reflective coupé. Integrated the new garden normals and kept procedural shoulder patches outside the newer Hauptstraße repair. Against 0440459 the combined run changed Kirchplatz 18.063%, chase 10.417% and Würzburger Straße 0.131%. The trees have darker interiors and less uniform highlights. Draws stayed at 35, triangles 721,497 → 721,477, bytes 4,676,313 → 5,096,313. Different Chrome and SwiftShader builds, concurrent tests. Informational load 11.37 → 27.40 s, p50 2350.9 → 656.9 ms. No gated regressions.
+
+The new M map reuses the loaded orthophoto and OSM lines for road selection. Chrome picked Hauptstraße and drove the coupé from 0 to 6 km/h, braked to 0, reversed to 2 and reset to 0. The map and controls run only under `?drive`.
+
+## 2026-12-23: opt-in driving preview (`drive-preview`)
+
+**Kept locally.** A keyboard loop behind `?drive` should allow street-level inspection while leaving fixed views reproducible. Reused the 120 Hz model with driver and chase cameras. Chrome smoke test went from 0 to 7 km/h, braked to 0, reversed to 2 km/h and reset to 0.
+
+Geography and driving metrics unchanged. Draw calls stayed at 34, triangles at 683,410 and world size at 4,676,313 bytes. Zero failures or views flagged. Chrome and SwiftShader builds differed (maximum image difference 0.062%, informational load time 9.75 → 12.18 s with concurrent smoke testing). Retained the original benchmark baseline.
+
 ## 2026-12-23: metallic blue coupé (`coupe-clearcoat`)
 
 **Kept for visual review.** The block car had no curved surfaces to reflect the village. Built an original 7,594-triangle coupé in five material batches. Compared bright blue standard paint with deeper blue under clearcoat. Kept the latter because reflected buildings remain visible across the flank. Fit the car to the four tyre positions on the rendered ground and shade the paving beneath it. The glass is opaque and the wheels are fixed to the model. Driving physics did not change.

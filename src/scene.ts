@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { buildingMaterial } from './buildingMaterial.ts'
 import { churchObject } from './church.ts'
 import { churchGrounds } from './churchGrounds.ts'
+import { applySkylight } from './skylight.ts'
 import { carObject } from './coupe.ts'
 import { Heightfield, type HeightfieldInfo } from './world/heightfield.ts'
 import { terrainMesh } from './world/terrainMesh.ts'
@@ -20,9 +21,10 @@ export async function loadWorld(base: string) {
   })
   const manifest = await (await get('manifest.json')).json()
   const loader = new THREE.TextureLoader()
-  const [terrain, orthophoto, clouds, asphalt, asphaltNormal, pavers, paversNormal,
+  const [terrain, skylight, orthophoto, clouds, asphalt, asphaltNormal, pavers, paversNormal,
     clay, clayNormal, stucco, stuccoNormal, buildings, ids, roads] = await Promise.all([
     get('terrain.bin').then((r) => r.arrayBuffer()),
+    get('skylight.bin').then((r) => r.arrayBuffer()),
     loader.loadAsync(`${base}/terrain.webp`),
     loader.loadAsync(`${base}/clouds.webp`),
     loader.loadAsync(`${base}/asphalt.webp`),
@@ -41,6 +43,7 @@ export async function loadWorld(base: string) {
   return {
     manifest,
     bytes,
+    skylight,
     orthophoto,
     clouds,
     asphalt, asphaltNormal, pavers, paversNormal,
@@ -260,7 +263,9 @@ export function buildScene(world: World) {
   scene.add(sun, sun.target)
   const { terrain, turf, mesh } = terrainObject(world.field, world.orthophoto)
   const footprint = new THREE.Vector4()
-  scene.add(paintStreets(world, terrain.material, turf, footprint))
+  const kerbs = paintStreets(world, terrain.material, turf, footprint)
+  applySkylight(world, terrain.material, kerbs.material)
+  scene.add(kerbs)
   scene.add(hauptstrasseDetails(world.field))
   scene.add(terrain, buildingsObject(world), churchObject(), churchGrounds(world.field, terrain.geometry))
   const car = carObject()

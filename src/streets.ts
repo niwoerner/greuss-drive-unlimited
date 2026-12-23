@@ -156,6 +156,7 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
                   * (1.-smoothstep(7.,10.,abs(p.y-centre)));
       float along = p.x + .31*max(0.,p.x+21.);
       vec2 relief = vec2(0.);
+      float polish = 0.;
       if (road + verge > 0.) {
         float chip = textureGrad(aggregate,p/5.1,dx/5.1,dy/5.1).r - .5;
         float sand = textureGrad(aggregate,p/18.,dx/18.,dy/18.).r - .5;
@@ -236,6 +237,35 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
           asphalt = mix(asphalt,mix(binder,granite,gutter),haupt);
           relief *= 1. - haupt*(.4 + .38*gutter);
         }
+        // Tyres polish a pair of diffuse paths roughly 1.5 m apart. Measure
+        // from the road union so the bands bend with the street, then break
+        // them up as cars wander across the lane and turn at junctions.
+        float offset = edge + .14*repair + .06*stain;
+        float wheel = min(abs(offset+.79),abs(offset+2.29));
+        float swept = (1.-smoothstep(.05,.42,wheel)) * (.67+.5*repair+.21*stain);
+        float binderMask = (1.-square) * (1.-haupt);
+        asphalt *= 1. - .18*swept + .13*repair;
+        polish = road * swept;
+
+        // Intermittent shoulder resurfacing with tar along the saw cut.
+        // Fine aggregate chips the boundary. Fade narrow seams at a distance.
+        float section = textureGrad(aggregate,p/3120.,dx/3120.,dy/3120.).r - .5;
+        float boundary = max(abs(edge+.94+.1*section)-.5, (.18-section)*6.);
+        boundary += .04*stain + .021*fleck + .014*sand;
+        float blur = clamp(.4*footprint,.006,.22);
+        float fill = 1.-smoothstep(-blur,blur,boundary);
+        float seal = (1.-smoothstep(.007,.013+blur,abs(boundary))) * min(1.,.017/blur);
+        // Sparse frost fractures follow larger fluctuations in the substrate.
+        float fault = abs(repair+.14*stain+.044*fleck+.02*sand);
+        float fissure = (1.-smoothstep(.001,.006+.35*blur,fault))
+                      * smoothstep(.01,.27,-section+.19*stain) * min(1.,.009/blur);
+        asphalt *= 1. - binderMask * (.24*fill + max(.46*seal,.56*fissure));
+        polish += road * binderMask * (.36*fill + seal);
+
+        // Warm grit and leaf litter collect outside the swept tyre paths.
+        float debris = smoothstep(-.44,-.06,edge+.22*fleck+.15*sand)
+                     * smoothstep(.02,.4,stain+.55*repair+chip);
+        asphalt = mix(asphalt,vec3(.104,.069,.032)*max(.12,.77+wear),.66*debris);
         // Flush iron cover with a stone collar, recessed rings and a diamond tread.
         vec2 lid = plaza - vec2(4.85,-.54);
         float r = length(lid);
@@ -254,6 +284,9 @@ export function paintStreets(world: World, material: THREE.MeshStandardMaterial,
       }
       diffuseColor.rgb = mix(ground,vec3(.105,.068,.037)*(.19+1.4*blade+.45*clump),soil);
       relief *= 1. - soil;
+    `).replace('#include <roughnessmap_fragment>', `
+      #include <roughnessmap_fragment>
+      roughnessFactor -= .23 * polish;
     `).replace('#include <normal_fragment_maps>', `
       #include <normal_fragment_maps>
       normal = normalize(normal + mat3(viewMatrix) * vec3(relief.x,0.,relief.y) * .78);
