@@ -1,5 +1,5 @@
 // Optional local inspection mode. The benchmark never starts this loop.
-import { advance, createCar, type Car } from './sim/car.ts'
+import { advance, createCar, steerWheels, step, type Car } from './sim/car.ts'
 import type { World } from './scene.ts'
 import type { Obstacles } from './sim/obstacles.ts'
 import { driveMap } from './driveMap.ts'
@@ -84,10 +84,18 @@ export function drive(car: Car, world: World, solids: Obstacles, setTime: (time:
     if (accelerating || Math.hypot(car.u, car.v) > 0.1) {
       dirty = true
       const throttle = braking ? 0 : forward ? 1 : reverse && car.u > -4.9 ? -1 / 3 : 0
-      carry = advance(car, { steer, throttle, brake: Number(braking || car.u < -5) }, dt, carry, field, undefined, solids)
+      carry = advance(car, { steer, digital: true, throttle, brake: Number(braking || car.u < -5) }, dt, carry, field, undefined, solids)
     } else {
       if (car.u || car.v) dirty = true
-      car.u = car.v = car.r = 0
+      car.u = car.v = car.r = car.ax = 0
+      // Allow the player to set lock before moving off on a slope.
+      const last = car.delta
+      carry += dt
+      while (carry >= step - 1e-12) {
+        steerWheels(car, { steer, digital: true, throttle: 0, brake: 1 })
+        carry -= step
+      }
+      if (car.delta !== last) dirty = true
     }
     const { x0, z0, cols, rows } = field.info
     if (car.x < x0 || car.x >= x0 + cols || car.z < z0 || car.z >= z0 + rows) reset()

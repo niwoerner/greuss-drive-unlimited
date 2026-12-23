@@ -29,28 +29,42 @@ export const defaultParams = {
 export type CarParams = typeof defaultParams
 
 // steer: -1 left .. +1 right; throttle -1/3 (reverse) .. 1; brake 0..1.
-export type Input = { steer: number; throttle: number; brake: number }
+export type Input = { steer: number; throttle: number; brake: number; digital?: boolean }
 export const idle: Input = { steer: 0, throttle: 0, brake: 0 }
 
 // Heading turns clockwise from north (-z). Forward = (sin h, -cos h); right = (cos h, sin h).
 // u: forward speed, v: rightward speed (m/s); r: yaw rate, clockwise positive (rad/s).
 export function createCar(field: Heightfield, x: number, z: number, heading: number) {
-  return { x, z, y: field.sample(x, z), heading, u: 0, v: 0, r: 0, delta: 0, ax: 0, t: 0, ticks: 0 }
+  return { x, z, y: field.sample(x, z), heading, u: 0, v: 0, r: 0, delta: 0, rack: 0, ax: 0, t: 0, ticks: 0 }
 }
 export type Car = ReturnType<typeof createCar>
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
+
+// Separate keyboard turn-in and return rates, inspired by Fuji Drift.
+// Analogue inputs already have proportional control. Leave them unshaped.
+export function steerWheels(car: Car, input: Input, p: CarParams = defaultParams) {
+  // Steering: less lock at speed so full input stays drivable.
+  const speed = Math.hypot(car.u, car.v)
+  const lock = p.maxSteer * (0.18 + 0.82 / (1 + (speed / 12) ** 2))
+  const intent = clamp(input.steer, -1, 1)
+  const speedRatio = 1 / (1 + (speed/10)**2)
+  const change = intent - car.rack
+  const returning = intent === 0 || intent*car.rack < 0
+  const rate = returning ? 9 : 2.4 + 2.8*speedRatio
+  car.rack = input.digital ? car.rack + clamp(change, -step*rate, step*rate) : intent
+  const limit = Math.min(lock, .034 + .59 / (1 + (speed/7)**2))
+  const target = input.digital ? car.rack*(.56+.44*Math.abs(car.rack))*limit : intent*lock
+  car.delta += clamp(target - car.delta, -p.steerRate * step, p.steerRate * step)
+}
 
 export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams = defaultParams) {
   const L = p.cgToFront + p.cgToRear
   const fx = Math.sin(car.heading), fz = -Math.cos(car.heading)
   const rx = Math.cos(car.heading), rz = Math.sin(car.heading)
 
-  // Steering: less lock at speed so full input stays drivable.
   const speed = Math.hypot(car.u, car.v)
-  const lock = p.maxSteer * (0.18 + 0.82 / (1 + (speed / 12) ** 2))
-  const target = clamp(input.steer, -1, 1) * lock
-  car.delta += clamp(target - car.delta, -p.steerRate * step, p.steerRate * step)
+  steerWheels(car, input, p)
 
   // Gravity along the terrain, from the DGM1 gradient under the car.
   const [gx, gz] = field.slope(car.x, car.z)
@@ -68,10 +82,14 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const throttle = clamp(input.throttle, -1 / 3, 1), brake = clamp(input.brake, 0, 1)
   const driveR = throttle * Math.min(p.maxDriveForce, p.power / Math.max(1, Math.abs(car.u)))
   const dir = car.u > 0.05 ? 1 : car.u < -0.05 ? -1 : 0
-  const brakeF = dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, p.mu * loadF)
-  const brakeR = dir * Math.min(brake * p.maxBrakeForce * (1 - p.brakeFront), p.mu * loadR)
+  // Reserve lateral grip when cornering under power or braking. Use the
+  // requested curvature to taper longitudinal force before slip builds.
+  const demand = Math.min(1, Math.abs(car.delta)*speed*speed/(p.mu*g*L + 1e-6))
+  const grip = p.mu * loadR * (1 - .63*demand*demand)
+  const brakeF = dir * Math.min(brake * p.maxBrakeForce * p.brakeFront, p.mu * loadF * (1 - .33*demand*demand))
+  const brakeR = dir * Math.min(brake * p.maxBrakeForce * (1 - p.brakeFront), grip)
   const fxF = -brakeF
-  const fxR = clamp(driveR, -p.mu * loadR, p.mu * loadR) - brakeR
+  const fxR = clamp(driveR - brakeR, -grip, grip)
 
   // Lateral tire forces inside each axle's friction circle.
   // Reversing flips the steering contribution. Both axles still oppose sideways motion.
@@ -87,20 +105,26 @@ export function stepCar(car: Car, input: Input, field: Heightfield, p: CarParams
   const resist = 0.5 * 1.2 * p.dragArea * car.u * Math.abs(car.u) + (dir * p.rolling * p.mass * g)
   const dynamic = clamp((Math.abs(car.u) - 1.5) / 2.5, 0, 1)
   // Near rest the slip denominator is clamped. Its artificial steering drag can
-  // overpower reverse gear, so blend it in with the dynamic model when backing up.
-  const backing = car.u < 0 || (car.u === 0 && throttle < 0)
-  const steerDrag = fyF * sin * (backing ? dynamic : 1)
+  // overpower reverse gear. Blend lateral coupling and drag together.
+  const steerDrag = fyF * sin * dynamic
   const accelU = (fxF * cos - steerDrag + fxR - resist) / p.mass + slopeF
   const accelV = (fxF * sin + fyF * cos + fyR) / p.mass + slopeR
-  const accelR = (p.cgToFront * (fyF * cos + fxF * sin) - p.cgToRear * fyR) / p.yawInertia
+  // Simplified stability assist. A bounded opposing yaw moment damps a
+  // spin once yaw exceeds the lateral grip budget, especially on the brakes.
+  const yawLimit = p.mu*g * (.93 - .30*brake) / Math.max(2, speed)
+  const excess = car.r - clamp(car.r,-yawLimit,yawLimit)
+  const correction = clamp(excess * 13, -1.7, 1.7)
+  const accelR = (p.cgToFront * (fyF * cos + fxF * sin) - p.cgToRear * fyR) / p.yawInertia - correction
 
   // Dynamic model at speed, kinematic rolling near rest where slip angles are ill-defined.
-  let uNext = car.u + (accelU + car.v * car.r) * step
+  let uNext = car.u + (accelU + dynamic * car.v * car.r) * step
   if (dir !== 0 && Math.sign(uNext) !== dir && (brake > 0 || throttle === 0)) uNext = 0 // brakes and drag stop, never reverse
   const rKin = (uNext * Math.tan(car.delta)) / L
   car.r = dynamic * (car.r + accelR * step) + (1 - dynamic) * rKin
   car.v = dynamic * (car.v + (accelV - car.u * car.r) * step) + (1 - dynamic) * rKin * p.cgToRear
-  car.ax = (uNext - car.u) / step - slopeF
+  // Filter longitudinal force over 70 ms. Differentiating forward speed
+  // directly would mistake body rotation at high slip for braking.
+  car.ax += ((fxF * cos + fxR - resist)/p.mass - car.ax) * (1 - Math.exp(-step / .07))
   car.u = uNext
 
   car.heading += car.r * step

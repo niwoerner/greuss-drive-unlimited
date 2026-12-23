@@ -7,7 +7,7 @@
       "width": 960,
       "height": 540
     },
-    "commit": "415515d",
+    "commit": "3fd8488",
     "dirty": true
   },
   "metrics": {
@@ -127,7 +127,7 @@
       "note": "compact 110 kW hatch: 7-11 s"
     },
     "drive.brake_100_0_m": {
-      "value": 39.758,
+      "value": 39.936,
       "unit": "m",
       "better": "lower",
       "tolerance": 1,
@@ -138,7 +138,7 @@
       "note": "road cars on dry asphalt: about 35-45 m"
     },
     "drive.skidpad_lat_g": {
-      "value": 0.559,
+      "value": 0.546,
       "unit": "g",
       "better": "none",
       "tolerance": 0.05,
@@ -148,13 +148,13 @@
       }
     },
     "drive.skidpad_radius_m": {
-      "value": 40.341,
+      "value": 41.328,
       "unit": "m",
       "better": "none",
       "tolerance": 2
     },
     "drive.skidpad_understeer_ratio": {
-      "value": 1.409,
+      "value": 1.443,
       "unit": "x",
       "better": "none",
       "tolerance": 0.1,
@@ -176,6 +176,28 @@
       "unit": "m",
       "better": "none",
       "tolerance": 0.5
+    },
+    "drive.keyboard_tap_m": {
+      "value": 0.058,
+      "unit": "m",
+      "better": "none",
+      "tolerance": 0.05,
+      "target": {
+        "min": 0.03,
+        "max": 0.25
+      },
+      "note": "lateral displacement after one second at 80 km/h"
+    },
+    "drive.keyboard_turn_m": {
+      "value": 0.72,
+      "unit": "m",
+      "better": "none",
+      "tolerance": 0.25,
+      "target": {
+        "min": 0.5,
+        "max": 1.5
+      },
+      "note": "lateral displacement after one second at 80 km/h"
     },
     "drive.village_loop_contacts": {
       "value": 0,
@@ -211,7 +233,7 @@
       }
     },
     "drive.village_loop_max_dev_m": {
-      "value": 1.109,
+      "value": 1.108,
       "unit": "m",
       "better": "lower",
       "tolerance": 0.3,
@@ -285,7 +307,7 @@
       }
     },
     "perf.frame_ms_p50": {
-      "value": 729.2,
+      "value": 700.7,
       "unit": "ms",
       "better": "lower",
       "tolerance": 10,
@@ -293,7 +315,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p95": {
-      "value": 1182.5,
+      "value": 1509.9,
       "unit": "ms",
       "better": "lower",
       "tolerance": 15,
@@ -301,7 +323,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.frame_ms_p99": {
-      "value": 1478,
+      "value": 1943.9,
       "unit": "ms",
       "better": "lower",
       "tolerance": 20,
@@ -309,7 +331,7 @@
       "note": "SwiftShader software rendering on the orb CPU; not a hardware result"
     },
     "perf.load_ms": {
-      "value": 24097.563,
+      "value": 23032.906,
       "unit": "ms",
       "better": "lower",
       "tolerance": 2000,

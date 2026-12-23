@@ -124,6 +124,21 @@ export function runDriving(params: CarParams = defaultParams, worldDir?: string)
     m['drive.coast_birkenfelder_10s_kmh'] = { value: r3(car.u * kmh), unit: 'km/h', better: 'none', tolerance: 2, note: 'gravity only, straight steer' }
     m['drive.coast_birkenfelder_drop_m'] = { value: r3(world.field.sample(-2.9, -247.7) - car.y), unit: 'm', better: 'none', tolerance: 0.5 }
   }
+  // Identical digital inputs at 80 km/h distinguish lane corrections from turns.
+  for (const ticks of [10, 36]) {
+    const car = createCar(flat, 0, 0, 0)
+    car.u = 80 / kmh
+    for (let i = 0; i < 120; i++) {
+      stepCar(car, { digital: true, steer: Number(i < ticks), throttle: 0, brake: 0 }, flat, params)
+    }
+    const tap = ticks === 10
+    m[tap ? 'drive.keyboard_tap_m' : 'drive.keyboard_turn_m'] = {
+      value: r3(car.x), unit: 'm', better: 'none', tolerance: tap ? .05 : .25,
+      target: tap ? { min: .03, max: .25 } : { min: .5, max: 1.5 },
+      note: 'lateral displacement after one second at 80 km/h'
+    }
+  }
+
   // Village loop with the pure-pursuit driver on the OSM centreline.
   {
     const pts = routePoints(world.roads, villageRoute)
